@@ -226,7 +226,7 @@ function ImageComparison(props) {
                                 max={100}
                                 help={__(
                                     "Update & reload to see effect in backend",
-                                    "image-comparison"
+                                    "essential-blocks"
                                 )}
                                 __nextHasNoMarginBottom
                                 __next40pxDefaultSize

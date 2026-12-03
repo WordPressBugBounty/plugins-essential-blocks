@@ -36,7 +36,7 @@ export const TEXT_DECORATION = [
     { label: __("Line Through", "essential-blocks"), value: "line-through" },
     { label: __("Underline", "essential-blocks"), value: "underline" },
     {
-        label: __("Underline Oveline", "essential-blocks"),
+        label: __("Underline Overline", "essential-blocks"),
         value: "underline overline",
     },
 ];

@@ -13,6 +13,11 @@ import { select } from "@wordpress/data";
 import { AdvancedColorPicker } from "../../helpers";
 import { useBlockSetAttributes } from "../../hooks";
 
+// WordPress 7.2 deprecates GradientPicker's asButtons for presentation="toggle-buttons".
+// Older versions only know asButtons, so pass it there.
+const gradientButtonsCompat =
+    parseFloat(window.EssentialBlocksLocalize?.eb_wp_version) >= 7.2 ? {} : { asButtons: true };
+
 const ColorControl = ({
     label,
     color,
@@ -150,7 +155,8 @@ const ColorControl = ({
                                             <GradientPicker
                                                 value={bgColor || null}
                                                 onChange={(color) => { handleSetColor(color) }}
-                                                asButtons={true}
+                                                presentation="toggle-buttons"
+                                                {...gradientButtonsCompat}
                                                 clearable={true}
                                                 gradients={themeGradientColors || []}
                                             />

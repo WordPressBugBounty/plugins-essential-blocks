@@ -43,7 +43,7 @@ const attributes = {
         type: "string",
     },
     parentBlockIconSize: {
-        type: "string",
+        type: "number",
     },
     parentIconColor: {
         type: "string",

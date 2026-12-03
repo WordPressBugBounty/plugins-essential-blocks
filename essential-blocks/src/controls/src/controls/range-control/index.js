@@ -101,6 +101,11 @@ const RangeController = ({
         }
     }
 
+    // Reset icon is muted while the value already equals what onReset restores
+    const isDefault = onChange && typeof onChange === 'function'
+        ? value === defaultValue
+        : attributes?.[attrName] === defaultAttributes?.[attrName]?.default;
+
     //Get range value
     const getValue = () => {
         let data = value
@@ -145,7 +150,10 @@ const RangeController = ({
 
                 {allowReset && (
                     <div className="range-reset">
-                        <button className="eb-range-reset-button" onClick={onReset}>
+                        <button
+                            className={`eb-range-reset-button${isDefault ? " eb-reset-is-default" : ""}`}
+                            onClick={onReset}
+                        >
                             <span className="dashicon dashicons dashicons-image-rotate"></span>
                         </button>
                     </div>

@@ -2,12 +2,13 @@
  * WordPress dependencies
  */
 import { Dashicon } from "@wordpress/components";
-import { ButtonGroup, Button } from "@wordpress/components";
+import { Button } from "@wordpress/components";
 
 const UnitControl = ({ selectedUnit, unitTypes, onClick, useCustomValue = false, setIsTextField }) => {
     return (
         <>
-            <ButtonGroup className="eb-unit-control-btn-group" >
+            {/* Same markup ButtonGroup rendered (deprecated in WP 6.8+). */}
+            <div className="components-button-group eb-unit-control-btn-group" role="group">
                 {
                     unitTypes.map((unit, index) => (
                         <Button
@@ -37,7 +38,7 @@ const UnitControl = ({ selectedUnit, unitTypes, onClick, useCustomValue = false,
                         <Dashicon icon={"edit"} />
                     </Button>
                 )}
-            </ButtonGroup>
+            </div>
         </>
     )
 }

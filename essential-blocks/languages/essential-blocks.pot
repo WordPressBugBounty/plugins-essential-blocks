@@ -14091,7 +14091,7 @@ msgstr ""
 #: assets/admin/global-styles/global-styles.js:20102
 #: assets/admin/global-styles/global-styles.js:20688
 #: assets/admin/global-styles/global-styles.js:49743
-msgid "Underline Oveline"
+msgid "Underline Overline"
 msgstr ""
 
 #: assets/admin/controls/controls.js:19868

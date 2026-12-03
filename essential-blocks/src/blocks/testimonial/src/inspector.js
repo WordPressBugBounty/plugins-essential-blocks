@@ -520,7 +520,7 @@ function Inspector(props) {
                         {showRating && (
                             <>
                                 <RangeControl
-                                    label={__("Rating", "essential-blocks-pro")}
+                                    label={__("Rating", "essential-blocks")}
                                     value={rating}
                                     onChange={(newValue) =>
                                         setAttributes({

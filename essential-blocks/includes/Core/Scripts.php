@@ -53,7 +53,7 @@ class Scripts
         $this->writeAIRichtextContent = isset( $eb_write_with_ai[ 'writeRichtext' ] ) ? $eb_write_with_ai[ 'writeRichtext' ] : true;
         $this->writeAIInputField      = isset( $eb_write_with_ai[ 'writeInputFields' ] ) ? $eb_write_with_ai[ 'writeInputFields' ] : true;
         $this->generateImage          = isset( $eb_write_with_ai[ 'generateImage' ] ) ? $eb_write_with_ai[ 'generateImage' ] : true;
-        $this->hasOpenAiApiKey        = isset( $eb_write_with_ai[ 'apiKey' ] ) && ! empty( $eb_write_with_ai[ 'apiKey' ] ) ? true : false;
+        $this->hasOpenAiApiKey        = '' !== \EssentialBlocks\Utils\Settings::ai_api_key();
 
         // Get post types for Write with AI
         if ( isset( $eb_write_with_ai[ 'postTypes' ] ) ) {

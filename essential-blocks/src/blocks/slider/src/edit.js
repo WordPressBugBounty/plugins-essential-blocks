@@ -110,10 +110,10 @@ const Edit = (props) => {
             setAttributes({ contentTag: "p" });
         }
 
-        if (!version || version == "v2") {
-            setAttributes({ version: "v3" });
-        }
-        if (version === "v3") {
+        // Go straight to the latest version: both checks read the same
+        // render's `version`, so a new block stopped at v3 and only became
+        // v4 on the next load, changing a saved post on reopen.
+        if (!version || version === "v2" || version === "v3") {
             setAttributes({ version: "v4" });
         }
 

@@ -64,8 +64,7 @@ import {
     TOOLTIP_ARROW_SIZE,
     TOOLTIP_CONTNET_ALIGNMENT,
     IMAGE_WIDTH,
-    IMAGE_ALIGNMENT,
-    IMAGE_ALIGN
+    IMAGE_ALIGNMENT
 } from "./constants";
 
 function Inspector({
@@ -461,7 +460,7 @@ function Inspector({
                             />
 
                             <ProSelectControl
-                                label={__("Animation", "essential-blocks-pro")}
+                                label={__("Animation", "essential-blocks")}
                                 value={globalTooltipAnimation}
                                 options={TOOLTIP_ANIMATIONS}
                                 onChange={(globalTooltipAnimation) => setAttributes({ globalTooltipAnimation })}
@@ -564,7 +563,7 @@ function Inspector({
                 >
                     {tooltipShowArrow && (
                         <ResponsiveRangeController
-                            baseLabel={__("Arrow Size", "essential-blocks-pro")}
+                            baseLabel={__("Arrow Size", "essential-blocks")}
                             controlName={TOOLTIP_ARROW_SIZE}
                             min={1}
                             max={100}
@@ -572,7 +571,7 @@ function Inspector({
                         />
                     )}
                     <ResponsiveRangeController
-                        baseLabel={__("Tooltip Offset", "essential-blocks-pro")}
+                        baseLabel={__("Tooltip Offset", "essential-blocks")}
                         controlName={TOOLTIP_OFFSET}
                         min={0}
                         max={50}

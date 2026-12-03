@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Product Details",
+  "title": "Woo Product Details",
   "name": "essential-blocks/product-details",
   "category": "essential-blocks",
   "description": "Display WooCommerce product details with an organized layout that helps grab customers' attention",

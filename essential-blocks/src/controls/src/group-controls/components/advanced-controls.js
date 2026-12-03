@@ -532,6 +532,16 @@ const AdvancedControls = (props) => {
                 title={__("Custom CSS", "essential-blocks")}
                 initialOpen={false}
             >
+                {/* The server drops new or changed custom CSS from users
+                    without unfiltered_html (CSSSanitizer::guard_custom_css). */}
+                {window.EssentialBlocksLocalize?.unfilter_capability === "false" && (
+                    <p className="components-base-control__help">
+                        {__(
+                            "Custom CSS can only be added or changed by users who can add unfiltered HTML (usually Administrators and Editors). Changes you make here won't be saved.",
+                            "essential-blocks"
+                        )}
+                    </p>
+                )}
                 <Suspense fallback={"Loading..."}>
                     <Editor
                         height="250px"

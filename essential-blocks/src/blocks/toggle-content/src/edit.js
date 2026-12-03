@@ -30,6 +30,7 @@ function Edit(props) {
     const {
         resOption,
         blockId,
+        id,
         blockMeta,
         classHook,
         initialContent,
@@ -142,10 +143,16 @@ function Edit(props) {
         }
     }, [innerBlocks]);
 
+    // The input id follows the stable blockId (unique per block, also after
+    // duplication). clientId changes on every editor load, which marked the
+    // post as edited each time it was opened.
     useEffect(() => {
-        // Set block id
-        setAttributes({ id: clientId });
+        if (blockId && id !== blockId) {
+            setAttributes({ id: blockId });
+        }
+    }, [blockId]);
 
+    useEffect(() => {
         // Add label click event listender for text type switch
         setClickEvents();
 

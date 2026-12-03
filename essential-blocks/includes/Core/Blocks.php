@@ -35,7 +35,7 @@ class Blocks
         $all_blocks = Settings::get('essential_all_blocks', []);
         $_defaults  = self::defaults();
 
-        if (empty($all_blocks)) {
+        if (empty($all_blocks) || ! is_array($all_blocks)) {
             return $_defaults;
         }
 

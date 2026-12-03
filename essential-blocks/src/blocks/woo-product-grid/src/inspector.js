@@ -610,7 +610,7 @@ const Inspector = ({ attributes, setAttributes, setQueryResults }) => {
                         initialOpen={false}
                     />
                     <InspectorPanel.PanelBody
-                        title={__("Sorting Content", "essential-blocks-pro")}
+                        title={__("Sorting Content", "essential-blocks")}
                         initialOpen={false}
                     >
                         <SortControl
@@ -937,25 +937,25 @@ const Inspector = ({ attributes, setAttributes, setQueryResults }) => {
                     )}
                     {showCategory && (
                         <InspectorPanel.PanelBody
-                            title={__("Category", "essential-blocks-pro")}
+                            title={__("Category", "essential-blocks")}
                             initialOpen={false}
                         >
                             <TypographyDropdown
                                 baseLabel={__(
                                     "Typography",
-                                    "essential-blocks-pro",
+                                    "essential-blocks",
                                 )}
                                 typographyPrefixConstant={typoPrefix_cat}
                             />
                             <ColorControl
-                                label={__("Color", "essential-blocks-pro")}
+                                label={__("Color", "essential-blocks")}
                                 color={catColor}
                                 attributeName={"catColor"}
                             />
                             <ColorControl
                                 label={__(
                                     "Hover Color",
-                                    "essential-blocks-pro",
+                                    "essential-blocks",
                                 )}
                                 color={catHoverColor}
                                 attributeName={"catHoverColor"}
@@ -964,7 +964,7 @@ const Inspector = ({ attributes, setAttributes, setQueryResults }) => {
                                 controlName={CAT_SPACE}
                                 baseLabel={__(
                                     "Margin",
-                                    "essential-blocks-pro",
+                                    "essential-blocks",
                                 )}
                             />
                         </InspectorPanel.PanelBody>

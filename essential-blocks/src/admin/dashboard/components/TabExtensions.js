@@ -185,10 +185,11 @@ export default function TabExtensions() {
             <PageHeader
                 title={__("Extensions", "essential-blocks")}
                 description={sprintf(
-                    /* translators: 1: active extensions, 2: available extensions. */
+                    /* translators: 1: active extensions, 2: all extensions (Pro ones count as inactive without Pro). */
                     __("%1$d of %2$d extensions active. Extensions add features to every block and to the editor.", "essential-blocks"),
                     activeCount,
-                    available.length
+                    // Same total as the Dashboard card: every listed extension.
+                    extensions.length
                 )}
             />
 

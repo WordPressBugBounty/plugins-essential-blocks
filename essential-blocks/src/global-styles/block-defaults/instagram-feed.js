@@ -326,7 +326,7 @@ function InstagramFeed(props) {
                             <ToggleControl
                                 label={__(
                                     "Show Meta?",
-                                    "instagram-block"
+                                    "essential-blocks"
                                 )}
                                 checked={showMeta}
                                 onChange={(showMeta) =>

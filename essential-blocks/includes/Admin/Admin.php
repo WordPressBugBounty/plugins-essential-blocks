@@ -337,7 +337,8 @@ class Admin {
                 'screens' => $upsell_screens,
                 'capability' => 'manage_options',
                 'do_action' => 'eb_bf2026_campaign',
-                'display_if' => ! ESSENTIAL_BLOCKS_IS_PRO_ACTIVE
+                // Closing the Black Friday pointer declines the offer too.
+                'display_if' => ! ESSENTIAL_BLOCKS_IS_PRO_ACTIVE && ! self::is_bf_campaign2026_pointer_closed()
             )
         );
 
@@ -652,6 +653,9 @@ class Admin {
             if ( str_contains( $key, 'eb_' ) ) {
                 $settings = Settings::get_instance();
                 $data     = $settings->get( $key );
+                if ( 'eb_write_with_ai' === strtolower( $key ) ) {
+                    $data = Settings::mask_ai_api_key( $data ); // Never send the full key to the browser.
+                }
 
                 if ( $data ) {
                     wp_send_json_success( wp_unslash( $data ) );
@@ -673,7 +677,8 @@ class Admin {
         if ( ! isset( $_POST[ 'admin_nonce' ] ) || ! wp_verify_nonce( sanitize_key( $_POST[ 'admin_nonce' ] ), 'admin-nonce' ) ) {
             wp_send_json_error( __( 'Nonce Error', 'essential-blocks' ) );
         }
-        if ( ! current_user_can( 'edit_posts' ) ) {
+        // Site-wide setting: only administrators may change it.
+        if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( __( 'You are not authorized to save this!', 'essential-blocks' ) );
         }
 
@@ -1217,11 +1222,11 @@ class Admin {
      * @return bool
      */
     public function show_bf_campaign2026_pointer() {
-        $notice = $this->get_bf_campaign2026_notice();
-
-        if ( $notice && $notice->dismiss->is_dismissed() ) {
+        if ( $this->is_bf_campaign2026_declined() ) {
             return false;
         }
+
+        $notice = $this->get_bf_campaign2026_notice();
 
         if ( $notice && $this->is_notice_printed( $notice ) ) {
             return false;
@@ -1269,9 +1274,23 @@ class Admin {
      * @return bool
      */
     private function is_bf_campaign2026_declined() {
+        if ( self::is_bf_campaign2026_pointer_closed() ) {
+            return true;
+        }
+
         $notice = $this->get_bf_campaign2026_notice();
 
         return $notice ? $notice->dismiss->is_dismissed() : false;
+    }
+
+    /**
+     * Whether the current admin closed the Black Friday pointer.
+     * Same user meta PointerNotices writes on close.
+     *
+     * @return bool
+     */
+    private static function is_bf_campaign2026_pointer_closed() {
+        return (bool) get_user_meta( get_current_user_id(), '_eb_pointer_ebbf2026_deal_dismissed', true );
     }
 
     /**

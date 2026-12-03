@@ -7,7 +7,25 @@ class InteractivePromo extends Block {
 	protected $frontend_styles = array( 'essential-blocks-hover-effects-style' );
 
 	protected function __construct() {
+		add_filter( 'render_block_essential-blocks/interactive-promo', array( $this, 'skip_empty_block' ), 5, 2 );
 		add_filter( 'render_block_essential-blocks/interactive-promo', array( $this, 'resolve_inline_dynamic_tags' ), 10, 2 );
+	}
+
+	/**
+	 * Render nothing for a promo saved before an image was chosen.
+	 *
+	 * Such blocks were saved without a blockId and break the page layout.
+	 *
+	 * @param string $block_content
+	 * @param array  $block
+	 *
+	 * @return string
+	 */
+	public function skip_empty_block( $block_content, $block ) {
+		if ( ! preg_match( '/<img\b[^>]*\ssrc=["\'][^"\']+["\']/i', $block_content ) ) {
+			return '';
+		}
+		return $block_content;
 	}
 
 	/**

@@ -84,6 +84,9 @@ if ( $pagination_mode === 'ajax' ) {
 		'showShares'       => ! empty( $showShares ),
 		'enableLink'       => ! empty( $enableLink ),
 		'openInNewTab'     => ! empty( $openInNewTab ),
+		// Lets the server look up the saved block (Page ID, post count, cache TTL).
+		'postId'           => isset( $eb_ajax_post_id ) ? (int) $eb_ajax_post_id : 0,
+		'blockId'          => isset( $blockId ) ? (string) $blockId : '',
 	);
 	$ajax_payload = apply_filters( 'essential_blocks/facebook_feed/ajax_payload', $ajax_payload, $attributes );
 

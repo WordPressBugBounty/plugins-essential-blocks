@@ -15,6 +15,7 @@ import {
     getBlockParentClientId,
 } from "@essential-blocks/controls";
 import { select, dispatch } from "@wordpress/data";
+import isEqual from "lodash/isEqual";
 
 const Edit = (props) => {
     const { attributes, setAttributes, context, clientId } = props;
@@ -142,7 +143,7 @@ const Edit = (props) => {
         const foundItemArray =
             context["eb/accordionLists"]?.filter((item) => item.id == itemId) ||
             [];
-        setAttributes({
+        const newAttributes = {
             parentBlockId: context["eb/accordionParentBlockId"],
             inheritedAccordionType:
                 context["eb/accordionInheritedAccordionType"],
@@ -153,7 +154,18 @@ const Edit = (props) => {
             faqSchema: context["eb/accordionFaqSchema"],
             accordionLists: foundItemArray,
             accordionType: context["eb/accordionType"],
-        });
+        };
+        // Only write what changed: filter() returns a new array every time,
+        // which marked every saved post as changed on load.
+        const changed = Object.keys(newAttributes).reduce((acc, key) => {
+            if (!isEqual(newAttributes[key], attributes[key])) {
+                acc[key] = newAttributes[key];
+            }
+            return acc;
+        }, {});
+        if (Object.keys(changed).length) {
+            setAttributes(changed);
+        }
     }, [
         context["eb/accordionParentBlockId"],
         context["eb/accordionInheritedAccordionType"],

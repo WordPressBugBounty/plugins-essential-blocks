@@ -163,7 +163,7 @@ function FeatureList(props) {
                             ))}
                         </ToggleGroupControl>
                         <ToggleControl
-                            label={__("Content Vertically Center", "essentail-blocks")}
+                            label={__("Content Vertically Center", "essential-blocks")}
                             checked={showContentVertical}
                             onChange={() => {
                                 handleBlockDefault({
@@ -174,7 +174,7 @@ function FeatureList(props) {
                         />
                         {!useInlineDesign && iconPosition != "top" && (
                             <ToggleControl
-                                label={__("Show Connector", "essentail-blocks")}
+                                label={__("Show Connector", "essential-blocks")}
                                 checked={showConnector}
                                 onChange={() => {
                                     handleBlockDefault({
@@ -185,7 +185,7 @@ function FeatureList(props) {
                             />
                         )}
                         <ToggleControl
-                            label={__("Use Inline Feature Lists", "essentail-blocks")}
+                            label={__("Use Inline Feature Lists", "essential-blocks")}
                             checked={useInlineDesign}
                             onChange={() => {
                                 handleBlockDefault({

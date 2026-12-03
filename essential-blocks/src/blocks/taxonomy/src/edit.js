@@ -167,14 +167,20 @@ function Edit(props) {
         }
     }, [taxonomyLimit]);
 
+    // Only write taxonomiesQuery when it actually changes: setting an equal
+    // copy on load marked every saved post as changed.
+    const setTaxonomiesQuery = (next) => {
+        if (JSON.stringify(next) !== JSON.stringify(taxonomiesQuery)) {
+            setAttributes({ taxonomiesQuery: next });
+        }
+    };
+
     // on source change
     useEffect(() => {
         if (isInLoopBuilder && source === "current-post") {
-            setAttributes({
-                taxonomiesQuery: {
-                    ...taxonomiesQuery,
-                    type: effectivePostType,
-                },
+            setTaxonomiesQuery({
+                ...taxonomiesQuery,
+                type: effectivePostType,
             });
         } else if (!isInLoopBuilder && source === "current-post") {
             if (postType === "templately_library") {
@@ -199,9 +205,7 @@ function Edit(props) {
                         type = "sfwd-courses";
                     }
                 }
-                setAttributes({
-                    taxonomiesQuery: { ...taxonomiesQuery, type },
-                });
+                setTaxonomiesQuery({ ...taxonomiesQuery, type });
             } else if (postType === "wp_template") {
                 const slugArray = select("core/editor")
                     .getEditedPostAttribute("slug")
@@ -213,15 +217,11 @@ function Edit(props) {
                 if (slugArray.length === 1 && slugArray[0] === "page") {
                     type = "page";
                 }
-                setAttributes({
-                    taxonomiesQuery: { ...taxonomiesQuery, type },
-                });
+                setTaxonomiesQuery({ ...taxonomiesQuery, type });
             } else {
-                setAttributes({
-                    taxonomiesQuery: {
-                        ...taxonomiesQuery,
-                        type: selectPostType,
-                    },
+                setTaxonomiesQuery({
+                    ...taxonomiesQuery,
+                    type: selectPostType,
                 });
             }
         } else {
@@ -229,18 +229,21 @@ function Edit(props) {
             if (newQuery.hasOwnProperty("type")) {
                 delete newQuery.type;
             }
-            setAttributes({ taxonomiesQuery: newQuery });
+            setTaxonomiesQuery(newQuery);
         }
     }, [source]);
 
     // on taxonomiesQuery change
     const { taxonomies, hasResolved } = useSelect(
         (select) => {
+            // "view" context: the default "edit" context returns 403 for post
+            // types without assignable taxonomies (e.g. pages).
+            const query = { ...taxonomiesQuery, context: "view" };
             return {
-                taxonomies: select(coreStore).getTaxonomies(taxonomiesQuery),
+                taxonomies: select(coreStore).getTaxonomies(query),
                 hasResolved: select(coreStore).hasFinishedResolution(
                     "getTaxonomies",
-                    [taxonomiesQuery],
+                    [query],
                 ),
             };
         },
@@ -349,7 +352,9 @@ function Edit(props) {
                         />
                     )}
 
-                    {hasResolved && !taxonomies && (
+                    {/* context=view returns an empty list (not a 403) for
+                        post types without taxonomies, e.g. pages. */}
+                    {hasResolved && !taxonomies?.length && (
                         <NoticeComponent
                             Icon={TaxonomyIcon}
                             title={__("Taxonomy", "essential-blocks")}
@@ -357,7 +362,7 @@ function Edit(props) {
                         />
                     )}
 
-                    {hasResolved && taxonomies && (
+                    {hasResolved && taxonomies?.length > 0 && (
                         <>
                             {Array.isArray(categories) &&
                                 categories.length == 0 &&

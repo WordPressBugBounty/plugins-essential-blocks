@@ -27,8 +27,10 @@ class PostBlock extends Base
          ] );
 
         // POST method for better firewall compatibility (7G/8G)
+        // Public on purpose (frontend Post Grid), same as the GET route above.
         $this->post( 'queries', [
-            'callback' => [ $this, 'get_posts' ]
+            'callback'            => [ $this, 'get_posts' ],
+            'permission_callback' => '__return_true',
          ] );
     }
 

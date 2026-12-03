@@ -448,7 +448,7 @@ export default function Inspector(props) {
                 </InspectorPanel.PanelBody>
                 {effectiveItems.length > 0 && (
                     <InspectorPanel.PanelBody
-                        title={__("Sortable Content", "essential-blocks-pro")}
+                        title={__("Sortable Content", "essential-blocks")}
                         initialOpen={false}
                     >
                         <SortControl

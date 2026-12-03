@@ -226,7 +226,7 @@ export const registerProBlocks = () => {
                 title: block.title,
                 description: block.description,
                 category: "essential-blocks-pro",
-                apiVersion: 2,
+                apiVersion: 3,
                 textdomain: "essential-blocks",
                 icon: iconWithBadge,
                 attributes: {

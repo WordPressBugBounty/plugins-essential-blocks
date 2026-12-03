@@ -105,8 +105,9 @@ class OpenAI
     {
         // Get API key from options
         $eb_write_with_ai = (array) get_option( 'eb_write_with_ai', [  ] );
-        if ( ! empty( $eb_write_with_ai[ 'apiKey' ] ) ) {
-            $this->set_api_key( $eb_write_with_ai[ 'apiKey' ] );
+        $api_key          = \EssentialBlocks\Utils\Settings::ai_api_key(); // Decrypted.
+        if ( '' !== $api_key ) {
+            $this->set_api_key( $api_key );
         }
 
         if ( isset( $eb_write_with_ai[ 'maxTokens' ] ) && intval( $eb_write_with_ai[ 'maxTokens' ] ) > 0 ) {
@@ -1098,14 +1099,14 @@ class OpenAI
         $height = imagesy( $image );
 
         if ( $width === false || $height === false ) {
-            imagedestroy( $image );
+            self::free_image( $image );
             return false;
         }
 
         // Create a new true color image with alpha channel
         $rgba_image = imagecreatetruecolor( $width, $height );
         if ( $rgba_image === false ) {
-            imagedestroy( $image );
+            self::free_image( $image );
             return false;
         }
 
@@ -1116,8 +1117,8 @@ class OpenAI
         // Fill with transparent background
         $transparent = imagecolorallocatealpha( $rgba_image, 0, 0, 0, 127 );
         if ( $transparent === false ) {
-            imagedestroy( $image );
-            imagedestroy( $rgba_image );
+            self::free_image( $image );
+            self::free_image( $rgba_image );
             return false;
         }
 
@@ -1128,13 +1129,13 @@ class OpenAI
 
         // Copy the original image to the RGBA image
         if ( ! imagecopy( $rgba_image, $image, 0, 0, 0, 0, $width, $height ) ) {
-            imagedestroy( $image );
-            imagedestroy( $rgba_image );
+            self::free_image( $image );
+            self::free_image( $rgba_image );
             return false;
         }
 
         // Clean up original image
-        imagedestroy( $image );
+        self::free_image( $image );
 
         // Capture PNG output
         ob_start();
@@ -1143,7 +1144,7 @@ class OpenAI
         ob_end_clean();
 
         // Clean up RGBA image
-        imagedestroy( $rgba_image );
+        self::free_image( $rgba_image );
 
         if ( ! $png_success || empty( $png_data ) ) {
             return false;
@@ -1168,18 +1169,31 @@ class OpenAI
 
         // Check if this is likely a local URL
         if ( isset( $parsed_url[ 'host' ] ) ) {
-            $host     = $parsed_url[ 'host' ];
-            $is_local = in_array( $host, [ 'localhost', '127.0.0.1', '::1' ] ) ||
-            filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false;
+            $host       = strtolower( $parsed_url[ 'host' ] );
+            $site_hosts = array_filter( [
+                strtolower( (string) wp_parse_url( site_url(), PHP_URL_HOST ) ),
+                strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
+            ] );
 
-            if ( ! $is_local ) {
-                return false; // Not a local URL, skip direct file access
+            if ( ! in_array( $host, $site_hosts, true ) ) {
+                return false; // Not this site's URL, skip direct file access
             }
         }
 
         // Convert URL path to file system path
         $file_path = $this->url_to_file_path( $image_url );
         if ( $file_path === false ) {
+            return false;
+        }
+
+        // Only files inside the uploads directory (resolves "..", symlinks).
+        $file_path   = realpath( $file_path );
+        $uploads_dir = realpath( wp_upload_dir()[ 'basedir' ] );
+        if ( ! $file_path || ! $uploads_dir ) {
+            return false;
+        }
+        // Compare with forward slashes so Windows paths match too.
+        if ( 0 !== strpos( wp_normalize_path( $file_path ), trailingslashit( wp_normalize_path( $uploads_dir ) ) ) ) {
             return false;
         }
 
@@ -1192,7 +1206,9 @@ class OpenAI
         $finfo = finfo_open( FILEINFO_MIME_TYPE );
         if ( $finfo ) {
             $mime_type = finfo_file( $finfo, $file_path );
-            finfo_close( $finfo );
+            if ( PHP_VERSION_ID < 80100 ) {
+                finfo_close( $finfo ); // No-op since PHP 8.1, deprecated in 8.5.
+            }
 
             if ( ! $mime_type || strpos( $mime_type, 'image/' ) !== 0 ) {
                 return false; // Not an image file
@@ -1550,7 +1566,7 @@ class OpenAI
 
         $width  = imagesx( $image );
         $height = imagesy( $image );
-        imagedestroy( $image );
+        self::free_image( $image );
 
         if ( $width === false || $height === false ) {
             return false;
@@ -1629,6 +1645,18 @@ class OpenAI
                 return 'bmp';
             default:
                 return 'png';
+        }
+    }
+
+    /**
+     * Free a GD image. imagedestroy() does nothing since PHP 8.0 (images are objects freed
+     * when unset) and is deprecated in PHP 8.5, so call it only on older PHP.
+     *
+     * @param resource|\GdImage|false|null $image
+     */
+    private static function free_image( $image ) {
+        if ( $image && PHP_VERSION_ID < 80000 ) {
+            imagedestroy( $image );
         }
     }
 }

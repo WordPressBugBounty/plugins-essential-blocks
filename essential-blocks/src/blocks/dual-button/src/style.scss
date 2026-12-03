@@ -91,3 +91,35 @@
 	margin-right: 0 !important;
 	margin-bottom: 0 !important;
 }
+
+// Keep the pair inside narrow screens: the default custom width (200px per
+// button) plus the connector is wider than a 375px phone. Let the buttons
+// shrink instead of pushing the page sideways. No border-box here: the set
+// width excludes padding, so border-box would shrink every button by its
+// padding on desktop too.
+.eb-button-group-wrapper {
+	max-width: 100%;
+
+	.eb-button-parent,
+	.eb-button-anchor {
+		min-width: 0;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+}
+
+// On phones the set width plus padding still overflows, so let each button
+// (and the wrapper EBButton puts around it) shrink, with padding counted
+// inside the width. Phones only, so desktop keeps width + padding.
+@media (max-width: 767px) {
+	.eb-button-group-wrapper .eb-button-parent,
+	.eb-button-group-wrapper .eb-button-inner-wrapper {
+		min-width: 0;
+		flex: 0 1 auto;
+	}
+
+	.eb-button-group-wrapper .eb-button-anchor {
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+}

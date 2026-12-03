@@ -271,7 +271,12 @@ class OpenVerse extends ThirdPartyIntegration
     private function do_upload( $url, $title = null )
     {
 
-        if ( ! function_exists( 'download_url' ) && ! function_exists( 'media_handle_sideload' ) ) {
+        if ( ! function_exists( 'download_url' ) || ! function_exists( 'media_handle_sideload' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+        }
+        if ( ! function_exists( 'download_url' ) || ! function_exists( 'media_handle_sideload' ) ) {
             return false;
         }
         // Download url to a temp file

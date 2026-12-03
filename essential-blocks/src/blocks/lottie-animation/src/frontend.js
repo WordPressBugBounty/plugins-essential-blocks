@@ -1,5 +1,5 @@
-// Import lottie-web directly to avoid dynamic import issues
-import lottie from 'lottie-web';
+// The light player has no expression support, so animation files can't run code.
+import lottie from 'lottie-web/build/player/lottie_light';
 import { DotLottie } from '@lottiefiles/dotlottie-web';
 import { dotLottieToJsonUrl, isDotLottieUrl } from './dotlottie-to-json';
 
@@ -31,28 +31,105 @@ const stretchPercentWidthBlocks = (lottieElements) => {
     });
 };
 
-// Swap .lottie URLs for converted JSON, so they render through lottie-web
-const prepareDotLottieFiles = (lottieElements) => Promise.all(
-    Array.from(lottieElements).map((lottieElement) => {
-        let settings = null;
-        try {
-            settings = JSON.parse(lottieElement.getAttribute("data-settings"));
-        } catch (e) {
-            return null;
+const isHttpUrl = (url) => {
+    try {
+        return ['http:', 'https:'].includes(new URL(url, window.location.href).protocol);
+    } catch (e) {
+        return false;
+    }
+};
+
+const PLAY_ON = ['none', 'viewport', 'scroll', 'hover', 'click'];
+const isNumeric = (v) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(Number(v));
+
+// Same rules as LottieAnimation::sanitize_settings(): known keys only, typed,
+// http(s) URL only. Returns null when the URL is missing or not http(s).
+const sanitizeLegacySettings = (raw) => {
+    if (!raw || typeof raw !== 'object' || typeof raw.lottieURl !== 'string') {
+        return null;
+    }
+    const url = raw.lottieURl.trim();
+    if (!url || !isHttpUrl(url)) {
+        return null;
+    }
+    const settings = { lottieURl: url };
+    ['loop', 'reverse'].forEach((name) => {
+        if (raw[name] !== undefined && raw[name] !== null) {
+            settings[name] = !!raw[name];
         }
-        if (!settings || !isDotLottieUrl(settings.lottieURl)) {
+    });
+    if (isNumeric(raw.loopCount)) {
+        settings.loopCount = Math.max(0, Math.trunc(Number(raw.loopCount)));
+    }
+    ['speed', 'delay'].forEach((name) => {
+        if (isNumeric(raw[name])) {
+            settings[name] = Math.max(0, Number(raw[name]));
+        }
+    });
+    ['startSegment', 'endSegment', 'scrollTopPoint', 'scrollBottomPoint'].forEach((name) => {
+        if (isNumeric(raw[name])) {
+            settings[name] = Math.min(100, Math.max(0, Number(raw[name])));
+        }
+    });
+    if (PLAY_ON.includes(raw.playOn)) {
+        settings.playOn = raw.playOn;
+    }
+    return settings;
+};
+
+// Settings come from the server (LottieAnimation::render_callback), keyed per
+// rendered block. Wrappers without a known key were not rendered by the block
+// (e.g. markup inside a comment) and are never started.
+const getLottieSettings = () => {
+    const animations = window.ebLottieAnimations || {};
+    const settingsMap = new Map();
+    const keyed = document.querySelectorAll(`.eb-lottie-animation-wrapper[data-eb-lottie-key]`);
+    keyed.forEach((lottieElement) => {
+        const key = lottieElement.getAttribute("data-eb-lottie-key");
+        const settings = Object.prototype.hasOwnProperty.call(animations, key) ? animations[key] : null;
+        if (settings && typeof settings.lottieURl === 'string' && isHttpUrl(settings.lottieURl)) {
+            settingsMap.set(lottieElement, { ...settings });
+        }
+    });
+
+    // HTML cached by a page cache before 6.5.5 still carries the settings in
+    // data-settings and has no keys. This script only loads where the block
+    // rendered, and every block rendered by 6.5.5+ gets a key, so a page with
+    // no key at all is such old HTML. Read it with the server's rules.
+    if (!keyed.length) {
+        document.querySelectorAll(`.eb-lottie-animation-wrapper[data-settings]`).forEach((lottieElement) => {
+            let raw = null;
+            try {
+                raw = JSON.parse(lottieElement.getAttribute("data-settings"));
+            } catch (e) {
+                return;
+            }
+            const settings = sanitizeLegacySettings(raw);
+            if (settings) {
+                settingsMap.set(lottieElement, settings);
+            }
+        });
+    }
+    return settingsMap;
+};
+
+// Swap .lottie URLs for converted JSON, so they render through lottie-web
+const prepareDotLottieFiles = (settingsMap) => Promise.all(
+    Array.from(settingsMap).map(([lottieElement, settings]) => {
+        if (!isDotLottieUrl(settings.lottieURl)) {
             return null;
         }
         return dotLottieToJsonUrl(settings.lottieURl).then((jsonUrl) => {
             if (jsonUrl) {
-                lottieElement.setAttribute("data-settings", JSON.stringify({ ...settings, lottieURl: jsonUrl, isDotLottie: true }));
+                settingsMap.set(lottieElement, { ...settings, lottieURl: jsonUrl, isDotLottie: true });
             }
         });
     })
 );
 
 window.addEventListener("DOMContentLoaded", (event) => {
-    const lottieElements = document.querySelectorAll(`.eb-lottie-animation-wrapper`);
+    const settingsMap = getLottieSettings();
+    const lottieElements = Array.from(settingsMap.keys());
 
     stretchPercentWidthBlocks(lottieElements);
     let stretchTimer = null;
@@ -62,16 +139,16 @@ window.addEventListener("DOMContentLoaded", (event) => {
     });
 
     // Render .lottie files with lottie-web, exactly like JSON files
-    prepareDotLottieFiles(lottieElements).then(() => {
+    prepareDotLottieFiles(settingsMap).then(() => {
 
         for (let lottieElement of lottieElements) {
             let containerWrap = lottieElement.querySelector(`.eb-lottie-animation`);
 
-            // Skip when the lottie shell or its data-settings is missing — e.g.
-            // block is behind Protected Content, wrapper renders but its inner
-            // DOM is the password card / blur preview.
-            const settingsAttr = lottieElement.getAttribute("data-settings");
-            if (!containerWrap || !settingsAttr) {
+            // Skip when the lottie shell is missing — e.g. block is behind
+            // Protected Content, wrapper renders but its inner DOM is the
+            // password card / blur preview.
+            const settings = settingsMap.get(lottieElement);
+            if (!containerWrap || !settings) {
                 continue;
             }
 
@@ -110,8 +187,6 @@ window.addEventListener("DOMContentLoaded", (event) => {
                 // Update the containerWrap reference to the new div
                 containerWrap = newContainer;
             }
-
-            let settings = JSON.parse(settingsAttr);
 
             // Determine if we should use DotLottie based on file extension
             const isLottieFile = settings.lottieURl.toLowerCase().endsWith('.lottie');

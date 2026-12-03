@@ -67,6 +67,10 @@ function TypographyDropdown({
         [`MOB${typographyPrefixConstant}LineHeight`]: MOBlineHeight,
     } = attributes;
 
+    // Reset icons are muted while the value already equals what their onReset restores
+    const isResetDefault = (attrName, value, fallback) =>
+        value === (fallback || (objAttributes[attrName] || {}).default);
+
     //Update Font Weight and Font Varient
     const [ebFontWeight, setEbFontWeight] = useState(optionsFontWeights);
     useEffect(() => {
@@ -241,6 +245,7 @@ function TypographyDropdown({
                                             }
                                         />
                                         <ResetControl
+                                            isDefault={isResetDefault(`${typographyPrefixConstant}FontSize`, fontSize, defaultFontSize)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`${typographyPrefixConstant}FontSize`]:
@@ -288,6 +293,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`TAB${typographyPrefixConstant}FontSize`, TABfontSize)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`TAB${typographyPrefixConstant}FontSize`]:
@@ -338,6 +344,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`MOB${typographyPrefixConstant}FontSize`, MOBfontSize)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`MOB${typographyPrefixConstant}FontSize`]:
@@ -448,6 +455,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`${typographyPrefixConstant}LetterSpacing`, letterSpacing)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`${typographyPrefixConstant}LetterSpacing`]:
@@ -502,6 +510,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`TAB${typographyPrefixConstant}LetterSpacing`, TABletterSpacing)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`TAB${typographyPrefixConstant}LetterSpacing`]:
@@ -556,6 +565,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`MOB${typographyPrefixConstant}LetterSpacing`, MOBletterSpacing)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`MOB${typographyPrefixConstant}LetterSpacing`]:
@@ -614,6 +624,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`${typographyPrefixConstant}LineHeight`, lineHeight)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`${typographyPrefixConstant}LineHeight`]:
@@ -668,6 +679,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`TAB${typographyPrefixConstant}LineHeight`, TABlineHeight)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`TAB${typographyPrefixConstant}LineHeight`]:
@@ -722,6 +734,7 @@ function TypographyDropdown({
                                         />
 
                                         <ResetControl
+                                            isDefault={isResetDefault(`MOB${typographyPrefixConstant}LineHeight`, MOBlineHeight)}
                                             onReset={() =>
                                                 setAttributes({
                                                     [`MOB${typographyPrefixConstant}LineHeight`]:

@@ -18,7 +18,6 @@ import {
  */
 import {
     TWOUNITS,
-    ICON_POSITION,
     ALIGNMENT,
     buttonIconSpacing,
     buttonIconSize,

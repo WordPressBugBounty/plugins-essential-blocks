@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Advanced Tabs",
+  "title": "Advanced Tab",
   "apiVersion": 3,
   "name": "essential-blocks/advanced-tabs",
   "description": "Display nested tabs to display key information on an instance in an interactive manner.",

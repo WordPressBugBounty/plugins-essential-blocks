@@ -4,6 +4,7 @@
 import { __ } from "@wordpress/i18n";
 import { PanelBody, PanelRow, TextControl, SelectControl } from "@wordpress/components";
 import { useEffect, useState } from "@wordpress/element";
+import isEqual from "lodash/isEqual";
 import Select2 from "react-select";
 import AsyncSelect from "react-select/async";
 
@@ -97,7 +98,11 @@ export default function WoocommerceQuery(props) {
         if (didMount) {
             setDisableEdit(true);
             getProducts(query).then((posts) => {
-                setAttributes({ queryData: query });
+                // Only write when it changed: the query rebuilt on mount is a
+                // new object, which marked every saved post as changed.
+                if (!isEqual(query, queryData)) {
+                    setAttributes({ queryData: query });
+                }
                 setQueryResults(posts);
                 setDisableEdit(false);
             });

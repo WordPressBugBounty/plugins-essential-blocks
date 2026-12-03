@@ -101,25 +101,30 @@ function Edit(props) {
         setInitBlockInsertionPointIndex(blockInsertionIndex);
     }
 
-    const [isColumnOrder_Custom_Desktop, setIsParentColumnOrderDesktop] = useState(false);
-    const [isColumnOrder_Custom_Tab, setIsParentColumnOrderTab] = useState(false);
-    const [isColumnOrder_Custom_Mobile, setIsParentColumnOrderMobile] = useState(false);
-
-    const [columnGap, setColumnGap] = useState({
-        desktop: 0,
-        tab: 0,
-        mobile: 0,
-    });
-
-    const [columnNumber, setColumnNumber] = useState({
-        desktop: 1,
-        tab: 1,
-        mobile: 1,
-    });
-
     //Get Parent Block "Column Order" Settings
     const parentBlocks = select("core/block-editor").getBlockParents(clientId);
     const parentBlockData = useSelect((select) => select("core/block-editor").getBlock(parentBlocks[parentBlocks.length - 1]));
+
+    // Start from the parent Row's column order, gap and column count.
+    // Starting from false/0/1 made the first blockMeta write use the wrong
+    // CSS, then a corrected write followed, which marked every saved post as
+    // changed on load.
+    const parentAttrs = parentBlockData?.attributes || {};
+    const [isColumnOrder_Custom_Desktop, setIsParentColumnOrderDesktop] = useState(parentAttrs.colOrder_Option === 'custom');
+    const [isColumnOrder_Custom_Tab, setIsParentColumnOrderTab] = useState(parentAttrs.TABcolOrder_Option === 'custom');
+    const [isColumnOrder_Custom_Mobile, setIsParentColumnOrderMobile] = useState(parentAttrs.MOBcolOrder_Option === 'custom');
+    // Same shape the effect below sets, so the first CSS matches the saved one.
+    const [columnGap, setColumnGap] = useState(() => ({
+        desktop: parentAttrs.clGp_Range,
+        tab: parentAttrs.TABclGp_Range,
+        mobile: parentAttrs.MOBclGp_Range,
+    }));
+
+    const [columnNumber, setColumnNumber] = useState(() => ({
+        desktop: parentAttrs.clNum_Range,
+        tab: parentAttrs.TABclNum_Range || 2,
+        mobile: parentAttrs.MOBclNum_Range || 1,
+    }));
 
     useEffect(() => {
         if (!parentBlockData || !parentBlockData.attributes) {

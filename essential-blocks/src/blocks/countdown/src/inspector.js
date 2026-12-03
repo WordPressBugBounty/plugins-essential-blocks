@@ -256,7 +256,9 @@ function Inspector({ attributes, setAttributes }) {
                                                 currentDate={
                                                     recurringCountdownEnd
                                                         ? new Date(recurringCountdownEnd)
-                                                        : recurringDefaultDate
+                                                        : // Same default as the mount effect (a week from now);
+                                                          // recurringDefaultDate only exists inside that effect.
+                                                          new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
                                                 }
                                                 onChange={(newDate) =>
                                                     handleRecurringEndDateChange(newDate)

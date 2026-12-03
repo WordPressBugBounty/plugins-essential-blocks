@@ -64,11 +64,11 @@ export const HOTSPOT_ANIMATIONS = [
 
 export const TOOLTIP_ANIMATIONS = [
     { label: __("None", "essential-blocks"), value: "none" },
-    { label: __("Slide In", "essential-blocks-pro"), value: "slideIn", isPro: true },
-    { label: __("Fade In", "essential-blocks-pro"), value: "fadeIn", isPro: true },
-    { label: __("Zoom In", "essential-blocks-pro"), value: "zoomIn", isPro: true },
-    { label: __("Bounce In", "essential-blocks-pro"), value: "bounceIn", isPro: true },
-    { label: __("Flip In", "essential-blocks-pro"), value: "flipIn", isPro: true },
+    { label: __("Slide In", "essential-blocks"), value: "slideIn", isPro: true },
+    { label: __("Fade In", "essential-blocks"), value: "fadeIn", isPro: true },
+    { label: __("Zoom In", "essential-blocks"), value: "zoomIn", isPro: true },
+    { label: __("Bounce In", "essential-blocks"), value: "bounceIn", isPro: true },
+    { label: __("Flip In", "essential-blocks"), value: "flipIn", isPro: true },
 ];
 
 // Tooltip positions

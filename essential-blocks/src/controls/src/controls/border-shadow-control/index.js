@@ -66,6 +66,12 @@ export default function BorderShadowControl({
         [`${controlName}shadowTransition`]: shadowTransition,
     } = attributes
 
+    // Reset icons are muted while the values are already unset or at their registered default
+    const isResetDefault = (...names) => names.every((name) => {
+        const value = attributes[`${controlName}${name}`]
+        return value === undefined || value === (defaultAttributes[`${controlName}${name}`] || {}).default
+    })
+
     const handleAttributeChange = (name, value) => {
         if (borderType) {
             if (borderType === 'normal') {
@@ -256,6 +262,7 @@ export default function BorderShadowControl({
                                                     />
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('hOffset')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}hOffset`]: undefined,
@@ -280,6 +287,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('vOffset')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}vOffset`]: undefined,
@@ -304,6 +312,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('blur')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}blur`]: undefined,
@@ -327,6 +336,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('spread')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}spread`]: undefined,
@@ -370,6 +380,7 @@ export default function BorderShadowControl({
                                                     />
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('hoverHOffset')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}hoverHOffset`]: undefined,
@@ -394,6 +405,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('hoverVOffset')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}hoverVOffset`]: undefined,
@@ -418,6 +430,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('hoverBlur')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}hoverBlur`]: undefined,
@@ -442,6 +455,7 @@ export default function BorderShadowControl({
                                                     </ResetControl>
 
                                                     <ResetControl
+                                                        isDefault={isResetDefault('hoverSpread')}
                                                         onReset={() =>
                                                             setAttributes({
                                                                 [`${controlName}hoverSpread`]: undefined,
@@ -488,6 +502,14 @@ export default function BorderShadowControl({
                             )}
                         />
                         <ResetControl
+                            isDefault={
+                                !inset &&
+                                isResetDefault(
+                                    'shadowColor', 'hOffset', 'vOffset', 'blur', 'spread',
+                                    'hoverShadowColor', 'hoverHOffset', 'hoverVOffset', 'hoverBlur', 'hoverSpread',
+                                    'shadowTransition'
+                                )
+                            }
                             onReset={() =>
                                 setAttributes({
                                     [`${controlName}shadowColor`]: undefined,

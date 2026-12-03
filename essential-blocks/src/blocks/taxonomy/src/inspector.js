@@ -90,7 +90,9 @@ function Inspector(props) {
                 context.hasOwnProperty("essential-blocks/postType"))),
     );
 
-    const taxOptions = taxonomies?.map(taxonomy => taxonomy.visibility.public ? {
+    // `visibility` only comes with context=edit; the block queries with
+    // context=view (see edit.js), so treat a missing field as public.
+    const taxOptions = taxonomies?.map(taxonomy => (taxonomy.visibility?.public ?? true) ? {
         label: `${taxonomy.name}`,
         value: taxonomy.slug
     } : null).filter(Boolean);

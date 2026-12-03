@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Table Of Contents",
+  "title": "Table of Contents",
   "name": "essential-blocks/table-of-contents",
   "category": "essential-blocks",
   "description": "Insert Table of Contents on your posts/pages and enhance user experience on your WordPress website",

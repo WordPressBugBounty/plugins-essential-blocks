@@ -187,7 +187,7 @@ class CSSParser
                 $customCss = "";
                 if ( ! $isCustomCssError && isset( $attributes[ 'customCss' ] ) && ! empty( $attributes[ 'customCss' ] ) ) {
                     // $customCss = $attributes[ 'customCss' ];
-                    $customCss = str_replace( 'eb_selector', "." . $blockId, $attributes[ 'customCss' ] );
+                    $customCss = str_replace( 'eb_selector', "." . preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $blockId ), $attributes[ 'customCss' ] );
                 }
 
                 if ( isset( $attributes[ 'ref' ] ) && ! empty( $attributes[ 'ref' ] ) && $item[ "blockName" ] === "core/block" ) {
@@ -252,9 +252,12 @@ class CSSParser
                                 if ( isset( $value[ "mobile" ] ) ) {
                                     $styles[ $blockId ][ "mobile" ] .= $value[ "mobile" ];
                                 }
-                            } else if ( isset( $block[ 'customCss' ] ) && is_string( $block[ 'customCss' ] ) && strlen( $block[ 'customCss' ] ) > 0 ) {
-                                $styles[ $blockId ][ "customCss" ] .= $block[ 'customCss' ];
                             }
+                        }
+                        // Once per block (it used to be appended for every
+                        // non-array entry, so it was printed twice).
+                        if ( isset( $block[ 'customCss' ] ) && is_string( $block[ 'customCss' ] ) && strlen( $block[ 'customCss' ] ) > 0 ) {
+                            $styles[ $blockId ][ "customCss" ] .= $block[ 'customCss' ];
                         }
                     }
                 }
@@ -295,12 +298,14 @@ class CSSParser
             if ( substr_count( $style, '{' ) !== substr_count( $style, '}' ) ) {
                 return '';
             }
-            return $style;
+            return CSSSanitizer::sanitize( $style );
         };
 
         $css = '';
         foreach ( $block_styles as $block_style_key => $block_style ) {
             if ( ! empty( $block_css = (array) $block_style ) ) {
+                // An id must never close the comment.
+                $block_style_key = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $block_style_key );
                 $css .= sprintf( '/* %1$s Starts */', $block_style_key );
                 foreach ( $block_css as $media => $style ) {
                     switch ( $media ) {
@@ -318,7 +323,12 @@ class CSSParser
                             $css .= '}';
                             break;
                         case "customCss":
-                            $css .= preg_replace( '/\s+/', ' ', $style );
+                            // Neutralize @import, script URLs, </style> breakouts and expression();
+                            // unbalanced braces would break every following block's CSS, so drop them.
+                            $custom = CSSSanitizer::sanitize( $style );
+                            if ( substr_count( $custom, '{' ) === substr_count( $custom, '}' ) ) {
+                                $css .= preg_replace( '/\s+/', ' ', $custom );
+                            }
                             break;
                     }
                 }

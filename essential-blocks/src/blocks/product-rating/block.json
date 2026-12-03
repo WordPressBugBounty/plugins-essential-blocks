@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Product Rating",
+  "title": "Woo Product Rating",
   "name": "essential-blocks/product-rating",
   "category": "essential-blocks",
   "description": "Display WooCommerce product ratings to build credibility among visitors and customers.",

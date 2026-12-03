@@ -76,7 +76,16 @@ const BlockPropsEdit = ({
     }, []);
 
     // this useEffect is for setting the resOption attribute to desktop/tab/mobile
+    // Skip when nothing changes, and for blocks that don't declare
+    // `resOption` (e.g. the inner Tab): writing an undeclared or unchanged
+    // value marked every saved post as changed on load.
     useEffect(() => {
+        if (attributes.resOption === deviceType) {
+            return;
+        }
+        if (!select("core/blocks").getBlockType(name)?.attributes?.resOption) {
+            return;
+        }
         setAttributes({
             resOption: deviceType,
         });

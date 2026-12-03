@@ -428,50 +428,78 @@ export default function TabGeneral() {
                         >
                     <div className="changelog-wrapper">
                         <div className="changelog-title">
-                            {__("Version: 6.5.4", "essential-blocks")}
+                            {__("Version: 6.5.5", "essential-blocks")}
                             <span className="changelog-date">
-                                {__("17/11/2026", "essential-blocks")}
+                                {__("02/12/2026", "essential-blocks")}
                             </span>
                         </div>
                         <ul className="changelog-content">
                                     <li>
                                         {__(
-                                            "Improved: Social Share | Add new share buttons & Threads support",
+                                            "Improved: WordPress 7.2 & PHP 8.5 compatibility",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Improved: Advanced Video | Poster Image for self-hosted videos",
+                                            "Fixed: Countdown | Recurring evergreen timer not restarting",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Improved: Performance | Font Awesome icons as inline SVG & assets load only when needed",
+                                            "Fixed: Interactive Promo & Parallax Slider | Styles missing before an image is set",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Fixed: Advanced Video portrait video display issue",
+                                            "Fixed: Taxonomy block inspector & empty post type issues",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Fixed: Form block Conditional Display & submit issues",
+                                            "Fixed: Saved posts showing unsaved changes on reopen",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Fixed: Accordion & Wrapper block issues",
+                                            "Fixed: Image Comparison, Toggle Content & Woo Product Grid issues",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Range control reset icon & Underline Overline label",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Dual Button & Pricing Table | Page scrolling sideways on mobile",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Openverse | API form inputs overflowing the block in the editor",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Custom CSS | Added twice in the generated stylesheet",
                                             "essential-blocks"
                                         )}
 

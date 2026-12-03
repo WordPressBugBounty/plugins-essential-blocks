@@ -48,9 +48,19 @@ function Edit(props) {
         titleTag: TitleTag,
     } = attributes;
 
+    // you must declare this variable
+    const enhancedProps = {
+        ...props,
+        blockPrefix: "eb-interactive-promo",
+        style: <Style {...props} />,
+    };
+
+    // The placeholder renders inside BlockProps.Edit so the block gets its
+    // blockId on insert, even if it is saved before an image is chosen.
     if (!imageURL) {
         return (
-            <ImageComponent.Upload
+            <BlockProps.Edit {...enhancedProps}>
+                <ImageComponent.Upload
                 imageAttrProps={IMG_ATTR_PROPS}
                 labels={{
                     title: __("Interactive Promo", "essential-blocks"),
@@ -60,16 +70,10 @@ function Edit(props) {
                     ),
                 }}
                 icon={ImageComparison}
-            />
+                />
+            </BlockProps.Edit>
         );
     }
-
-    // you must declare this variable
-    const enhancedProps = {
-        ...props,
-        blockPrefix: "eb-interactive-promo",
-        style: <Style {...props} />,
-    };
 
     return (
         <>

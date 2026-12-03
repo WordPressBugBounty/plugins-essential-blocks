@@ -2,9 +2,9 @@
 Contributors: wpdevteam, re_enter_rupok, asif2bd, rahat89, priyomukul, RahatSheikhLeon
 Tags: Gutenberg, Block Editor, Gutenberg Templates, Gutenberg WooCommerce, Generate with AI
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.5.4
+Stable tag: 6.5.5
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -176,13 +176,13 @@ Design without limits in WordPress block editor, using 70+ of the most useful Es
 - **[Woo Product Details](https://essential-blocks.com/demo/woo-product-details/)** - Organized WooCommerce product details
 - **[Woo Product Price](https://essential-blocks.com/demo/woo-product-price/)** - Styled WooCommerce product prices
 - **[Woo Product Rating](https://essential-blocks.com/demo/woo-product-rating/)** - WooCommerce ratings to build credibility
-- **[Woo Product Images](https://essential-blocks.com/demo/woo-product-image/)** - Eye-catching WooCommerce product images
-- **[Woo Add to Cart](https://essential-blocks.com/demo/woo-add-to-cart/)** - Add to cart buttons for WooCommerce products
+- **[Woo Product Image](https://essential-blocks.com/demo/woo-product-image/)** - Eye-catching WooCommerce product images
+- **[Woo Add To Cart](https://essential-blocks.com/demo/woo-add-to-cart/)** - Add to cart buttons for WooCommerce products
 - **[Post Meta](https://essential-blocks.com/demo/post-meta/)** - Show author, date, excerpt & more
 - **[Text](https://essential-blocks.com/demo/text/)** - Add and style text content
 - **[Lottie Animation](https://essential-blocks.com/demo/lottie-animation/)** - Customizable LottieFiles animations
 - **[Mega Menu (PRO)](https://essential-blocks.com/demo/mega-menu/)** - Mobile-friendly menus with grid & nested layouts
-- **[Query Loop Builder (PRO)](https://essential-blocks.com/demo/query-loop-builder/)** - Advanced, filterable post layouts
+- **[Loop Builder (PRO)](https://essential-blocks.com/demo/query-loop-builder/)** - Advanced, filterable post layouts
 - **[Business Hours (PRO)](https://essential-blocks.com/demo/business-hours/)** - Opening times in a stylish table
 - **[Flex Container](https://essential-blocks.com/demo/flex-container/)** - Complex, responsive layouts without code
 - **[Animated Wrapper (PRO)](https://essential-blocks.com/demo/animated-wrapper/)** - Containers with dynamic animation effects
@@ -339,6 +339,21 @@ Essential Blocks marks WordPress core's Interactivity API scripts so that WP Roc
 
 
 == Changelog ==
+= 6.5.5 - 02/12/2026 =
+- Improved: WordPress 7.2 & PHP 8.5 compatibility
+- Fixed: Countdown | Recurring evergreen timer not restarting
+- Fixed: Interactive Promo & Parallax Slider | Styles missing before an image is set
+- Fixed: Taxonomy block inspector & empty post type issues
+- Fixed: Saved posts showing unsaved changes on reopen
+- Fixed: Image Comparison, Toggle Content & Woo Product Grid issues
+- Fixed: Range control reset icon & Underline Overline label
+- Fixed: Dual Button & Pricing Table | Page scrolling sideways on mobile
+- Fixed: Openverse | API form inputs overflowing the block in the editor
+- Fixed: Custom CSS | Added twice in the generated stylesheet
+- Improved: Security enhancements
+- Few minor bug fixes & improvements
+
+
 = 6.5.4 - 17/11/2026 =
 - Improved: Social Share | Add new share buttons & Threads support
 - Improved: Advanced Video | Poster Image for self-hosted videos

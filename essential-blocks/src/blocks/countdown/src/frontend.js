@@ -51,7 +51,8 @@ function ebRunCountDown() {
             "data-evergreen-deadline-time"
         );
 
-        const timeLeft = (deadlineTimeStamp, intervalId = null) => {
+        // Renders the time left; returns false (and shows 00) once it has ended.
+        const showTime = (deadlineTimeStamp) => {
             const now = Date.now();
 
             const secondsLeft = Math.round((deadlineTimeStamp - now) / 1000);
@@ -61,18 +62,24 @@ function ebRunCountDown() {
             const days = Math.floor(secondsLeft / 86400);
 
             if (secondsLeft < 0) {
-                clearInterval(intervalId);
                 daySpan.textContent = String(0).padStart(2, '0');
                 hourSpan.textContent = String(0).padStart(2, '0');
                 minuteSpan.textContent = String(0).padStart(2, '0');
                 secondSpan.textContent = String(0).padStart(2, '0');
-                return;
+                return false;
             }
 
             daySpan.textContent = String(days).padStart(2, '0');
             hourSpan.textContent = String(hours).padStart(2, '0');
             minuteSpan.textContent = String(minutes).padStart(2, '0');
             secondSpan.textContent = String(seconds).padStart(2, '0');
+            return true;
+        };
+
+        const timeLeft = (deadlineTimeStamp, intervalId = null) => {
+            if (!showTime(deadlineTimeStamp)) {
+                clearInterval(intervalId);
+            }
         };
 
         if ("true" === evergreenTimer) {
@@ -90,23 +97,41 @@ function ebRunCountDown() {
                 localStorage.setItem(evergreenTimeKey, date);
             }
 
-            if ("false" !== evergreenTimerRecurring) {
-                let recurringAfter =
-                    parseFloat(evergreenTimerRestartTime) * HOUR_IN_MILISECONDS;
+            const isRecurring = "false" !== evergreenTimerRecurring;
+            const recurringAfter =
+                (parseFloat(evergreenTimerRestartTime) || 0) * HOUR_IN_MILISECONDS;
+            // 0 / empty means no final deadline was set.
+            const hardDeadline = parseInt(evergreenTimerDeadlineTime, 10) || 0;
+            let end = parseInt(date, 10) || 0;
 
-                if (parseInt(date) + recurringAfter < Date.now()) {
-                    date = Date.now() + parseInt(evergreenTime) * 1000;
-                    localStorage.setItem(evergreenTimeKey, date);
+            // Start a new round once the restart delay after the last end has
+            // passed. Runs on load and on every tick, so the timer restarts
+            // without a page reload.
+            const restartIfDue = () => {
+                const now = Date.now();
+                if (
+                    isRecurring &&
+                    end + recurringAfter <= now &&
+                    (!hardDeadline || now < hardDeadline)
+                ) {
+                    end = now + evergreenTime * 1000;
+                    localStorage.setItem(evergreenTimeKey, end);
                 }
+            };
 
-                if (evergreenTimerDeadlineTime < date) {
-                    date = evergreenTimerDeadlineTime;
-                }
-            }
+            const currentEnd = () =>
+                isRecurring && hardDeadline && hardDeadline < end ? hardDeadline : end;
 
-            timeLeft(date || 0);
+            restartIfDue();
+            showTime(currentEnd());
             const intervalIdEver = setInterval(() => {
-                timeLeft(date || 0, intervalIdEver);
+                restartIfDue();
+                const running = showTime(currentEnd());
+                const finished =
+                    !isRecurring || (hardDeadline && Date.now() >= hardDeadline);
+                if (!running && finished) {
+                    clearInterval(intervalIdEver);
+                }
             }, 1000);
         }
         if (null == evergreenTimer || "false" == evergreenTimer) {

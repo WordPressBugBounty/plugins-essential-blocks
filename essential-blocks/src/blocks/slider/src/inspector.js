@@ -49,7 +49,6 @@ import {
     VERTICAL_ALIGN,
     TAGS_TYPE,
     SLIDER_BORDER_SHADOW,
-    IMAGE_WIDTH,
     SLIDER_STYLE
 } from "./constants/constants";
 

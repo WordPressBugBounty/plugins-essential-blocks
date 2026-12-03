@@ -131,6 +131,10 @@ class FacebookFeed extends Block
      */
     private $settings;
 
+    /** Upper bounds matching the block's own controls. */
+    const MAX_POSTS             = 50;
+    const MAX_CACHE_TTL_MINUTES = 1440;
+
     public function __construct()
     {
         $this->settings = Settings::get_instance();
@@ -210,6 +214,8 @@ class FacebookFeed extends Block
                     'block_object' => $this,
                     'classHook'    => isset( $attributes['classHook'] ) ? $attributes['classHook'] : '',
                     'posts'        => $posts,
+                    // Lets AJAX Load More look the block up server-side.
+                    'eb_ajax_post_id' => get_the_ID(),
                     // Pass through the full attributes array so filters in the
                     // view template (e.g. wrapper_data) receive context.
                     'attributes'   => $attributes,
@@ -296,6 +302,8 @@ class FacebookFeed extends Block
         if ( $cache_ttl_minutes < 1 ) {
             $cache_ttl_minutes = 15;
         }
+        // Same upper bound as the block's Cache TTL control (one day).
+        $cache_ttl_minutes = min( self::MAX_CACHE_TTL_MINUTES, $cache_ttl_minutes );
         $cache_ttl = apply_filters(
             'essential_blocks/facebook_feed/cache_ttl',
             $cache_ttl_minutes * MINUTE_IN_SECONDS,
@@ -406,6 +414,76 @@ class FacebookFeed extends Block
     }
 
     /**
+     * Attributes of a Facebook Feed block as saved in a publicly viewable post.
+     *
+     * @param int    $post_id
+     * @param string $block_id
+     * @return array|null Attributes with defaults, or null when not found.
+     */
+    private function find_saved_block_attributes( $post_id, $block_id )
+    {
+        if ( '' === $block_id ) {
+            return null;
+        }
+        $found = null;
+        $post  = $post_id ? get_post( $post_id ) : null;
+        if ( $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) ) {
+            $found = $this->find_block_in( parse_blocks( $post->post_content ), $block_id );
+        }
+        // The block can also live in a synced pattern or a site-editor
+        // template / template part (then the page's post doesn't hold it).
+        if ( null === $found ) {
+            $found = $this->find_block_in_site_content( $block_id );
+        }
+        return null === $found ? null : wp_parse_args( $found, $this->get_default_attributes() );
+    }
+
+    /**
+     * Look for the block in published synced patterns, templates and template parts.
+     *
+     * @param string $block_id
+     * @return array|null
+     */
+    private function find_block_in_site_content( $block_id )
+    {
+        global $wpdb;
+        $like = '%' . $wpdb->esc_like( '"blockId":"' . $block_id . '"' ) . '%';
+        $ids  = $wpdb->get_col( $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('wp_block','wp_template','wp_template_part') AND post_status = 'publish' AND post_content LIKE %s LIMIT 5",
+            $like
+        ) );
+        foreach ( $ids as $id ) {
+            $post  = get_post( (int) $id );
+            $found = $post ? $this->find_block_in( parse_blocks( $post->post_content ), $block_id ) : null;
+            if ( null !== $found ) {
+                return $found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param array  $blocks
+     * @param string $block_id
+     * @return array|null
+     */
+    private function find_block_in( $blocks, $block_id )
+    {
+        foreach ( $blocks as $block ) {
+            if ( 'essential-blocks/facebook-feed' === $block['blockName'] && isset( $block['attrs']['blockId'] ) && sanitize_key( $block['attrs']['blockId'] ) === $block_id ) {
+                return $block['attrs'];
+            }
+            if ( ! empty( $block['innerBlocks'] ) ) {
+                $found = $this->find_block_in( $block['innerBlocks'], $block_id );
+                if ( null !== $found ) {
+                    return $found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * AJAX Load More endpoint.
      *
      * Receives the page number + a JSON-encoded subset of the block's
@@ -428,20 +506,36 @@ class FacebookFeed extends Block
             wp_send_json_error( 'Invalid attributes' );
         }
 
-        // Token + Page ID always resolve from global settings — never accept
-        // either from the client request (block attribute is a silent fallback).
+        // Fetch settings (token, Page ID, post count, cache TTL) come from the
+        // server: global settings first, then the block as saved in its post.
+        // Client values for them are ignored.
+        $post_id  = isset( $_POST['postId'] ) ? absint( $_POST['postId'] ) : ( isset( $attrs['postId'] ) ? absint( $attrs['postId'] ) : 0 );
+        $block_id = isset( $attrs['blockId'] ) ? sanitize_key( $attrs['blockId'] ) : '';
+        $saved    = $this->find_saved_block_attributes( $post_id, $block_id );
+        unset( $attrs['token'], $attrs['pageId'], $attrs['cacheTtl'], $attrs['postId'], $attrs['blockId'] );
+
         $eb_settings = get_option( 'eb_settings', [] );
-        $token       = ! empty( $eb_settings['facebookToken'] ) ? $eb_settings['facebookToken'] : '';
+        $token       = ! empty( $eb_settings['facebookToken'] )
+            ? $eb_settings['facebookToken']
+            : ( ! empty( $saved['token'] ) ? (string) $saved['token'] : '' );
         $page_id     = ! empty( $eb_settings['facebookPageId'] )
             ? $eb_settings['facebookPageId']
-            : ( isset( $attrs['pageId'] ) ? (string) $attrs['pageId'] : '' );
+            : ( ! empty( $saved['pageId'] ) ? (string) $saved['pageId'] : '' );
 
         if ( empty( $token ) || empty( $page_id ) ) {
             wp_send_json_error( 'Missing token or pageId' );
         }
 
-        $number_of_posts = isset( $attrs['numberOfPosts'] ) ? (int) $attrs['numberOfPosts'] : 6;
-        $per_page        = max( 1, isset( $attrs['postsPerPage'] ) ? (int) $attrs['postsPerPage'] : 6 );
+        if ( null !== $saved ) {
+            $attrs['numberOfPosts'] = isset( $saved['numberOfPosts'] ) ? (int) $saved['numberOfPosts'] : 6;
+            if ( isset( $saved['cacheTtl'] ) ) {
+                $attrs['cacheTtl'] = (int) $saved['cacheTtl'];
+            }
+        }
+
+        $number_of_posts = min( self::MAX_POSTS, max( 1, isset( $attrs['numberOfPosts'] ) ? (int) $attrs['numberOfPosts'] : 6 ) );
+        $per_page        = min( self::MAX_POSTS, max( 1, isset( $attrs['postsPerPage'] ) ? (int) $attrs['postsPerPage'] : 6 ) );
+        $attrs['numberOfPosts'] = $number_of_posts;
         $sort_by         = isset( $attrs['sortBy'] ) ? (string) $attrs['sortBy'] : 'most_recent';
 
         $posts = $this->fetch_posts( $token, $page_id, $number_of_posts, $attrs );

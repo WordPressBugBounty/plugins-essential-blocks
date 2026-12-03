@@ -3,6 +3,9 @@
  */
 import { __ } from "@wordpress/i18n";
 import { useEffect, memo } from "@wordpress/element";
+import isEqual from "lodash/isEqual";
+import omitBy from "lodash/omitBy";
+import isUndefined from "lodash/isUndefined";
 /**
  * Internal dependencies
  */
@@ -43,9 +46,14 @@ function Edit(props) {
             isExpanded: false,
         }));
 
-        setAttributes({ socialDetails: newProfiles });
-
-        if (socialDetails.length > 0) return;
+        if (socialDetails.length > 0) {
+            // Only write when it changed: a new array with the same values
+            // marked every saved post as changed on load.
+            if (!isEqual(newProfiles, socialDetails)) {
+                setAttributes({ socialDetails: newProfiles });
+            }
+            return;
+        }
 
         const newSclDtails = [
             {
@@ -75,13 +83,16 @@ function Edit(props) {
 
     //
     useEffect(() => {
-        const profilesOnly = socialDetails.map(({ icon, link, iconText }) => ({
-            icon,
-            link,
-            iconText,
-        }));
+        // Drop missing keys: the saved JSON has none, and an undefined key
+        // (e.g. no link on the default profiles) made isEqual report a change
+        // on every load.
+        const profilesOnly = socialDetails.map(({ icon, link, iconText }) =>
+            omitBy({ icon, link, iconText }, isUndefined)
+        );
 
-        setAttributes({ profilesOnly });
+        if (!isEqual(profilesOnly, attributes.profilesOnly)) {
+            setAttributes({ profilesOnly });
+        }
     }, [socialDetails]);
 
     // you must declare this variable

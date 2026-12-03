@@ -38,7 +38,7 @@ export default function Search(props) {
                 name="search-form"
                 id="search-form"
                 className="openverse-search-input"
-                placeholder={__("Search for content", "eb-openverse-block")}
+                placeholder={__("Search for content", "essential-blocks")}
                 value={searchQ}
                 onChange={(e) =>
                     setAttributes({
@@ -56,7 +56,7 @@ export default function Search(props) {
                 <span className="search-result-count">Loading ...</span>
             )}
             <button className="openverse-search-btn" onClick={handleSearch}>
-                {__("Search", "eb-openverse-block")}
+                {__("Search", "essential-blocks")}
             </button>
         </div>
     );

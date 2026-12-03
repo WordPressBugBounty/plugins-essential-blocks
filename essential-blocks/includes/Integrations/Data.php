@@ -19,6 +19,27 @@ class Data extends ThirdPartyIntegration {
     }
 
     /**
+     * Option keys the generic fetch/save endpoints may read or write.
+     * Only Essential Blocks options; secrets have their own validated save paths.
+     *
+     * @param string $key Option name.
+     * @return bool
+     */
+    public static function is_allowed_key( $key ) {
+        $key     = (string) $key;
+        $allowed = (bool) preg_match( '/^(eb_|essential_blocks_)[a-z0-9_\-]*$/i', $key )
+            && ! in_array( strtolower( $key ), [ 'eb_write_with_ai', 'eb_settings' ], true );
+
+        /**
+         * Filter whether an option key may be used with eb_fetch/save_options_data.
+         *
+         * @param bool   $allowed Allowed.
+         * @param string $key     Option name.
+         */
+        return (bool) apply_filters( 'eb_options_data_allowed_key', $allowed, $key );
+    }
+
+    /**
      * fetch_options_data_callback
      */
     public function fetch_options_data_callback() {
@@ -31,7 +52,10 @@ class Data extends ThirdPartyIntegration {
         }
 
         if ( isset( $_POST['key'] ) ) {
-            $key  = trim( $_POST['key'] );
+            $key = sanitize_key( wp_unslash( $_POST['key'] ) );
+            if ( ! self::is_allowed_key( $key ) ) {
+                wp_send_json_error( __( 'This option cannot be accessed.', 'essential-blocks' ) );
+            }
             $data = Settings::get( $key );
 
             if ( $data ) {
@@ -58,7 +82,16 @@ class Data extends ThirdPartyIntegration {
         }
 
         if ( isset( $_POST['key'] ) && $_POST['value'] ) {
-            $key   = trim( $_POST['key'] );
+            $key = sanitize_key( wp_unslash( $_POST['key'] ) );
+            if ( ! self::is_allowed_key( $key ) ) {
+                wp_send_json_error( __( 'This option cannot be saved.', 'essential-blocks' ) );
+            }
+            // The JS client always sends JSON.stringify()'d data; reject anything else.
+            json_decode( wp_unslash( $_POST['value'] ) );
+            if ( JSON_ERROR_NONE !== json_last_error() ) {
+                wp_send_json_error( __( 'Invalid data.', 'essential-blocks' ) );
+            }
+            // Stored exactly as before, so existing readers keep working.
             $value = trim( $_POST['value'] );
 
             $save = Settings::save( $key, $value );

@@ -33,13 +33,22 @@ class WooProductGrid extends Block {
     }
 
     public function get_array_column( $data, $handle ) {
-        $_no_error = true;
         if ( ! is_array( $data ) ) {
-            $data      = json_decode( $data, true );
-            $_no_error = json_last_error() === JSON_ERROR_NONE;
+            $decoded = is_string( $data ) ? json_decode( $data, true ) : null;
+            // A plain value (e.g. orderby "date" from block patterns or older
+            // saves) is not JSON: use it as the single value.
+            if ( ! is_array( $decoded ) ) {
+                return is_scalar( $data ) && '' !== (string) $data ? array( (string) $data ) : array(  );
+            }
+            $data = $decoded;
         }
 
-        return $_no_error ? array_column( $data, $handle ) : $data;
+        // A single { label, value } object instead of a list of them.
+        if ( isset( $data[ $handle ] ) && ! is_array( $data[ $handle ] ) ) {
+            return array( $data[ $handle ] );
+        }
+
+        return array_column( $data, $handle );
     }
 
     /**
@@ -160,6 +169,10 @@ class WooProductGrid extends Block {
             add_filter( 'woocommerce_product_add_to_cart_text', array( $this, 'eb_change_cart_button_text' ), 10, 1 );
         }
 
+        // Same as the REST route used by Load More / pagination: products
+        // hidden from the catalog are not listed unless picked explicitly.
+        $args = is_array( $args ) ? $args : [  ];
+        $args[ 'hide_catalog_hidden' ] = true;
         $query = new WP_Query( Product::query_builder( $args ) );
 
         $blockId   = isset( $attributes[ 'blockId' ] ) ? $attributes[ 'blockId' ] : '';

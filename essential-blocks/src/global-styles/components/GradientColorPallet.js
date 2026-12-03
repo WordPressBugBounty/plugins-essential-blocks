@@ -12,6 +12,11 @@ import {
     TextControl
 } from "@wordpress/components";
 
+// WordPress 7.2 deprecates GradientPicker's asButtons for presentation="toggle-buttons".
+// Older versions only know asButtons, so pass it there.
+const gradientButtonsCompat =
+    parseFloat(window.EssentialBlocksLocalize?.eb_wp_version) >= 7.2 ? {} : { asButtons: true };
+
 const GradientColorPallet = (props) => {
     const {
         title = "",
@@ -100,7 +105,8 @@ const GradientColorPallet = (props) => {
                                                 __nextHasNoMargin
                                                 value={color?.color}
                                                 onChange={(color) => setColor(index, color)}
-                                                asButtons={true}
+                                                presentation="toggle-buttons"
+                                                {...gradientButtonsCompat}
                                                 clearable={true}
                                                 gradients={[
                                                     {

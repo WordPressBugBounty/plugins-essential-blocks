@@ -1,6 +1,7 @@
 /**
  * WordPress dependencies
  */
+import isEqual from "lodash/isEqual";
 import { __ } from "@wordpress/i18n";
 import { useEffect, memo } from "@wordpress/element";
 import { select, dispatch, useSelect } from "@wordpress/data";
@@ -159,7 +160,11 @@ const Edit = (props) => {
                 },
             },
         };
-        setAttributes({ validationRules: rules });
+        // A fresh object is a new value: only set it when the rules changed,
+        // so opening a saved post doesn't mark it as changed.
+        if (!isEqual(attributes.validationRules, rules)) {
+            setAttributes({ validationRules: rules });
+        }
     }, [isRequired, fieldName, validationMessage]);
 
     return (

@@ -30,7 +30,7 @@ export const PRODUCT_TABS = [
         active: true,
         content: __(
             'This block lists description, attributes and reviews for a single product.',
-            'woocommerce'
+            'essential-blocks'
         ),
     },
     {

@@ -38,7 +38,7 @@ use EssentialBlocks\Utils\Helper;
 
 final class Plugin {
     use HasSingletone;
-    public $version = '6.5.4';
+    public $version = '6.5.5';
 
     public $admin;
     /**
@@ -171,6 +171,7 @@ final class Plugin {
 
         add_filter( 'upload_mimes', array( $this, 'eb_custom_mines_uploads' ), 20 );
         add_filter( 'wp_check_filetype_and_ext', array( $this, 'eb_handle_filetypes' ), 10, 5 );
+        add_filter( 'wp_insert_post_data', array( \EssentialBlocks\Utils\CSSSanitizer::class, 'guard_custom_css' ), 10, 2 );
         add_filter( "wp_handle_upload_prefilter", array( $this, 'eb_handle_sanitize_svg' ) );
 
         // Filter to prevent pro blocks from rendering in frontend when pro plugin is not active
@@ -305,9 +306,12 @@ final class Plugin {
         if ( 'true' === $enableUnfilteredFile && current_user_can( 'manage_options' ) ) {
             $mimes[ 'svg' ] = 'image/svg+xml';
         }
-        $mimes[ 'txt' ]    = 'text/plain';
-        $mimes[ 'json' ]   = 'application/json';
-        $mimes[ 'lottie' ] = 'application/zip';
+        // Lottie files (.json / .lottie) are only needed by people who build
+        // pages. Core already allows .txt.
+        if ( current_user_can( 'edit_posts' ) ) {
+            $mimes[ 'json' ]   = 'application/json';
+            $mimes[ 'lottie' ] = 'application/zip';
+        }
 
         return $mimes;
     }
@@ -317,14 +321,19 @@ final class Plugin {
             return $data;
         }
 
-        $wp_file_type = wp_check_filetype( $filename, $mimes );
+        // Core rejects a .json whose detected type is text/plain (common for
+        // Lottie JSON). Re-accept only that case, only for page builders, and
+        // only when the content really is JSON or plain text.
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            return $data;
+        }
 
-        if ( 'json' === $wp_file_type[ 'ext' ] ) {
+        $wp_file_type = wp_check_filetype( $filename, $mimes );
+        $real_mime    = is_string( $real_mime ) ? strtolower( $real_mime ) : '';
+
+        if ( 'json' === $wp_file_type[ 'ext' ] && in_array( $real_mime, [ 'application/json', 'text/json', 'text/plain' ], true ) ) {
             $data[ 'ext' ]  = 'json';
             $data[ 'type' ] = 'application/json';
-        } elseif ( 'txt' === $wp_file_type[ 'ext' ] ) {
-            $data[ 'ext' ]  = 'txt';
-            $data[ 'type' ] = 'text/plain';
         }
 
         return $data;

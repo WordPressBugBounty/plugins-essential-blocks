@@ -94,6 +94,8 @@ const Edit = (props) => {
     const [isProPreset, setIspro] = useState(false);
 
     const [formSettings, setFormSettings] = useState({});
+    // Settings as loaded from the DB, so loading them doesn't dirty the post.
+    const loadedFormSettingsRef = useRef(null);
     const [allFields, setAllFields] = useState({});
     const [isTemplateLoading, setIsTemplateLoading] = useState(false);
     const { replaceInnerBlocks } = useDispatch(blockEditorStore);
@@ -133,6 +135,29 @@ const Edit = (props) => {
         select("core/block-editor").getBlock(clientId)?.innerBlocks;
     const innerBlocksRef = useRef(formInnerItem);
 
+    // Steps are saved as block objects whose clientIds change on every load.
+    // Write them only when a step's name or attributes really changed, so
+    // opening a saved post doesn't mark it as changed.
+    // The JSON round trip drops undefined values, as saving does.
+    const stepsKey = (steps) =>
+        JSON.parse(
+            JSON.stringify(
+                (steps || []).map((step) => ({
+                    name: step?.name,
+                    attributes: step?.attributes,
+                })),
+            ),
+        );
+    const setMultistepData = (steps) => {
+        const saved =
+            select("core/block-editor").getBlockAttributes(clientId)
+                ?.multistepdata;
+        if (isEqual(stepsKey(steps), stepsKey(saved))) {
+            return;
+        }
+        setAttributes({ multistepdata: steps });
+    };
+
     // Set all fields when changes inner blocks
     useEffect(() => {
         const allBlocks = getAllBlockClientIds();
@@ -163,7 +188,10 @@ const Edit = (props) => {
                             "essential-blocks/pro-form-multistep-wrapper",
                     )
                     : [];
-            setAttributes({ multistepdata: multistepDataInit });
+            // A fresh [] is a new value: setting it would mark a saved post as changed.
+            if (multistepDataInit.length > 0) {
+                setMultistepData(multistepDataInit);
+            }
         }
 
         //Get formdata from Database
@@ -178,18 +206,29 @@ const Edit = (props) => {
                 (typeof response === "object" &&
                     Object.keys(response).length === 0)
             ) {
-                setFormSettings({
+                const emptySettings = {
                     mailTo: "",
                     replyTo: "",
                     mailCc: "",
                     mailBcc: "",
                     mailSubject: "",
-                });
+                };
+                loadedFormSettingsRef.current = emptySettings;
+                setFormSettings(emptySettings);
             } else {
+                loadedFormSettingsRef.current = response;
                 setFormSettings(response);
-                if (response.notification) {
+                if (
+                    response.notification &&
+                    response.notification !== notificationType
+                ) {
                     setAttributes({ notificationType: response.notification });
                 }
+            }
+        }).catch(() => {
+            // A failed load must still let user changes enable saving.
+            if (!loadedFormSettingsRef.current) {
+                loadedFormSettingsRef.current = {};
             }
         });
     }, []);
@@ -203,7 +242,7 @@ const Edit = (props) => {
                         item.name ===
                         "essential-blocks/pro-form-multistep-wrapper",
                 );
-                setAttributes({ multistepdata: newMultistepData });
+                setMultistepData(newMultistepData);
             } else {
                 return;
             }
@@ -219,7 +258,7 @@ const Edit = (props) => {
                 (item) =>
                     item.name === "essential-blocks/pro-form-multistep-wrapper",
             );
-            setAttributes({ multistepdata: newMultistepData });
+            setMultistepData(newMultistepData);
         }
 
         // remove
@@ -427,6 +466,15 @@ const Edit = (props) => {
 
     //set "isEditedPostPublishable" true when formSettings is changed
     useEffect(() => {
+        // Skip the initial state and the DB load: only a user change should
+        // enable the Update button.
+        if (
+            !loadedFormSettingsRef.current ||
+            formSettings === loadedFormSettingsRef.current
+        ) {
+            return;
+        }
+
         const isEditedPostPublishable =
             select("core/editor").isEditedPostPublishable();
 

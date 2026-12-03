@@ -104,9 +104,12 @@ const Edit = (props) => {
     };
 
     if (!sliderData.length) {
-        // Show placeholder at the beginning
+        // Show placeholder at the beginning. It renders inside BlockProps.Edit
+        // so the block gets its blockId on insert, even if it is saved
+        // before images are chosen.
         return (
-            <EBMediaPlaceholder
+            <BlockProps.Edit {...enhancedProps}>
+                <EBMediaPlaceholder
                 icon={ParallaxSlider}
                 labels={{
                     title: __("Parallax Slider", "essential-blocks"),
@@ -119,7 +122,8 @@ const Edit = (props) => {
                 allowedTypes={["image"]}
                 enableAI={false}
                 multiple
-            />
+                />
+            </BlockProps.Edit>
         );
     }
 

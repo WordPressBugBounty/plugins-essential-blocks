@@ -262,7 +262,43 @@
             $tags[ 'button' ][ 'value' ]    = true;
         }
 
+        // Allowing <input> makes core also allow <form> (wp_kses_allowed_html()).
+        // Essential Blocks never saves a <form> in post content (the Form block
+        // prints it server-side), so drop that core default while content is
+        // being saved by a user without unfiltered_html.
+        if ( isset( $tags[ 'form' ] ) && $tags[ 'form' ] === self::core_auto_form_tag() && self::is_saving_post_content() ) {
+            unset( $tags[ 'form' ] );
+        }
+
         return $tags;
+    }
+
+    /**
+     * The <form> rule core adds when a filter allows <input> or <select>.
+     *
+     * @return array
+     */
+    private static function core_auto_form_tag() {
+        return array(
+            'action'         => true,
+            'accept'         => true,
+            'accept-charset' => true,
+            'enctype'        => true,
+            'method'         => true,
+            'name'           => true,
+            'target'         => true,
+        );
+    }
+
+    /**
+     * Whether kses is running on post content being saved.
+     *
+     * @return bool
+     */
+    private static function is_saving_post_content() {
+        return doing_filter( 'content_save_pre' )
+            || doing_filter( 'excerpt_save_pre' )
+            || doing_filter( 'content_filtered_save_pre' );
     }
 
     /**

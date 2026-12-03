@@ -53,7 +53,11 @@ class Form extends ThirdPartyIntegration
         }
 
         // Apply filter to process conditional logic before validation
-        $fields = apply_filters( 'eb_form_before_validation', $fields, $field_settings );
+        $submitted_keys = array_keys( $fields );
+        $fields         = apply_filters( 'eb_form_before_validation', $fields, $field_settings );
+        $fields         = is_array( $fields ) ? $fields : [  ];
+        // Fields the filter removed (hidden by conditional logic) are not validated.
+        $hidden_fields  = array_diff( $submitted_keys, array_keys( $fields ) );
 
         $success          = false;
         $response_message = "Form isn't configured!";
@@ -63,7 +67,7 @@ class Form extends ThirdPartyIntegration
             $is_validate = true;
             if ( isset( $field_settings[ 'validationRules' ] ) ) {
                 $rules      = (array) $field_settings[ 'validationRules' ];
-                $validation = $this->form_validation( $fields, $rules );
+                $validation = $this->form_validation( $fields, $rules, $hidden_fields );
 
                 if ( is_array( $validation ) ) {
                     if ( isset( $validation[ 'data' ] ) && isset( $validation[ 'success' ] ) && $validation[ 'success' ] === false ) {
@@ -120,7 +124,7 @@ class Form extends ThirdPartyIntegration
                                     <tr><td style="padding: 10px 15px;">%2$s</td></tr>
                                 </table>',
                                 $label,
-                                $fields[ $key ]
+                                isset( $fields[ $key ] ) ? $fields[ $key ] : ''
                             );
                         }
                     }
@@ -317,6 +321,12 @@ class Form extends ThirdPartyIntegration
         global $wpdb;
         $table_name = ESSENTIAL_BLOCKS_FORM_SETTINGS_TABLE;
 
+        // Column names can't be prepared; only allow the table's own columns.
+        $columns = [ '*', 'id', 'block_id', 'title', 'fields', 'form_options', 'settings', 'created_by', 'updated_at' ];
+        if ( ! in_array( $field, $columns, true ) ) {
+            $field = '*';
+        }
+
         return $wpdb->get_row( $wpdb->prepare( "SELECT $field FROM $table_name WHERE block_id = %s", $form_id ) );
     }
 
@@ -333,6 +343,9 @@ class Form extends ThirdPartyIntegration
         $updated_fields = [  ];
         foreach ( $settings as $index => $item ) {
             $type = isset( $item->type ) && is_string( $item->type ) ? $item->type : 'text';
+            if ( ! array_key_exists( $index, $fields ) ) {
+                $fields[ $index ] = '';
+            }
             if ( is_object( $item ) && isset( $item->options ) && is_array( $item->options ) ) {
                 foreach ( $item->options as $option ) {
                     if ( is_object( $option ) && isset( $option->value ) && isset( $option->name ) ) {
@@ -394,105 +407,124 @@ class Form extends ThirdPartyIntegration
     /**
      * Validate form data according to Form Settings
      */
-    public static function form_validation( $formdata, $rules )
+    /**
+     * @param array      $formdata    Submitted field values.
+     * @param array      $rules       Validation rules keyed by field name.
+     * @param array|null $skip_fields Final submit only: fields not to validate
+     *                                (hidden by conditional logic). When given,
+     *                                every rule is checked and a field left out
+     *                                of the request counts as empty. When null
+     *                                (e.g. Pro's per-step check, which sends one
+     *                                step's fields), only submitted fields are
+     *                                checked.
+     */
+    public static function form_validation( $formdata, $rules, $skip_fields = null )
     {
         $validation = [ 'success' => true ];
-        if ( is_array( $formdata ) && count( $formdata ) > 0 ) {
-            foreach ( $formdata as $index => $data ) {
-                if ( isset( $rules[ $index ] ) ) {
-                    $datarules = isset( $rules[ $index ] ) && is_object( $rules[ $index ] ) ? (array) $rules[ $index ] : [  ];
-                    if ( count( $datarules ) === 0 ) {
-                        return $validation;
-                    }
-                    foreach ( $datarules as $rulesType => $rulesData ) {
-                        switch ( $rulesType ) {
-                            case 'isRequired':
-                                $message = "This field is required.";
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( isset( $rulesData->status ) && $rulesData->status === true ) {
-                                    if ( is_string( $data ) && strlen( trim( $data ) ) === 0 ) {
-                                        $validation[ 'success' ]        = false;
-                                        $validation[ 'data' ][ $index ] = $message;
-                                        break 2;
-                                    }
-                                }
-                                break;
-                            case 'isEmail':
-                                $message = "Invalid Email Address";
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( ! filter_var( $data, FILTER_VALIDATE_EMAIL ) ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            case 'isNumber':
-                                $message = "Invalid Number";
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( ! is_numeric( $data ) ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            case 'isMinNumber':
-                                $message = sprintf( __( 'Number must be greater than %s!', 'essential-blocks' ), $rulesData->value );
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( is_numeric( $data ) && $data < $rulesData->value ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            case 'isMaxNumber':
-                                $message = sprintf( __( 'Number must be less than %s!', 'essential-blocks' ), $rulesData->value );
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( is_numeric( $data ) && $data > $rulesData->value ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            case 'isNumberLength':
-                                $message = sprintf( __( 'Number length must be equal to %s!', 'essential-blocks' ), $rulesData->value );
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                if ( is_numeric( $data ) && strlen( $data ) !== $rulesData->value ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            case 'isDate':
-                                $message = "Invalid Date Format";
-                                if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
-                                    $message = $rulesData->message;
-                                }
-                                $isDate = DateTime::createFromFormat( $rulesData->format, $data );
-                                if ( ! $isDate ) {
-                                    $validation[ 'success' ]        = false;
-                                    $validation[ 'data' ][ $index ] = $message;
-                                    break 2;
-                                }
-                                break;
-                            default:
-                                $validation[ 'success' ] = false;
-                        }
-                    }
+        $formdata   = is_array( $formdata ) ? $formdata : [  ];
+        $rules      = is_array( $rules ) ? $rules : [  ];
 
-                    $validation = apply_filters( 'eb_form_data_validation', $validation, $datarules, $data, $index, $formdata );
+        if ( is_array( $skip_fields ) ) {
+            $to_check = array_diff_key( $rules, array_flip( array_map( 'strval', $skip_fields ) ) );
+        } else {
+            $to_check = array_intersect_key( $rules, $formdata );
+        }
+
+        if ( count( $to_check ) > 0 ) {
+            foreach ( $to_check as $index => $field_rules ) {
+                $data = array_key_exists( $index, $formdata ) ? $formdata[ $index ] : '';
+                $datarules = is_object( $field_rules ) ? (array) $field_rules : ( is_array( $field_rules ) ? $field_rules : [  ] );
+                if ( count( $datarules ) === 0 ) {
+                    continue;
                 }
+                foreach ( $datarules as $rulesType => $rulesData ) {
+                    switch ( $rulesType ) {
+                        case 'isRequired':
+                            $message = "This field is required.";
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( isset( $rulesData->status ) && $rulesData->status === true ) {
+                                if ( is_string( $data ) && strlen( trim( $data ) ) === 0 ) {
+                                    $validation[ 'success' ]        = false;
+                                    $validation[ 'data' ][ $index ] = $message;
+                                    break 2;
+                                }
+                            }
+                            break;
+                        case 'isEmail':
+                            $message = "Invalid Email Address";
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( ! filter_var( $data, FILTER_VALIDATE_EMAIL ) ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        case 'isNumber':
+                            $message = "Invalid Number";
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( ! is_numeric( $data ) ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        case 'isMinNumber':
+                            $message = sprintf( __( 'Number must be greater than %s!', 'essential-blocks' ), $rulesData->value );
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( is_numeric( $data ) && $data < $rulesData->value ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        case 'isMaxNumber':
+                            $message = sprintf( __( 'Number must be less than %s!', 'essential-blocks' ), $rulesData->value );
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( is_numeric( $data ) && $data > $rulesData->value ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        case 'isNumberLength':
+                            $message = sprintf( __( 'Number length must be equal to %s!', 'essential-blocks' ), $rulesData->value );
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) && ! empty( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            if ( is_numeric( $data ) && strlen( $data ) !== $rulesData->value ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        case 'isDate':
+                            $message = "Invalid Date Format";
+                            if ( isset( $rulesData->message ) && is_string( $rulesData->message ) ) {
+                                $message = $rulesData->message;
+                            }
+                            $isDate = DateTime::createFromFormat( $rulesData->format, $data );
+                            if ( ! $isDate ) {
+                                $validation[ 'success' ]        = false;
+                                $validation[ 'data' ][ $index ] = $message;
+                                break 2;
+                            }
+                            break;
+                        default:
+                            $validation[ 'success' ] = false;
+                    }
+                }
+
+                $validation = apply_filters( 'eb_form_data_validation', $validation, $datarules, $data, $index, $formdata );
             }
         }
 

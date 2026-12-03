@@ -178,7 +178,7 @@ const SortableItem = ({ marker, map, position, onTitleClick, clickedIndex, onDel
                     <ToggleControl
                         label={__(
                             "Use Custom Marker Image",
-                            "essentail-blocks"
+                            "essential-blocks"
                         )}
                         checked={marker.showCustomIcon === "true"}
                         onChange={(value) => {

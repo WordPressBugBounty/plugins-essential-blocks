@@ -130,7 +130,91 @@ class Settings
 
     public static function save_eb_write_with_ai( $value )
     {
-        return update_option( 'eb_write_with_ai', $value );
+        return update_option( 'eb_write_with_ai', self::protect_ai_api_key( $value ) );
+    }
+
+    /**
+     * OpenAI API key in plaintext for server-side use.
+     * EB_OPENAI_API_KEY in wp-config.php takes precedence over the stored value.
+     *
+     * @return string
+     */
+    public static function ai_api_key()
+    {
+        if ( defined( 'EB_OPENAI_API_KEY' ) && is_string( EB_OPENAI_API_KEY ) && '' !== EB_OPENAI_API_KEY ) {
+            return EB_OPENAI_API_KEY;
+        }
+        return self::stored_ai_api_key();
+    }
+
+    /** @return string Decrypted stored key ('' if none/undecryptable). */
+    public static function stored_ai_api_key()
+    {
+        $saved = (array) get_option( 'eb_write_with_ai', [  ] );
+        return isset( $saved[ 'apiKey' ] ) ? Secrets::decrypt( $saved[ 'apiKey' ] ) : '';
+    }
+
+    /**
+     * The dashboard only ever receives a masked key; when it sends the mask back unchanged,
+     * keep the stored key.
+     *
+     * @param mixed $incoming Incoming apiKey value.
+     * @return string
+     */
+    public static function resolve_ai_api_key_input( $incoming )
+    {
+        return Secrets::is_mask( $incoming ) ? self::stored_ai_api_key() : (string) $incoming;
+    }
+
+    /**
+     * Encrypt the apiKey inside an eb_write_with_ai value (object or array; type preserved).
+     *
+     * @param mixed $value Settings value.
+     * @return mixed
+     */
+    public static function protect_ai_api_key( $value )
+    {
+        if ( ! is_array( $value ) && ! is_object( $value ) ) {
+            return $value;
+        }
+        $is_object = is_object( $value );
+        $data      = (array) $value;
+        if ( isset( $data[ 'apiKey' ] ) ) {
+            $data[ 'apiKey' ] = Secrets::encrypt( self::resolve_ai_api_key_input( $data[ 'apiKey' ] ) );
+        }
+        return $is_object ? (object) $data : $data;
+    }
+
+    /**
+     * Same settings with the key replaced by its mask (for the browser).
+     *
+     * @param mixed $value Settings value.
+     * @return mixed
+     */
+    public static function mask_ai_api_key( $value )
+    {
+        if ( ! is_array( $value ) && ! is_object( $value ) ) {
+            return $value;
+        }
+        $is_object = is_object( $value );
+        $data      = (array) $value;
+        if ( isset( $data[ 'apiKey' ] ) ) {
+            $data[ 'apiKey' ] = Secrets::mask( Secrets::decrypt( $data[ 'apiKey' ] ) );
+        }
+        return $is_object ? (object) $data : $data;
+    }
+
+    /** Encrypt a legacy plaintext key in place (one-time migration). */
+    public static function migrate_ai_api_key()
+    {
+        $saved = get_option( 'eb_write_with_ai', null );
+        if ( null === $saved ) {
+            return;
+        }
+        $data = (array) $saved;
+        if ( ! empty( $data[ 'apiKey' ] ) && ! Secrets::is_encrypted( $data[ 'apiKey' ] ) ) {
+            update_option( 'eb_write_with_ai', self::protect_ai_api_key( $saved ) );
+        }
     }
 
     public static function reset_eb_settings( $key )

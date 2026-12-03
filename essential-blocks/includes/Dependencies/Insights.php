@@ -797,6 +797,9 @@ class Insights
     public function deactivate_reasons_form_submit()
     {
         check_ajax_referer('wpins_deactivation_nonce', 'security');
+        if ( ! current_user_can( 'activate_plugins' ) ) {
+            wp_die();
+        }
         if (isset($_POST['values'])) {
             $values = sanitize_text_field($_POST['values']);
             update_option('wpins_deactivation_reason_' . $this->plugin_name, $values, 'no');

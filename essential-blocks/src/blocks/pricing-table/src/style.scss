@@ -21,6 +21,15 @@
 	margin: 0;
 }
 
+// Phones: padding and border stay inside the 100% width, so the card never
+// gets wider than the screen. Desktop and tablet sizes are unchanged.
+@media (max-width: 767px) {
+	.eb-pricing .eb-pricing-item {
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+}
+
 .eb-pricing-item-overlay {
 	position: absolute;
 	top: 0;

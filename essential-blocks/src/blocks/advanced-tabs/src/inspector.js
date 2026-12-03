@@ -529,7 +529,7 @@ __nextHasNoMarginBottom
                                             <i>
                                                 {__(
                                                     "Set icon position before / after the tab title.",
-                                                    "essentail-blocks",
+                                                    "essential-blocks",
                                                 )}
                                             </i>
                                         </label>

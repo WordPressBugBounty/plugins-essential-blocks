@@ -216,7 +216,7 @@ const Inspector = ({ attributes, setAttributes }) => {
                         <ToggleControl
                             label={__(
                                 "Show Counter?",
-                                "progress-bar"
+                                "essential-blocks"
                             )}
                             checked={displayProgress}
                             onChange={() => {
@@ -687,7 +687,7 @@ const Inspector = ({ attributes, setAttributes }) => {
                                 <InspectorPanel.PanelBody
                                     title={__(
                                         "Prefix & Suffix",
-                                        "progress-bar"
+                                        "essential-blocks"
                                     )}
                                     initialOpen={false}
                                 >

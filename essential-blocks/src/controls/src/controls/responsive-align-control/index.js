@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, BaseControl, Tooltip } from "@wordpress/components";
+import { Button, BaseControl, Tooltip } from "@wordpress/components";
 import { useBlockAttributes, useBlockSetAttributes, useDeviceType } from "../../hooks";
 import { WithResponsiveOptions } from "../../components";
 export default function ResponsiveAlignControl({ baseLabel, controlName, options, className = '' }) {
@@ -19,7 +19,8 @@ export default function ResponsiveAlignControl({ baseLabel, controlName, options
     const renderButtons = (currentAlignKey) => (
         <WithResponsiveOptions label={baseLabel} hasReset={true} attributeName={controlName}>
             <BaseControl __nextHasNoMarginBottom>
-                <ButtonGroup>
+                {/* Same markup ButtonGroup rendered (deprecated in WP 6.8+). */}
+                <div className="components-button-group" role="group">
                     {options.map((item, index) => (
                         <Tooltip key={index} text={item.value}>
                             <Button
@@ -31,7 +32,7 @@ export default function ResponsiveAlignControl({ baseLabel, controlName, options
                             </Button>
                         </Tooltip>
                     ))}
-                </ButtonGroup>
+                </div>
             </BaseControl>
         </WithResponsiveOptions>
     );

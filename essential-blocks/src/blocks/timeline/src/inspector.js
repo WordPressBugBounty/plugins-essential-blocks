@@ -673,7 +673,7 @@ function Inspector(props) {
                         initialOpen={true}
                     >
                         {/* <SelectControl
-                            label={__("Content Source", "essential-blocks-pro")}
+                            label={__("Content Source", "essential-blocks")}
                             value={contentSource}
                             options={CONTENT_SOURCE}
                             onChange={(contentSource) =>

@@ -127,13 +127,13 @@ function Edit(props) {
                     } else {
                         setShowForm(true);
                     }
-                    setAttributes({
-                        apiInfo: {
-                            ...apiInfo,
-                            email: response.data.email,
-                            name: response.data.name,
-                        },
-                    });
+                    // Only write when it differs: a new object with the same
+                    // values still marks a saved post as changed on reopen.
+                    const email = response.data.email || "";
+                    const name = response.data.name || "";
+                    if ((apiInfo?.email || "") !== email || (apiInfo?.name || "") !== name) {
+                        setAttributes({ apiInfo: { ...apiInfo, email, name } });
+                    }
                     setLoadingApi(false);
                 }
                 else {

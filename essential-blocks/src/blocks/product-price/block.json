@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Product Price",
+  "title": "Woo Product Price",
   "name": "essential-blocks/product-price",
   "category": "essential-blocks",
   "description": "Display price of the WooCommerce product and style it using custom colors and typography.",

@@ -186,6 +186,14 @@ const Edit = (props) => {
         "core/block-editor"
     ).wasBlockJustInserted(clientId);
 
+    // A new block has nothing to migrate: mark it now, so the first reopen of
+    // the saved post doesn't write isMigrated and show the post as changed.
+    useEffect(() => {
+        if (isBlockJustInserted && !isMigrated) {
+            setAttributes({ isMigrated: true });
+        }
+    }, []);
+
     const headerList = useMemo(() => getHeadersFromContent(attributes, postContent),
         [blockOrder, isTyping, postContent, allowConfigurablePrefix, configurablePrefix]
     );

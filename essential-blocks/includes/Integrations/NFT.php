@@ -45,54 +45,84 @@ class NFT extends ThirdPartyIntegration {
             $opensea_api = '';
             $settings    = get_option( 'eb_settings' );
 
-            if ( isset( $_POST['openseaApiKey'] ) ) {
+            // A key sent with the request is only accepted from editors (block preview).
+            if ( isset( $_POST['openseaApiKey'] ) && current_user_can( 'edit_posts' ) ) {
                 $opensea_api = sanitize_text_field( $_POST['openseaApiKey'] );
             } elseif ( is_array( $settings ) && isset( $settings['openseaApi'] ) ) {
                 $opensea_api = sanitize_text_field( $settings['openseaApi'] );
             }
 
             $param = [];
+            $type  = isset( $_POST['openseaType'] ) ? sanitize_key( wp_unslash( $_POST['openseaType'] ) ) : '';
 
-            if ( isset( $_POST['openseaType'] ) ) {
-                // To retrieve Collections
-                if ( $_POST['openseaType'] === 'collections' ) {
-                    $url    = $this->url( 'collections', 'v2/' );
-                    $values = [
-                        'creator_username' => Helper::is_isset( 'openseaCollectionmWalletId' ),
-                        'offset'      => Helper::is_isset( 'offset', 0 ),
-                        'limit'       => Helper::is_isset( 'openseaCollectionLimit', $limit )
-                    ];
-                    $param = array_merge( $param, $values );
+            // To retrieve Collections
+            if ( $type === 'collections' ) {
+                $creator = Helper::is_isset( 'openseaCollectionmWalletId' );
+                if ( $creator !== '' && ! preg_match( '/^(0x[a-fA-F0-9]{40}|[A-Za-z0-9_.\-]{1,64})$/', $creator ) ) {
+                    wp_send_json_error( __( 'Invalid wallet or username.', 'essential-blocks' ) );
                 }
-                // To retrieve Assets
-                elseif ( $_POST['openseaType'] === 'items' ) {
-                    $collection_slug = Helper::is_isset( 'openseaCollectionSlug' );
-                    $url    = $this->url( 'collection/'.$collection_slug.'/nfts', 'v2/' );
-                    $values = [
-                        'limit' => Helper::is_isset( 'openseaItemLimit', $limit ),
-                    ];
-
-                    $param = array_merge( $param, $values );
+                $url   = $this->url( 'collections', 'v2/' );
+                $param = [
+                    'creator_username' => $creator,
+                    'offset'           => absint( Helper::is_isset( 'offset', 0 ) ),
+                    'limit'            => $this->clamp_limit( Helper::is_isset( 'openseaCollectionLimit', $limit ) ),
+                ];
+            }
+            // To retrieve Assets
+            elseif ( $type === 'items' ) {
+                $collection_slug = Helper::is_isset( 'openseaCollectionSlug' );
+                if ( ! preg_match( '/^[A-Za-z0-9_\-]{1,128}$/', $collection_slug ) ) {
+                    wp_send_json_error( __( 'Invalid collection slug.', 'essential-blocks' ) );
                 }
+                $url   = $this->url( 'collection/' . rawurlencode( $collection_slug ) . '/nfts', 'v2/' );
+                $param = [
+                    'limit' => $this->clamp_limit( Helper::is_isset( 'openseaItemLimit', $limit ) ),
+                ];
+            } else {
+                wp_send_json_error( __( 'Invalid request.', 'essential-blocks' ) );
             }
 
-            $response = HttpRequest::get_instance()->get(
-                $url,
-                [
-                    'body'    => $param,
-                    'headers' => [
-                        'Content-Type' => 'application/json',
-                        'X-API-KEY'    => $opensea_api
-                    ],
-                    'timeout' => 300,
-                    'is_ajax' => true
-                ]
-            );
+            // Visitors share one cached response per query, so page views
+            // don't each spend the site's OpenSea quota. Same response shape
+            // as before: the raw Graph body as the success payload.
+            $cache_key = 'eb_nft_' . md5( $url . '|' . wp_json_encode( $param ) . '|' . md5( (string) $opensea_api ) );
+            $body      = get_transient( $cache_key );
 
-            wp_send_json_success( $response );
+            if ( false === $body ) {
+                $response = wp_remote_get(
+                    Helper::build_url( $url, $param ),
+                    [
+                        'headers' => [
+                            'Content-Type' => 'application/json',
+                            'X-API-KEY'    => $opensea_api
+                        ],
+                        'timeout' => 15,
+                    ]
+                );
+                if ( is_wp_error( $response ) ) {
+                    wp_send_json_error( 'Something went wrong!' );
+                }
+                $body = wp_remote_retrieve_body( $response );
+                if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+                    wp_send_json_error( $body );
+                }
+                set_transient( $cache_key, $body, 10 * MINUTE_IN_SECONDS );
+            }
+
+            wp_send_json_success( $body );
         }
 
         wp_send_json_error( __( 'Something went wrong.', 'essential-blocks' ) );
+    }
+
+    /**
+     * Keep a requested result count within the range the block offers.
+     *
+     * @param mixed $value
+     * @return int
+     */
+    private function clamp_limit( $value ) {
+        return min( 100, max( 1, absint( $value ) ) );
     }
 
     /**

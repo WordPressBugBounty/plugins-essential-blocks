@@ -399,7 +399,7 @@ function Infobox(props) {
                                 {media !== "none" && (
                                     <>
                                         <ResponsiveRangeController
-                                            baseLabel={__("Media & content spacing", "Infobox")}
+                                            baseLabel={__("Media & content spacing", "essential-blocks")}
                                             controlName={mediaContentGap}
                                             min={0}
                                             max={500}

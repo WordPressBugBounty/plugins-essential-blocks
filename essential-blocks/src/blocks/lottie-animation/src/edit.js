@@ -4,7 +4,8 @@
 import { __ } from "@wordpress/i18n";
 import { memo, useEffect, useRef } from "@wordpress/element";
 import { MediaPlaceholder } from "@wordpress/block-editor";
-import lottie from 'lottie-web';
+// The light player has no expression support, so animation files can't run code.
+import lottie from 'lottie-web/build/player/lottie_light';
 import { DotLottie } from '@lottiefiles/dotlottie-web';
 import { dotLottieToJsonUrl, isDotLottieUrl } from './dotlottie-to-json';
 

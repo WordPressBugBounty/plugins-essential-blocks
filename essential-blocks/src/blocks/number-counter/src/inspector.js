@@ -293,7 +293,7 @@ const Inspector = (props) => {
                                 <ResponsiveRangeController
                                     baseLabel={__(
                                         "Media & content spacing",
-                                        "Infobox"
+                                        "essential-blocks"
                                     )}
                                     controlName={
                                         mediaContentGap
@@ -947,7 +947,7 @@ const Inspector = (props) => {
                         <ResponsiveRangeController
                             baseLabel={__(
                                 "Number & Title",
-                                "Number-counter"
+                                "essential-blocks"
                             )}
                             controlName={rgNumTitle}
                             max={100}
@@ -955,7 +955,7 @@ const Inspector = (props) => {
                         <ResponsiveRangeController
                             baseLabel={__(
                                 "Number & Prefix",
-                                "Number-counter"
+                                "essential-blocks"
                             )}
                             controlName={rgNumPrefix}
                             max={100}
@@ -963,7 +963,7 @@ const Inspector = (props) => {
                         <ResponsiveRangeController
                             baseLabel={__(
                                 "Number & Suffix",
-                                "Number-counter"
+                                "essential-blocks"
                             )}
                             controlName={rgNumSuffix}
                             max={100}

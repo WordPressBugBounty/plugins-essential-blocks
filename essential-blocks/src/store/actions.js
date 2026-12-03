@@ -1,4 +1,3 @@
-import { dispatch, useSelect, withSelect } from "@wordpress/data";
 
 /**
  * Import Constants
@@ -242,9 +241,9 @@ export function fetchCustomGradientColor() {
  * @returns
  */
 export function setIsSaving(value) {
-    if (value) {
-        dispatch('core/editor').editPost({ meta: { _eb_meta_data: 1 } })
-    }
+    // No `_eb_meta_data` post edit here: the meta isn't registered, so it was
+    // never saved and left every post "changed" on load. Global styles save
+    // through their own Save button (globalSettingsSave).
     return {
         type: SET_IS_SAVING,
         value

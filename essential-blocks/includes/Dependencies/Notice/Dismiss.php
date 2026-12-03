@@ -45,9 +45,11 @@ class Dismiss extends Base {
 		$_id   = '#wpnotice-' . esc_attr( $this->app->app ) . '-' . esc_attr( $this->id );
 		?>
 		<script>
-			window.addEventListener('load', function () {
-				var dismissBtn = document.querySelector('<?php echo $_id ?> .notice-dismiss');
-				var extraDismissBtn = document.querySelectorAll('<?php echo $_id ?> .dismiss-btn');
+			(function () {
+				// Delegated and bound right away: waiting for window "load" missed
+				// clicks made before the page finished loading (core still hid the
+				// notice, so the dismiss never reached the server).
+				var noticeSelector = '<?php echo $_id ?>';
 
 				function wpNoticeDismissFunc(event) {
 					event.preventDefault();
@@ -78,12 +80,17 @@ class Dismiss extends Base {
 					httpRequest.send(postData);
 				}
 
-				// Add an event listener to the dismiss button.
-				dismissBtn && dismissBtn.addEventListener('click', wpNoticeDismissFunc);
-				if (extraDismissBtn.length > 0) {
-					extraDismissBtn.forEach(btn => btn.addEventListener('click', wpNoticeDismissFunc))
-				}
-			});
+				document.addEventListener('click', function (event) {
+					var btn = event.target.closest && event.target.closest(noticeSelector + ' .notice-dismiss, ' + noticeSelector + ' .dismiss-btn');
+					if (!btn) {
+						return;
+					}
+					wpNoticeDismissFunc({
+						preventDefault: function () { event.preventDefault(); },
+						target: btn
+					});
+				});
+			})();
 		</script>
 		<?php
 	}
@@ -112,7 +119,7 @@ class Dismiss extends Base {
 		check_ajax_referer( 'wpnotice_dismiss_notice_' . $this->id, 'nonce', true );
 
 		if ( isset( $_POST['later'] ) ) {
-			$_recurrence = intval( $this->recurrence ) || 15;
+			$_recurrence = intval( $this->recurrence ) ?: 15;
 			$_queue      = $this->app->storage()->get();
 
 			$_queue[ $this->id ]['start']  = $this->strtotime( "+$_recurrence days" );

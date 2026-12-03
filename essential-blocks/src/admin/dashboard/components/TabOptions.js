@@ -316,8 +316,13 @@ export default function TabOptions() {
 		return sectionIds.includes( fromUrl ) ? fromUrl : 'general';
 	} );
 
+	// While a clicked section scrolls into view, the scroll-spy below must
+	// not move the highlight to the sections passed on the way.
+	const scrollSpyPausedUntil = useRef( 0 );
+
 	const goToSection = ( id, { updateUrl = true } = {} ) => {
 		setCurrentSection( id );
+		scrollSpyPausedUntil.current = Date.now() + 1000;
 		if ( updateUrl ) {
 			setSectionParam( id );
 		}
@@ -340,6 +345,64 @@ export default function TabOptions() {
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [] );
+
+	// Scroll-spy: highlight the section under the sticky page header. At the
+	// bottom of the page the last section wins, since a short last section
+	// can never reach the top. The URL only changes on click.
+	useEffect( () => {
+		if ( status === 'error' ) {
+			return undefined;
+		}
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			if ( Date.now() < scrollSpyPausedUntil.current ) {
+				return;
+			}
+			const header = document.querySelector( '.eb-dash-page-header' );
+			const isSticky = header && window.getComputedStyle( header ).position === 'sticky';
+			const adminBar = document.getElementById( 'wpadminbar' );
+			const top = isSticky
+				? header.getBoundingClientRect().bottom
+				: ( adminBar ? adminBar.offsetHeight : 0 );
+			// A section counts as current once it reaches the upper quarter of
+			// the visible area (sections stop below the header via scroll-margin).
+			const offset = Math.max( 0, top ) + window.innerHeight * 0.25;
+
+			const doc = document.documentElement;
+			const atBottom =
+				window.scrollY > 0 &&
+				window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+
+			let active = sectionIds[ 0 ];
+			if ( atBottom ) {
+				active = sectionIds[ sectionIds.length - 1 ];
+			} else {
+				sectionIds.forEach( ( id ) => {
+					const el = document.getElementById( `eb-settings-${ id }` );
+					if ( el && el.getBoundingClientRect().top <= offset ) {
+						active = id;
+					}
+				} );
+			}
+			setCurrentSection( ( prev ) => ( prev === active ? prev : active ) );
+		};
+		const onScroll = () => {
+			if ( ! frame ) {
+				frame = window.requestAnimationFrame( update );
+			}
+		};
+		window.addEventListener( 'scroll', onScroll, { passive: true } );
+		window.addEventListener( 'resize', onScroll );
+		return () => {
+			window.removeEventListener( 'scroll', onScroll );
+			window.removeEventListener( 'resize', onScroll );
+			if ( frame ) {
+				window.cancelAnimationFrame( frame );
+			}
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ status ] );
 
 	// eb_admin_option_settings runs once with its usual defaults; the result
 	// is split after filtering: unfilteredFile → Advanced, the rest → General.

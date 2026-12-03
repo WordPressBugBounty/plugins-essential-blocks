@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
-  "title": "Team Members",
+  "title": "Team Member",
   "name": "essential-blocks/team-member",
   "description": "Present your team members beautifully & gain instant credibility",
   "category": "essential-blocks",

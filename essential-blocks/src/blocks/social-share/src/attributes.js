@@ -12,7 +12,6 @@ import {
 } from "./constants/borderShadowConstants";
 
 import {
-    wrapperWidth,
     rangeIconSize,
     rangeIconDistance,
     rangeIconRowGap,

@@ -120,7 +120,7 @@ function ProgressBar(props) {
                             __next40pxDefaultSize
                         />
                         <ToggleControl
-                            label={__("Show Counter?", "progress-bar")}
+                            label={__("Show Counter?", "essential-blocks")}
                             checked={displayProgress}
                             onChange={() => {
                                 handleBlockDefault({
@@ -443,7 +443,7 @@ function ProgressBar(props) {
 
                     {(layout === "half_circle" || layout === "half_circle_fill") && (
                         <>
-                            <PanelBody title={__("Prefix & Suffix", "progress-bar")} initialOpen={false}>
+                            <PanelBody title={__("Prefix & Suffix", "essential-blocks")} initialOpen={false}>
                                 <TypographyDropdown
                                     baseLabel={__("Typography", "essential-blocks")}
                                     typographyPrefixConstant={typoPrefix_prefix}

@@ -165,40 +165,38 @@ function Edit(props) {
 
 
     useEffect(() => {
+        // Resolve the type once and use that value below: the `type` prop
+        // still holds the previous render's value inside this effect, so on
+        // insert it was null (SKU kept) and on the next load it was set
+        // (SKU removed), changing the block on every reopen.
+        let resolvedType = selectPostType;
 
         if (postType === "templately_library") {
-            let type = 'post';
+            resolvedType = 'post';
             const templateType = select('core/editor').getEditedPostAttribute('templately_type');
             if (templateType) {
                 if (['product_archive', 'product_single'].includes(templateType)) {
-                    type = 'product'
+                    resolvedType = 'product'
                 }
                 if (['course_archive', 'course_single'].includes(templateType)) {
-                    type = 'sfwd-courses'
+                    resolvedType = 'sfwd-courses'
                 }
             }
-            setAttributes({ type: type })
         } else if (postType === 'wp_template') {
             const slugArray = select('core/editor').getEditedPostAttribute('slug').split('-');
-            let type = 'post';
+            resolvedType = 'post';
             if (slugArray.length > 1) {
-                type = slugArray[1];
+                resolvedType = slugArray[1];
             }
             if (slugArray.length === 1 && slugArray[0] === 'page') {
-                type = 'page';
+                resolvedType = 'page';
             }
-            setAttributes({ type: type })
-        } else {
-            setAttributes({ type: selectPostType })
         }
 
-        if (type !== null && type !== 'product') {
-            let list = [...enableContents];
-            const index = list.indexOf('product_sku');
-            if (index !== -1) {
-                list.splice(index, 1);
-            }
-            setAttributes({ enableContents: list })
+        setAttributes({ type: resolvedType })
+
+        if (resolvedType && resolvedType !== 'product' && enableContents.includes('product_sku')) {
+            setAttributes({ enableContents: enableContents.filter((item) => item !== 'product_sku') })
         }
 
     }, [])

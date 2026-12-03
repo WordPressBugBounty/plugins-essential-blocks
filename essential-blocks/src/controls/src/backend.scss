@@ -474,6 +474,100 @@
 	max-width: 100%;
 }
 
+/*
+ * Core RangeControl `allowReset` renders a text "Reset" button. Show it as the
+ * EB reset icon instead (same glyph, size and colour as `.eb-range-reset-button`).
+ * The "Reset" text stays in the DOM (font-size: 0) so screen readers still read it.
+ * Also undoes the padding/width the number-input rule above leaks onto it (#695).
+ */
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:hover,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:focus,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:active,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:disabled {
+	justify-content: center;
+	width: 20px !important;
+	min-width: 20px;
+	padding: 0 !important;
+	font-size: 0;
+	color: #62626f !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	outline: none !important;
+	transition: none;
+}
+
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset::before {
+	content: "\f531";
+	font-family: "dashicons";
+	font-size: 14px;
+	line-height: 1;
+	color: #62626f;
+	width: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transform: scaleX(-1) rotate(90deg);
+}
+
+/*
+ * Inactive core reset: same muted colour as the EB reset icon (`.eb-reset-is-default`).
+ * WP marks it `aria-disabled="true"` (focusable) rather than `disabled`, so cover both.
+ */
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:disabled,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset[aria-disabled="true"] {
+	opacity: 1;
+	cursor: default;
+}
+
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:disabled::before,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset[aria-disabled="true"]::before {
+	color: #b4b4cb;
+}
+
+/*
+ * EB reset icon state: muted while the value is already at its default (nothing
+ * to reset), normal colour once it differs. `.eb-reset-is-default` is set by
+ * RangeController, WithResponsiveOptions and ResetControl (`isDefault` prop).
+ */
+.eb-panel-control .eb-range-reset-button.eb-reset-is-default,
+.eb-panel-control .eb-range-reset-button.eb-reset-is-default .dashicon,
+.eb-component-wrapper .eb-range-reset-button.eb-reset-is-default,
+.eb-component-wrapper .eb-range-reset-button.eb-reset-is-default .dashicon {
+	color: #b4b4cb;
+	cursor: default;
+}
+
+/*
+ * Keyboard focus ring for every reset icon (EB and the core RangeControl reset
+ * restyled above). `:focus-visible` keeps it off for mouse clicks. Same colour as
+ * WP components; the transparent outline stays visible in forced-colours mode.
+ *
+ * RangeController: the icon fills a natural-size button, so ring the button.
+ */
+.range-reset .eb-range-reset-button:focus-visible {
+	outline: 2px solid transparent;
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--wp-admin-theme-color, #007cba);
+	border-radius: 2px;
+}
+
+/*
+ * ResetControl, WithResponsiveOptions and the core reset: the button is taller
+ * than the icon (26-40px, plus top padding in typography) and
+ * `.eb-range-controller-container` is `overflow: hidden`, so a ring on the button
+ * is a tall box clipped at the panel edge. Ring the 20px icon square, inset.
+ */
+.eb-range-controller-container .eb-range-reset-button:focus-visible .dashicon,
+.eb-component-wrapper .eb-range-reset-button:focus-visible .dashicon,
+.eb-panel-control .components-range-control__root .components-button.components-range-control__reset:focus-visible::before {
+	height: 20px;
+	border-radius: 2px;
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+	box-shadow: inset 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--wp-admin-theme-color, #007cba);
+}
+
 .components-popover .eb-panel-control .components-range-control__wrapper .components-range-control__tooltip {
 	bottom: -60%;
 }

@@ -3096,6 +3096,7 @@ __nextHasNoMarginBottom
             <hr />
 
             <ResetControl
+                isDefault={hov_ovl_opacity === undefined}
                 onReset={() =>
                     setAttributes({
                         [`hov_${controlName}ovl_opacity`]: undefined,

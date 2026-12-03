@@ -100,7 +100,7 @@ function Edit(props) {
 
     return type !== 'product' ? <NoticeComponent
         Icon={Icon}
-        title={__("Product Images","essential-blocks")}
+        title={__("Woo Product Image","essential-blocks")}
         description={__("This block is supported in single product template","essential-blocks")}
     /> : <>
     {isSelected && <Inspector {...props} />}

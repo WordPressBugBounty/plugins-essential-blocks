@@ -111,7 +111,7 @@ function NumberCounter(props) {
                         <>
                             <PanelBody initialOpen={false}>
                                 <ResponsiveRangeController
-                                    baseLabel={__("Media & content spacing", "Infobox")}
+                                    baseLabel={__("Media & content spacing", "essential-blocks")}
                                     controlName={mediaContentGap}
                                     min={0}
                                     max={500}
@@ -381,17 +381,17 @@ function NumberCounter(props) {
 
                     <PanelBody title={__("Spacing", "essential-blocks")} initialOpen={false}>
                         <ResponsiveRangeController
-                            baseLabel={__("Number & Title", "Number-counter")}
+                            baseLabel={__("Number & Title", "essential-blocks")}
                             controlName={rgNumTitle}
                             max={100}
                         />
                         <ResponsiveRangeController
-                            baseLabel={__("Number & Prefix", "Number-counter")}
+                            baseLabel={__("Number & Prefix", "essential-blocks")}
                             controlName={rgNumPrefix}
                             max={100}
                         />
                         <ResponsiveRangeController
-                            baseLabel={__("Number & Suffix", "Number-counter")}
+                            baseLabel={__("Number & Suffix", "essential-blocks")}
                             controlName={rgNumSuffix}
                             max={100}
                         />

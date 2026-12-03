@@ -44,14 +44,14 @@ abstract class Base {
     }
 
     /**
-     * Verify permission for POST requests
+     * Default permission for POST routes: logged-in users who can edit posts.
+     *
+     * A route that must stay public passes its own permission_callback.
      *
      * @param WP_REST_Request $request
      * @return bool
      */
     public function verify_post_permission( $request ) {
-        // For public endpoints, we can still allow access but with basic validation
-        // You can add nonce verification here if needed
-        return true;
+        return current_user_can( 'edit_posts' );
     }
 }

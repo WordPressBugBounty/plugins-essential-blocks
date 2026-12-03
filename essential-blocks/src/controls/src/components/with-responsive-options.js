@@ -1,5 +1,5 @@
 import { useCallback } from "@wordpress/element";
-import { useBlockDefaultAttributes, useBlockSetAttributes, useDeviceType } from "../hooks";
+import { useBlockAttributes, useBlockDefaultAttributes, useBlockSetAttributes, useDeviceType } from "../hooks";
 import { useDispatch } from "@wordpress/data";
 
 export const WithResponsiveOptions = ({
@@ -14,6 +14,13 @@ export const WithResponsiveOptions = ({
     const defaultAttributes = useBlockDefaultAttributes();
     const setAttributes = useBlockSetAttributes();
     const dispatch = useDispatch();
+
+    // Reset icon is muted while the current device already holds what onReset restores
+    const devicePrefix = resOption === "Tablet" ? "TAB" : resOption === "Mobile" ? "MOB" : "";
+    const currentRange = useBlockAttributes(attrs => attrs?.[`${devicePrefix}${attributeName}`]);
+    const currentUnit = useBlockAttributes(attrs => attrs?.[`${devicePrefix}${unitAttributeName}`]);
+    const isDefault = currentRange === defaultAttributes?.[attributeName]?.default
+        && (!hasUnits || (currentUnit || "px") === (defaultAttributes?.[unitAttributeName]?.default || "px"));
 
     const onReset = useCallback(() => {
         const defaultRange = defaultAttributes[attributeName]?.default;
@@ -74,7 +81,10 @@ export const WithResponsiveOptions = ({
                 {children}
                 {
                     hasReset && (
-                        <button className="eb-range-reset-button" onClick={onReset}>
+                        <button
+                            className={`eb-range-reset-button${isDefault ? " eb-reset-is-default" : ""}`}
+                            onClick={onReset}
+                        >
                             <span className="dashicon dashicons dashicons-image-rotate"></span>
                         </button>
                     )

@@ -135,8 +135,8 @@ function Edit(props) {
                 <BrowseTemplate
                     {...props}
                     Icon={Icon}
-                    title={"Team Members"}
-                    description={"Choose a template for the Team Members or start blank."}
+                    title={"Team Member"}
+                    description={"Choose a template for the Team Member or start blank."}
                     patterns={Templates}
                 />
 

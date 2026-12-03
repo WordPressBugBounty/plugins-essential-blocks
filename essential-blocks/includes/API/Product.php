@@ -70,25 +70,34 @@ class Product extends Base
         //     $query_data['offset'] = (int) $query_data['offset'] + ( (int) $query_data['per_page'] * (int) $pageNumber );
         // }
 
+        // Every value here comes from the request: keep it within what the blocks use.
+        $query_data = self::normalize_request_query( $query_data );
+        $pageNumber = max( 0, $pageNumber );
+
         if ( isset( $query_data[ 'per_page' ] ) && isset( $query_data[ 'offset' ] ) ) {
-            $query_data[ 'offset' ] = (int) $query_data[ 'offset' ] + ( (int) $query_data[ 'per_page' ] * (int) $pageNumber );
+            $query_data[ 'offset' ] = min( self::MAX_OFFSET, (int) $query_data[ 'offset' ] + ( (int) $query_data[ 'per_page' ] * (int) $pageNumber ) );
         }
 
         // for filter by taxonomy
         if ( isset( $request[ "taxonomy" ] ) && isset( $request[ "category" ] ) ) {
-            $category  = get_term_by( 'slug', sanitize_text_field( $request[ "category" ] ), sanitize_text_field( $request[ "taxonomy" ] ) );
-            $catString = wp_json_encode( [ [
-                "label" => $category->name,
-                "value" => $category->term_id
-             ] ] );
-            $filterQuery = [
-                $request[ "taxonomy" ] => [
-                    "name"  => sanitize_text_field( $request[ "category" ] ),
-                    "slug"  => sanitize_text_field( $request[ "category" ] ),
-                    "value" => $catString
-                 ]
-             ];
-            $query_data[ "taxonomies" ] = $filterQuery;
+            $filter_taxonomy = sanitize_key( $request[ "taxonomy" ] );
+            $category        = self::is_product_taxonomy( $filter_taxonomy )
+                ? get_term_by( 'slug', sanitize_text_field( $request[ "category" ] ), $filter_taxonomy )
+                : false;
+            if ( $category ) {
+                $catString = wp_json_encode( [ [
+                    "label" => $category->name,
+                    "value" => $category->term_id
+                 ] ] );
+                $filterQuery = [
+                    $filter_taxonomy => [
+                        "name"  => sanitize_text_field( $request[ "category" ] ),
+                        "slug"  => sanitize_text_field( $request[ "category" ] ),
+                        "value" => $catString
+                     ]
+                 ];
+                $query_data[ "taxonomies" ] = $filterQuery;
+            }
         }
 
         $query_type = isset($query_data['query_type']) ? $query_data['query_type'] : 'custom_query';
@@ -112,6 +121,7 @@ class Product extends Base
         // sold_count (total_sales) and stock_quantity are WooCommerce store data;
         // gate them behind manage_woocommerce. Ref: FluentBoards #83050.
         $can_view_sales_data = current_user_can( 'manage_woocommerce' );
+        $can_edit            = current_user_can( 'edit_posts' );
 
         // The `attributes` param is unauthenticated client input that gets extracted
         // into the frontend views. Whitelist it against the block's own attribute set
@@ -158,7 +168,10 @@ class Product extends Base
                 $products[ 'id' ]               = $post_id;
                 $products[ 'title' ]            = get_the_title();
                 $products[ 'permalink' ]        = get_permalink();
-                $products[ 'excerpt' ]          = wp_strip_all_tags( get_the_content() );
+                // Full content only for editors (block preview); others get a trimmed excerpt.
+                $products[ 'excerpt' ]          = $can_edit
+                    ? wp_strip_all_tags( get_the_content() )
+                    : wp_trim_words( wp_strip_all_tags( get_the_content() ), 55 );
                 $products[ 'excerpt_full' ]     = wp_strip_all_tags( get_the_excerpt() );
                 $products[ 'time' ]             = get_the_date();
                 $products[ 'price' ]            = $product->get_price();
@@ -183,13 +196,15 @@ class Product extends Base
                     $image_sizes = get_intermediate_image_sizes();
                     $image_src   = [];
                     foreach ( $image_sizes as $key => $value ) {
-                        $image_src[ $value ] = wp_get_attachment_image_src( $thumb_id, $value, false )[ 0 ];
+                        $image          = wp_get_attachment_image_src( $thumb_id, $value, false );
+                        $image_src[ $value ] = is_array( $image ) ? $image[ 0 ] : '';
                     }
                     $products[ 'image' ] = $image_src;
                 }
 
                 // tag
-                $tag = get_the_terms( $post_id, ( isset( $request[ 'tag' ] ) ? esc_attr( $request[ 'tag' ] ) : 'product_tag' ) );
+                $tag_taxonomy = isset( $request[ 'tag' ] ) ? sanitize_key( $request[ 'tag' ] ) : 'product_tag';
+                $tag          = get_the_terms( $post_id, self::is_product_taxonomy( $tag_taxonomy ) ? $tag_taxonomy : 'product_tag' );
                 if ( ! empty( $tag ) ) {
                     $all_tag = [];
                     foreach ( $tag as $val ) {
@@ -204,7 +219,8 @@ class Product extends Base
                 }
 
                 // cat
-                $cat = get_the_terms( $post_id, ( isset( $request[ 'cat' ] ) ? esc_attr( $request[ 'cat' ] ) : 'product_cat' ) );
+                $cat_taxonomy = isset( $request[ 'cat' ] ) ? sanitize_key( $request[ 'cat' ] ) : 'product_cat';
+                $cat          = get_the_terms( $post_id, self::is_product_taxonomy( $cat_taxonomy ) ? $cat_taxonomy : 'product_cat' );
                 if ( ! empty( $cat ) ) {
                     $all_cats = [];
                     foreach ( $cat as $val ) {
@@ -342,6 +358,89 @@ class Product extends Base
     /**
      * API Query Builder
      */
+    /**
+     * Largest page and offset a request may ask for.
+     */
+    const MAX_PER_PAGE = 100;
+    const MAX_OFFSET   = 10000;
+
+    /**
+     * Product taxonomies a request may query or read terms from.
+     *
+     * @param string $taxonomy
+     * @return bool
+     */
+    private static function is_product_taxonomy( $taxonomy )
+    {
+        $taxonomy = (string) $taxonomy;
+        if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) || ! is_object_in_taxonomy( 'product', $taxonomy ) ) {
+            return false;
+        }
+        // Any public product taxonomy (core Woo ones, attributes, and third-party
+        // ones such as brands/collections the Pro filter offers), never private ones.
+        $object = get_taxonomy( $taxonomy );
+        return $object && ( $object->public || $object->show_in_rest );
+    }
+
+    /**
+     * Comma-separated or array list of IDs → comma-separated positive integers.
+     *
+     * @param mixed $value
+     * @return string
+     */
+    private static function id_list( $value )
+    {
+        $ids = is_array( $value ) ? $value : explode( ',', (string) $value );
+        $ids = array_filter( array_map( 'intval', $ids ), function ( $id ) { return $id > 0; } );
+        return implode( ',', $ids );
+    }
+
+    /**
+     * Clamp and allow-list query values that come from a REST request.
+     *
+     * @param array $query
+     * @return array
+     */
+    private static function normalize_request_query( $query )
+    {
+        $query = is_array( $query ) ? $query : [];
+
+        if ( isset( $query[ 'per_page' ] ) ) {
+            $per_page            = (int) $query[ 'per_page' ];
+            $query[ 'per_page' ] = $per_page < 1 ? 10 : min( self::MAX_PER_PAGE, $per_page );
+        }
+        if ( isset( $query[ 'offset' ] ) ) {
+            $query[ 'offset' ] = min( self::MAX_OFFSET, max( 0, (int) $query[ 'offset' ] ) );
+        }
+        if ( isset( $query[ 'orderby' ] ) ) {
+            $orderby            = is_string( $query[ 'orderby' ] ) ? $query[ 'orderby' ] : '';
+            $allowed_orderby    = [ 'date', 'title', 'price', 'popular', 'rating', 'rand', 'menu_order', 'ID', 'id', 'modified', 'name' ];
+            $query[ 'orderby' ] = in_array( $orderby, $allowed_orderby, true ) ? $orderby : 'date';
+        }
+        if ( isset( $query[ 'order' ] ) ) {
+            $query[ 'order' ] = 'asc' === strtolower( (string) $query[ 'order' ] ) ? 'asc' : 'desc';
+        }
+        foreach ( [ 'include', 'exclude', 'category', 'excludeCategory', 'tag', 'excludeTag' ] as $key ) {
+            if ( isset( $query[ $key ] ) ) {
+                $query[ $key ] = self::id_list( $query[ $key ] );
+            }
+        }
+        if ( isset( $query[ 'post__in' ] ) ) {
+            $query[ 'post__in' ] = array_values( array_filter( array_map( 'intval', (array) $query[ 'post__in' ] ), function ( $id ) { return $id > 0; } ) );
+        }
+        if ( isset( $query[ 'taxonomies' ] ) && is_array( $query[ 'taxonomies' ] ) ) {
+            foreach ( array_keys( $query[ 'taxonomies' ] ) as $taxonomy ) {
+                if ( ! self::is_product_taxonomy( $taxonomy ) ) {
+                    unset( $query[ 'taxonomies' ][ $taxonomy ] );
+                }
+            }
+        }
+        // Products hidden from the catalog are not listed unless picked explicitly.
+        $query[ 'hide_catalog_hidden' ] = true;
+
+        return $query;
+    }
+
     public static function query_builder( $attr )
     {
 
@@ -469,6 +568,18 @@ class Product extends Base
              ];
 
             $query_args[ 'meta_query' ] = $meta_query;
+        }
+
+        if ( ! empty( $attr[ 'hide_catalog_hidden' ] ) && empty( $attr[ 'include' ] ) && empty( $attr[ 'post__in' ] ) && taxonomy_exists( 'product_visibility' ) ) {
+            $visibility_clause = [
+                'taxonomy' => 'product_visibility',
+                'field'    => 'slug',
+                'terms'    => [ 'exclude-from-catalog' ],
+                'operator' => 'NOT IN',
+             ];
+            $query_args[ 'tax_query' ] = empty( $query_args[ 'tax_query' ] )
+                ? [ $visibility_clause ]
+                : [ 'relation' => 'AND', $query_args[ 'tax_query' ], $visibility_clause ];
         }
 
         if(isset($attr['post__in']) && is_array($attr['post__in']) && count($attr['post__in'])>0) {

@@ -36,6 +36,9 @@ class AI extends ThirdPartyIntegration
      */
     public function __construct()
     {
+        // Encrypt a key saved by an older version.
+        add_action( 'admin_init', [ Settings::class, 'migrate_ai_api_key' ] );
+
         $this->add_ajax(
             [
                 'start_ai_job'            => [
@@ -380,10 +383,15 @@ class AI extends ThirdPartyIntegration
             $value->contentModel = OpenAI::normalize_content_model( $value->contentModel ?? '' );
         }
 
+        // The dashboard sends back a masked key when it was not changed.
+        if ( is_object( $value ) && isset( $value->apiKey ) ) {
+            $value->apiKey = Settings::resolve_ai_api_key_input( $value->apiKey );
+        }
+
         if ( isset( $value->apiKey ) && ! empty( $value->apiKey ) ) {
             $saved     = (array) get_option( 'eb_write_with_ai', [  ] );
             $new_model = isset( $value->contentModel ) ? (string) $value->contentModel : '';
-            $changed   = ( $saved[ 'apiKey' ] ?? '' ) !== $value->apiKey
+            $changed   = Settings::stored_ai_api_key() !== $value->apiKey
                 || ( $saved[ 'contentModel' ] ?? '' ) !== $new_model;
 
             if ( $changed ) {

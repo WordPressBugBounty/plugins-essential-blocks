@@ -412,7 +412,7 @@ $free_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/row/icon.svg'
     ),
     'table_of_contents' => array(
-        'label' => __( 'Table Of Contents', 'essential-blocks' ),
+        'label' => __( 'Table of Contents', 'essential-blocks' ),
         'value' => 'table_of_contents',
         'visibility' => 'true',
         'status' => 'popular',
@@ -434,7 +434,7 @@ $free_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/fluent-forms/icon.svg'
     ),
     'advanced_tabs' => array(
-        'label' => __( 'Advanced Tabs', 'essential-blocks' ),
+        'label' => __( 'Advanced Tab', 'essential-blocks' ),
         'value' => 'advanced_tabs',
         'visibility' => 'true',
         'status' => 'popular',
@@ -612,7 +612,7 @@ $new_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/taxonomy/icon.svg'
     ),
     'product_price' => array(
-        'label' => __( 'Product Price', 'essential-blocks' ),
+        'label' => __( 'Woo Product Price', 'essential-blocks' ),
         'value' => 'product_price',
         'visibility' => 'true',
         'category' => 'woocommerce',
@@ -632,7 +632,7 @@ $new_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/post-meta/icon.svg'
     ),
     'product_rating' => array(
-        'label' => __( 'Product Rating', 'essential-blocks' ),
+        'label' => __( 'Woo Product Rating', 'essential-blocks' ),
         'value' => 'product_rating',
         'visibility' => 'true',
         'category' => 'woocommerce',
@@ -642,7 +642,7 @@ $new_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/product-rating/icon.svg'
     ),
     'product_details' => array(
-        'label' => __( 'Product Details', 'essential-blocks' ),
+        'label' => __( 'Woo Product Details', 'essential-blocks' ),
         'value' => 'product_details',
         'visibility' => 'true',
         'category' => 'woocommerce',
@@ -652,7 +652,7 @@ $new_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/product-details/icon.svg'
     ),
     'add_to_cart' => array(
-        'label' => __( 'Add To Cart', 'essential-blocks' ),
+        'label' => __( 'Woo Add To Cart', 'essential-blocks' ),
         'value' => 'add_to_cart',
         'visibility' => 'true',
         'category' => 'woocommerce',
@@ -662,7 +662,7 @@ $new_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/add-to-cart/icon.svg'
     ),
     'product_images' => array(
-        'label' => __( 'Product Images', 'essential-blocks' ),
+        'label' => __( 'Woo Product Image', 'essential-blocks' ),
         'value' => 'product_images',
         'visibility' => 'true',
         'category' => 'woocommerce',
@@ -908,8 +908,8 @@ $pro_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/images/blocks-icon/form-datetime-picker.svg'
     ),
     'form_recaptcha' => array(
-        'label' => __( 'Google reCaptcha', 'essential-blocks' ),
-        'description' => __( 'Google reCaptcha for Form Block', 'essential-blocks' ),
+        'label' => __( 'Google reCAPTCHA', 'essential-blocks' ),
+        'description' => __( 'Google reCAPTCHA for Form Block', 'essential-blocks' ),
         'value' => 'form_recaptcha',
         'visibility' => 'true',
         'is_pro' => true,
@@ -936,7 +936,7 @@ $pro_blocks = array(
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/images/blocks-icon/form-country-field.svg'
     ),
     'form_phone_field' => array(
-        'label' => __( 'Phone Field', 'essential-blocks' ),
+        'label' => __( 'Phone Number', 'essential-blocks' ),
         'description' => __( 'Form Block Phone Field', 'essential-blocks' ),
         'value' => 'form_phone_field',
         'visibility' => 'true',

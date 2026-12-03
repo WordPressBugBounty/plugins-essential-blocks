@@ -47,9 +47,7 @@ import {
     mediaIconSize,
     mediaImageWidth,
     mediaImageHeight,
-    mediaContentGap,
-    BTN_ICON_SIZE,
-    BTN_ICON_SPACE
+    mediaContentGap
 } from "./constants/rangeNames";
 
 import {
@@ -1027,7 +1025,7 @@ function Inspector(props) {
                                 <ResponsiveRangeController
                                     baseLabel={__(
                                         "Media & content spacing",
-                                        "Infobox"
+                                        "essential-blocks"
                                     )}
                                     controlName={
                                         mediaContentGap

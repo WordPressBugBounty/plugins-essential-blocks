@@ -25,7 +25,6 @@ import {
     SHAPE_VIEW,
     ICON_POSITION,
     FEATURE_ITEM_POSITION,
-    BADGE_POSITION,
     connectorWidth,
     listSpace,
     rowSpace,
@@ -398,7 +397,7 @@ const Inspector = ({ attributes, setAttributes }) => {
                     <ToggleControl
                         label={__(
                             "Content Vertically Center",
-                            "essentail-blocks",
+                            "essential-blocks",
                         )}
                         checked={showContentVertical}
                         onChange={() => {
@@ -410,7 +409,7 @@ const Inspector = ({ attributes, setAttributes }) => {
                     />
                     {!useInlineDesign && iconPosition != "top" && (
                         <ToggleControl
-                            label={__("Show Connector", "essentail-blocks")}
+                            label={__("Show Connector", "essential-blocks")}
                             checked={showConnector}
                             onChange={() => {
                                 setAttributes({
@@ -423,7 +422,7 @@ const Inspector = ({ attributes, setAttributes }) => {
                     <ToggleControl
                         label={__(
                             "Use Inline Feature Lists",
-                            "essentail-blocks",
+                            "essential-blocks",
                         )}
                         checked={useInlineDesign}
                         onChange={() => {
@@ -436,7 +435,7 @@ const Inspector = ({ attributes, setAttributes }) => {
 
                     {!showConnector && (
                         <ToggleControl
-                            label={__("Design Item Box", "essentail-blocks")}
+                            label={__("Design Item Box", "essential-blocks")}
                             checked={designItemBox}
                             onChange={() => {
                                 setAttributes({
@@ -449,7 +448,7 @@ const Inspector = ({ attributes, setAttributes }) => {
 
                     {isLiquidGlassEnabled() && (
                         <ToggleControl
-                            label={__("Icon Liquid Glass Effect", "essentail-blocks")}
+                            label={__("Icon Liquid Glass Effect", "essential-blocks")}
                             checked={iconLiquidGlass.enable}
                             onChange={() => {
                                 setAttributes({

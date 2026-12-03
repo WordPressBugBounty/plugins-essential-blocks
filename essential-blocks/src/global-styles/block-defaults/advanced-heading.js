@@ -295,7 +295,7 @@ function AdvancedHeading(props) {
                                         }
                                         title={__(
                                             "Select Icon",
-                                            "essential-blocks-pro"
+                                            "essential-blocks"
                                         )}
                                     />
                                     <ResponsiveRangeController

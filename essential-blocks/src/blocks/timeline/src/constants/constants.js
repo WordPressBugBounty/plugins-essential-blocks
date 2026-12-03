@@ -47,8 +47,8 @@ export const TIMELINE_IMAGE_MARGIN = "timelineImageMargin";
 export const TIMELINE_IMAGE_RADIUS = "timelineImageRadius";
 
 export const CONTENT_SOURCE = [
-    { label: __("Custom", "essential-blocks-pro"), value: "custom-content" },
-    { label: __("Dynamic", "essential-blocks-pro"), value: "dynamic-content" },
+    { label: __("Custom", "essential-blocks"), value: "custom-content" },
+    { label: __("Dynamic", "essential-blocks"), value: "dynamic-content" },
 ];
 
 export const UNIT_TYPES = [

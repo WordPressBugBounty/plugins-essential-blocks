@@ -97,7 +97,11 @@ function Edit(props) {
     const rowChildBlockRef = useRef(rowChildBlockNumber);
     const changeColNumberByDuplicate = useRef(false);
 
-    const { replaceInnerBlocks } = useDispatch(blockEditorStore);
+    const {
+        replaceInnerBlocks,
+        updateBlockAttributes,
+        __unstableMarkNextChangeAsNotPersistent,
+    } = useDispatch(blockEditorStore);
 
     //Update rowChildBlockRef ref current when template is selected
     useEffect(() => {
@@ -256,18 +260,43 @@ function Edit(props) {
                 }
                 return false;
             };
-            // const resizeBlock = false;
-            const innerBlocksWidthUpdated = [
-                ...mappedColumnWidths(
-                    innerBlocks,
-                    widthPerChild,
-                    widthPerChildTab,
-                    widthPerChildMobile,
-                    resizeBlock()
-                ),
-            ];
+            // The column count did not change, so only update the width
+            // attributes that really changed. Replacing the inner blocks with
+            // deep-cloned copies marked every saved post as changed on load.
+            const resize = resizeBlock();
+            const updatesByClientId = {};
+            mappedColumnWidths(
+                innerBlocks,
+                widthPerChild,
+                widthPerChildTab,
+                widthPerChildMobile,
+                resize
+            ).forEach((block, index) => {
+                const current = innerBlocks[index].attributes;
+                const changed = {};
+                ["cw_Range", "TABcw_Range", "MOBcw_Range", "resOption"].forEach((key) => {
+                    if (current[key] !== block.attributes[key]) {
+                        changed[key] = block.attributes[key];
+                    }
+                });
+                if (Object.keys(changed).length) {
+                    updatesByClientId[block.clientId] = changed;
+                }
+            });
 
-            replaceInnerBlocks(clientId, innerBlocksWidthUpdated);
+            const changedClientIds = Object.keys(updatesByClientId);
+            if (!changedClientIds.length) {
+                return;
+            }
+            // Only a tablet/mobile column count change is a user edit. Filling
+            // in missing widths or syncing resOption is not: keep it out of
+            // the undo history and the unsaved state, it still saves next time.
+            if (!resize && typeof __unstableMarkNextChangeAsNotPersistent === "function") {
+                __unstableMarkNextChangeAsNotPersistent();
+            }
+            updateBlockAttributes(changedClientIds, updatesByClientId, {
+                uniqueByBlock: true,
+            });
         }
     }, [desktopColNumber, tabColNumber, mobileColNumber, resOption]);
 

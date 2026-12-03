@@ -36,6 +36,10 @@
     function mount(wrapper) {
         var leftImage = wrapper.getAttribute("data-left-image");
         var rightImage = wrapper.getAttribute("data-right-image");
+        // Nothing to compare until both images are set; leave the saved markup as is.
+        if (!leftImage || !rightImage) {
+            return;
+        }
         var horizontal = wrapper.getAttribute("data-vertical-mode") !== "true";
         var hover = wrapper.getAttribute("data-hover") === "true";
         var showLabels = wrapper.getAttribute("data-show-label") === "true";
