@@ -10,12 +10,8 @@ import { __, sprintf } from '@wordpress/i18n';
 import { EB_LINKS } from "../../../controls/src/helpers/ebLinks";
 
 import EBLoader from './Loader';
-import Modal from './ui/Modal';
 import {
-	getTabUrl,
-	onTabLinkClick,
 	getRouteParams,
-	setSectionParam,
 } from '../routing';
 import { useEbSettings, isSettingOn } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
@@ -23,13 +19,58 @@ import PageHeader from './ui/PageHeader';
 import Toggle from './ui/Toggle';
 import Button from './ui/Button';
 import { Section } from './ui/Page';
-import SectionNav from './ui/SectionNav';
 import LoadErrorState from './ui/LoadErrorState';
 import BreakpointsSection from './settings/BreakpointsSection';
 import { useConfirm } from './ui/ConfirmDialog';
 import { regenerateAssets as requestRegenerateAssets } from '../api/actions';
 
-import ResponsiveBreakPoints from './modal/responsiveBreakPoints';
+/**
+ * 24px "regenerate" icon for the Asset Regeneration row (lucide refresh-cw).
+ *
+ * @return {JSX.Element} Icon.
+ */
+const RegenerateIcon = () => (
+	<svg
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+		<path d="M21 3v5h-5" />
+		<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+		<path d="M8 16H3v5" />
+	</svg>
+);
+
+const ArrowIcon = () => (
+	<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+		<path d="M7 17 17 7M7 7h10v10" />
+	</svg>
+);
+
+// Unfiltered file uploads (Figma Advanced row): file-upload, 24px grid.
+const UploadFileIcon = () => (
+	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+		<path d="M14 3V7C14 7.26522 14.1054 7.51957 14.2929 7.70711C14.4804 7.89464 14.7348 8 15 8H19" />
+		<path d="M17 21H7C6.46957 21 5.96086 20.7893 5.58579 20.4142C5.21071 20.0391 5 19.5304 5 19V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H14L19 8V19C19 19.5304 18.7893 20.0391 18.4142 20.4142C18.0391 20.7893 17.5304 21 17 21Z" />
+		<path d="M12 11V17" />
+		<path d="M9.5 13.5L12 11L14.5 13.5" />
+	</svg>
+);
+
+const InfoIcon = () => (
+	<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+		<circle cx="12" cy="12" r="10" />
+		<path d="M12 16v-4M12 8h.01" />
+	</svg>
+);
 
 /**
  * Toast for an `eb_regenerate_assets` result.
@@ -90,18 +131,14 @@ const regenerateToast = ( res ) => {
  * @return {JSX.Element} Settings screen.
  */
 export default function TabOptions() {
-	const [ responsiveModal, setResponsiveModal ] = useState( false );
-	// eb_settings comes from the shared, cached SettingsProvider. Modals (free
-	// and Pro) still receive settingsData / setSettingsData( fullObject ).
+	// eb_settings comes from the shared, cached SettingsProvider.
 	const {
 		settings: settingsData,
 		loading,
 		status,
 		retry,
-		setLocal,
 		setSetting,
 	} = useEbSettings();
-	const setSettingsData = ( next ) => setLocal( next ?? {}, { replace: true } );
 	const { show } = useToast();
 	// Legacy overlay state (EBLoader stays mounted; nothing triggers it now).
 	const [ loaderData ] = useState( {
@@ -115,7 +152,7 @@ export default function TabOptions() {
 			logo: `${ EssentialBlocksLocalize.image_url }/admin/logo-google-font.png`,
 			title: 'Google Fonts',
 			description: __(
-				'Enable Google Fonts to get access to 1400+ exclusive fonts for all the fully customizable blocks of Essential Blocks.',
+				'Use 1,400+ Google Fonts in Essential Blocks typography controls. Turn off if your theme already loads fonts.',
 				'essential-blocks'
 			),
 			doc: EB_LINKS.docs.googleFonts,
@@ -125,7 +162,7 @@ export default function TabOptions() {
 			logo: `${ EssentialBlocksLocalize.image_url }/admin/logo-fontawesome.png`,
 			title: 'Font Awesome',
 			description: __(
-				'Enable Font Awesome to get access to 2,000+ exclusive icon library and toolkit for all the fully customizable blocks of Essential Blocks.',
+				"Use 2,000+ Font Awesome icons in Essential Blocks. Turn off to load fewer files if you don't use them.",
 				'essential-blocks'
 			),
 			default: true,
@@ -137,23 +174,24 @@ export default function TabOptions() {
 	const settings = applyFilters( 'eb_admin_option_settings', {
 		unfilteredFile: {
 			logo: `${ EssentialBlocksLocalize.image_url }/admin/unfiltered-file-icon.svg`,
-			title: __( 'Unfiltered File Uploads', 'essential-blocks' ),
-			description: sprintf(
-				/* translators: %s: bold "Note:" label. */
-				__(
-					'%s Uploading unfiltered files (SVG & JSON) can pose security risks. Essential Blocks will attempt to sanitize these files to remove potentially harmful code. Enable this option only if you understand the associated risks.',
-					'essential-blocks'
-				),
-				`<strong>${ __( 'Note:', 'essential-blocks' ) }</strong>`
+			icon: <UploadFileIcon />,
+			title: __( 'Unfiltered file uploads', 'essential-blocks' ),
+			description: __(
+				'Allow SVG and JSON uploads. Essential Blocks sanitizes these files, but they can still carry security risks.',
+				'essential-blocks'
+			),
+			warning: __(
+				'Only turn this on if you trust everyone who can upload files',
+				'essential-blocks'
 			),
 			doc: EB_LINKS.docs.unfilteredUploads,
 			default: false,
 		},
 		enablePatterns: {
 			logo: `${ EssentialBlocksLocalize.image_url }/admin/pattern-icon.svg`,
-			title: __( 'Block Patterns', 'essential-blocks' ),
+			title: __( 'Block patterns', 'essential-blocks' ),
 			description: __(
-				"Enable or disable Essential Blocks patterns in the WordPress block editor. When enabled, you'll have access to pre-designed block patterns and templates for faster website building.",
+				'Show Essential Blocks patterns in the block editor, so you can start pages from ready-made designs.',
 				'essential-blocks'
 			),
 			doc: EB_LINKS.docs.blockPatterns,
@@ -168,9 +206,6 @@ export default function TabOptions() {
 	 * @param {Object} clickedObj Integrations map holding the modal component.
 	 */
 
-	const handelResponsiveBreakPoints = () => {
-		setResponsiveModal( true );
-	};
 
 	/**
 	 * Toggle an eb_settings flag (optimistic, reverts on failure).
@@ -213,7 +248,10 @@ export default function TabOptions() {
 		if ( item === 'unfilteredFile' && checked ) {
 			const ok = await confirm( {
 				title: __( 'Allow unfiltered file uploads?', 'essential-blocks' ),
-				message: String( config?.description || '' ).replace( /<[^>]*>/g, '' ),
+				message: [ config?.description, config?.warning ]
+					.filter( Boolean )
+					.map( ( text ) => String( text ).replace( /<[^>]*>/g, '' ) )
+					.join( ' ' ),
 				confirmLabel: __( 'Enable', 'essential-blocks' ),
 				tone: 'danger',
 			} );
@@ -261,71 +299,90 @@ export default function TabOptions() {
 	const isOn = ( item, defaultValue ) =>
 		isSettingOn( settingsData, item, !! defaultValue );
 
-	const renderToggleCard = ( item, config, { html = false } = {} ) => {
+	// One setting row (Figma "Rows" item): icon tile, title, description,
+	// Documentation link, switch; an optional warning bar under the row
+	// (Unfiltered uploads). Pro rows may still send HTML descriptions.
+	const renderSettingRow = ( item, config, { html = false } = {} ) => {
 		const titleId = `eb-setting-${ item }`;
+		const descriptionId = `eb-setting-${ item }-description`;
+		const warningId = `eb-setting-${ item }-warning`;
+		const describedBy = [
+			config.description ? descriptionId : null,
+			config.warning ? warningId : null,
+		]
+			.filter( Boolean )
+			.join( ' ' );
 		return (
-			<div className="eb-card eb-setting-card" key={ item }>
-				<div className="eb-setting-card__header">
-					<span className="eb-setting-card__icon">
-						<img src={ config.logo } alt="" width="28" height="28" />
+			<div className="eb-option-row" key={ item }>
+				<div className="eb-option-row__main">
+					<span className="eb-option-row__icon">
+						{ config.icon || <img src={ config.logo } alt="" width="20" height="20" /> }
 					</span>
+					<div className="eb-option-row__text">
+						<h3 className="eb-option-row__title" id={ titleId }>
+							{ config.title }
+						</h3>
+						{ config.description &&
+							( html ? (
+								<p
+									className="eb-option-row__description"
+									id={ descriptionId }
+									dangerouslySetInnerHTML={ { __html: config.description } }
+								/>
+							) : (
+								<p className="eb-option-row__description" id={ descriptionId }>
+									{ config.description }
+								</p>
+							) ) }
+						{ config.doc && (
+							<a
+								target="_blank"
+								href={ config.doc }
+								className="eb-option-row__link"
+								rel="noopener noreferrer"
+								aria-label={ sprintf(
+									/* translators: %s: setting name. */
+									__( '%s documentation (opens in a new tab)', 'essential-blocks' ),
+									config.title
+								) }
+							>
+								{ __( 'Documentation', 'essential-blocks' ) }
+								<ArrowIcon />
+							</a>
+						) }
+					</div>
 					<Toggle
+						className="eb-option-row__switch"
 						checked={ isOn( item, config.default ) }
 						disabled={ loading }
 						onChange={ ( checked ) =>
 							requestToggle( item, checked, config )
 						}
 						labelledBy={ titleId }
+						describedBy={ describedBy || undefined }
 					/>
 				</div>
-				<h3 className="eb-setting-card__title" id={ titleId }>
-					{ config.title }
-				</h3>
-				{ html ? (
-					<p
-						className="eb-setting-card__text"
-						dangerouslySetInnerHTML={ { __html: config.description } }
-					/>
-				) : (
-					<p className="eb-setting-card__text">{ config.description }</p>
-				) }
-				{ config.doc && (
-					<a
-						target="_blank"
-						href={ config.doc }
-						className="eb-setting-card__link"
-						rel="noopener noreferrer"
-					>
-						{ __( 'Documentation', 'essential-blocks' ) }
-					</a>
+				{ config.warning && (
+					<p className="eb-option-row__warning" id={ warningId }>
+						<InfoIcon />
+						<span>{ config.warning }</span>
+					</p>
 				) }
 			</div>
 		);
 	};
 
-	// Settings sections (in-page navigation, deep-linkable with &section=).
+	// Settings sections, deep-linkable with &section=.
 	const sections = [
 		{ id: 'general', label: __( 'General', 'essential-blocks' ) },
-		{ id: 'performance', label: __( 'Optimization Options', 'essential-blocks' ) },
-		{ id: 'breakpoints', label: __( 'Responsive Breakpoints', 'essential-blocks' ) },
+		{ id: 'performance', label: __( 'Optimization', 'essential-blocks' ) },
+		{ id: 'breakpoints', label: __( 'Responsive breakpoints', 'essential-blocks' ) },
 		{ id: 'advanced', label: __( 'Advanced', 'essential-blocks' ) },
 	];
 	const sectionIds = sections.map( ( section ) => section.id );
-	const [ currentSection, setCurrentSection ] = useState( () => {
-		const fromUrl = getRouteParams().section;
-		return sectionIds.includes( fromUrl ) ? fromUrl : 'general';
-	} );
 
-	// While a clicked section scrolls into view, the scroll-spy below must
-	// not move the highlight to the sections passed on the way.
-	const scrollSpyPausedUntil = useRef( 0 );
-
-	const goToSection = ( id, { updateUrl = true } = {} ) => {
-		setCurrentSection( id );
-		scrollSpyPausedUntil.current = Date.now() + 1000;
-		if ( updateUrl ) {
-			setSectionParam( id );
-		}
+	// Deep link target (&section=): scroll to the card and focus its title.
+	const goToSection = ( id ) => {
 		const el = document.getElementById( `eb-settings-${ id }` );
 		if ( ! el ) {
 			return;
@@ -341,68 +398,10 @@ export default function TabOptions() {
 	useEffect( () => {
 		const fromUrl = getRouteParams().section;
 		if ( sectionIds.includes( fromUrl ) ) {
-			window.requestAnimationFrame( () => goToSection( fromUrl, { updateUrl: false } ) );
+			window.requestAnimationFrame( () => goToSection( fromUrl ) );
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [] );
-
-	// Scroll-spy: highlight the section under the sticky page header. At the
-	// bottom of the page the last section wins, since a short last section
-	// can never reach the top. The URL only changes on click.
-	useEffect( () => {
-		if ( status === 'error' ) {
-			return undefined;
-		}
-		let frame = 0;
-		const update = () => {
-			frame = 0;
-			if ( Date.now() < scrollSpyPausedUntil.current ) {
-				return;
-			}
-			const header = document.querySelector( '.eb-dash-page-header' );
-			const isSticky = header && window.getComputedStyle( header ).position === 'sticky';
-			const adminBar = document.getElementById( 'wpadminbar' );
-			const top = isSticky
-				? header.getBoundingClientRect().bottom
-				: ( adminBar ? adminBar.offsetHeight : 0 );
-			// A section counts as current once it reaches the upper quarter of
-			// the visible area (sections stop below the header via scroll-margin).
-			const offset = Math.max( 0, top ) + window.innerHeight * 0.25;
-
-			const doc = document.documentElement;
-			const atBottom =
-				window.scrollY > 0 &&
-				window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
-
-			let active = sectionIds[ 0 ];
-			if ( atBottom ) {
-				active = sectionIds[ sectionIds.length - 1 ];
-			} else {
-				sectionIds.forEach( ( id ) => {
-					const el = document.getElementById( `eb-settings-${ id }` );
-					if ( el && el.getBoundingClientRect().top <= offset ) {
-						active = id;
-					}
-				} );
-			}
-			setCurrentSection( ( prev ) => ( prev === active ? prev : active ) );
-		};
-		const onScroll = () => {
-			if ( ! frame ) {
-				frame = window.requestAnimationFrame( update );
-			}
-		};
-		window.addEventListener( 'scroll', onScroll, { passive: true } );
-		window.addEventListener( 'resize', onScroll );
-		return () => {
-			window.removeEventListener( 'scroll', onScroll );
-			window.removeEventListener( 'resize', onScroll );
-			if ( frame ) {
-				window.cancelAnimationFrame( frame );
-			}
-		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ status ] );
 
 	// eb_admin_option_settings runs once with its usual defaults; the result
 	// is split after filtering: unfilteredFile → Advanced, the rest → General.
@@ -417,151 +416,105 @@ export default function TabOptions() {
 		<>
 			<EBLoader settings={ loaderData } />
 
-			<PageHeader
-				title={ __( 'Settings', 'essential-blocks' ) }
-				description={ __(
-					'Connect services, control what Essential Blocks loads, and manage site-wide options.',
-					'essential-blocks'
-				) }
-			/>
+			<PageHeader title={ __( 'Settings', 'essential-blocks' ) } />
 
 			{ /* A failed fetch must not look like a fresh install (defaults). */ }
 			{ status === 'error' ? (
 				<LoadErrorState onRetry={ retry } />
 			) : (
 			<div className="eb-settings-layout">
-				<SectionNav
-					className="eb-settings-layout__nav"
-					label={ __( 'Settings sections', 'essential-blocks' ) }
-					current={ currentSection }
-					items={ sections.map( ( section ) => ( {
-						...section,
-						href: getTabUrl( 'options', { section: section.id } ),
-					} ) ) }
-					onSelect={ ( id ) => goToSection( id ) }
-				/>
 				<div className="eb-settings-layout__sections">
-					<Section id="eb-settings-general" title={ __( 'General', 'essential-blocks' ) }>
-						{ /* Extensions (incl. Quick Toolbar and the eb_admin_option_extensions
-						   filter) live on the Extensions tab: deep-link to the card. */ }
-						<p className="eb-moved-notice">
-							<span id="eb-moved-notice-text">
-								{ __(
-									'Extensions such as Quick Action Toolbar have moved to their own tab.',
-									'essential-blocks'
-								) }
-							</span>{ ' ' }
-							<a
-								href={ getTabUrl( 'extensions', { focus: 'eb-ext-quickToolbar' } ) }
-								onClick={ onTabLinkClick( 'extensions', { focus: 'eb-ext-quickToolbar' } ) }
-								aria-describedby="eb-moved-notice-text"
-							>
-								{ __( 'Open Extensions', 'essential-blocks' ) }
-							</a>
-						</p>
-						<p className="eb-moved-notice">
-							<span id="eb-moved-keys-text">
-								{ __(
-									'API keys for Google Maps, Instagram, Facebook, OpenSea and Openverse are now in Integrations.',
-									'essential-blocks'
-								) }
-							</span>{ ' ' }
-							<a
-								href={ getTabUrl( 'integrations', { section: 'connected' } ) }
-								onClick={ onTabLinkClick( 'integrations', { section: 'connected' } ) }
-								aria-describedby="eb-moved-keys-text"
-							>
-								{ __( 'Open Connected services', 'essential-blocks' ) }
-							</a>
-						</p>
-						<div className="eb-card-grid">
+					<Section
+						id="eb-settings-general"
+						title={ __( 'General', 'essential-blocks' ) }
+						description={ __(
+							'Editor features and where your other settings live.',
+							'essential-blocks'
+						) }
+					>
+						<div className="eb-option-group">
 							{ generalSettings.map( ( item ) =>
-								renderToggleCard( item, settings[ item ], { html: true } )
+								renderSettingRow( item, settings[ item ], { html: true } )
 							) }
 						</div>
 					</Section>
 
 					<Section
 						id="eb-settings-performance"
-						title={ __( 'Optimization Options', 'essential-blocks' ) }
+						title={ __( 'Optimization', 'essential-blocks' ) }
+						description={ __(
+							'Control which assets Essential Blocks loads on your site.',
+							'essential-blocks'
+						) }
 					>
-						<div className="eb-card-grid">
+						<div className="eb-option-group">
 							{ Object.keys( optimizations ).map( ( item ) =>
-								renderToggleCard( item, optimizations[ item ] )
+								renderSettingRow( item, optimizations[ item ] )
 							) }
 						</div>
-						<div className="eb-setting-rows">
-							<div className="eb-card eb-setting-row">
-								<div>
-									<h3 className="eb-setting-card__title">
-										{ __( 'Asset Regeneration', 'essential-blocks' ) }
-									</h3>
-									<p className="eb-setting-card__text">
-										{ __(
-											'Essential Blocks styles & scripts are saved in Uploads folder. This option will clear all those generated files.',
-											'essential-blocks'
-										) }
-									</p>
+						<div className="eb-option-group">
+							<div className="eb-option-row eb-option-row--action">
+								<div className="eb-option-row__main">
+									<span className="eb-option-row__icon">
+										<RegenerateIcon />
+									</span>
+									<div className="eb-option-row__text">
+										<h3 className="eb-option-row__title">
+											{ __( 'Regenerate assets', 'essential-blocks' ) }
+										</h3>
+										<p className="eb-option-row__description">
+											{ __(
+												'Essential Blocks saves its styles and scripts in your uploads folder. Clear and rebuild them if styles look out of date.',
+												'essential-blocks'
+											) }
+										</p>
+									</div>
+									<Button
+										variant="outline"
+										size="sm"
+										loading={ regenBusy }
+										disabled={ regenBusy }
+										onClick={ regenerateAssets }
+									>
+										{ regenBusy
+											? __( 'Regenerating…', 'essential-blocks' )
+											: __( 'Regenerate assets', 'essential-blocks' ) }
+									</Button>
 								</div>
-								<Button
-									variant="secondary"
-									loading={ regenBusy }
-									disabled={ regenBusy }
-									onClick={ regenerateAssets }
-								>
-									{ regenBusy
-										? __( 'Regenerating…', 'essential-blocks' )
-										: __( 'Regenerate Assets', 'essential-blocks' ) }
-								</Button>
 								<span className="eb-visually-hidden" role="status">
 									{ regenStatus }
 								</span>
 							</div>
-
 						</div>
 					</Section>
 
 					<Section
 						id="eb-settings-breakpoints"
-						title={ __( 'Responsive Breakpoints', 'essential-blocks' ) }
+						title={ __( 'Responsive breakpoints', 'essential-blocks' ) }
+						description={ __(
+							'The screen widths where your blocks switch to tablet and mobile layouts.',
+							'essential-blocks'
+						) }
 					>
-						<p className="eb-section__description eb-breakpoints__intro">
-							{ __(
-								'Adjust the “Responsive Breakpoint” settings to define the screen widths at which your site will adapt for optimal viewing on tablets and mobile devices.',
-								'essential-blocks'
-							) }
-						</p>
 						<BreakpointsSection />
-						{ /* fallback until review (plan T35) */ }
-						<Button variant="link" onClick={ handelResponsiveBreakPoints }>
-							{ __( 'Configure Breakpoints', 'essential-blocks' ) }
-						</Button>
 					</Section>
 
-					<Section id="eb-settings-advanced" title={ __( 'Advanced', 'essential-blocks' ) }>
-						<div className="eb-card-grid">
+					<Section
+						id="eb-settings-advanced"
+						title={ __( 'Advanced', 'essential-blocks' ) }
+						description={ __(
+							'Options for experienced users. Change these only if you know you need them.',
+							'essential-blocks'
+						) }
+					>
+						<div className="eb-option-group">
 							{ advancedSettings.map( ( item ) =>
-								renderToggleCard( item, settings[ item ], { html: true } )
+								renderSettingRow( item, settings[ item ], { html: true } )
 							) }
 						</div>
 					</Section>
 				</div>
 			</div>
-			) }
-
-
-			{ responsiveModal && (
-				<Modal
-					title={ __( 'Responsive Breakpoints', 'essential-blocks' ) }
-					onClose={ () => setResponsiveModal( false ) }
-					className="option-modal-compat"
-				>
-					<ResponsiveBreakPoints
-						setTrigger={ setResponsiveModal }
-						settingsData={ settingsData }
-						setSettingsData={ setSettingsData }
-					/>
-				</Modal>
 			) }
 		</>
 	);

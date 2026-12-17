@@ -2,17 +2,18 @@
 // Everything sits under .eb-settings-wrap; colours come from tokens only.
 
 $eb-sidebar-w: 248px;
-$eb-rail-w: 64px;
+$eb-rail-w: 48px; // Figma AppSidebar collapsed: 3rem
 
 // Rail look (collapsed by the user, or forced at 783–1023px).
 @mixin eb-sidebar-rail {
 	width: $eb-rail-w;
 
-	// Logo above the expand button.
+	// Logo above the expand button. Logo + gap + button fill the 72px
+	// header, so without block padding the mark touched the top edge.
 	.eb-sidebar__brand {
 		flex-direction: column;
 		justify-content: center;
-		padding-inline: 0;
+		padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 2);
 	}
 
 	.eb-sidebar__collapse {
@@ -48,10 +49,17 @@ $eb-rail-w: 64px;
 		border-top: 1px solid var(--eb-border);
 	}
 
-	.eb-sidebar__link {
+	// Figma: 8px sides around 32×32 menu buttons and team switcher.
+	.eb-sidebar__nav {
+		padding-inline: calc(var(--spacing) * 2);
+	}
+
+	.eb-sidebar__link.eb-sidebar__link {
 		position: relative;
 		justify-content: center;
-		padding-inline: 0;
+		width: 32px;
+		min-height: 32px;
+		padding: 0;
 	}
 
 	.eb-sidebar__badge {
@@ -106,7 +114,8 @@ $eb-rail-w: 64px;
 		position: sticky;
 		top: var(--wp-admin--admin-bar--height, 32px);
 		z-index: var(--eb-z-sidebar);
-		height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
+		height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 48px);
+		max-height: 100%;
 	}
 
 	.eb-sidebar--drawer {
@@ -115,12 +124,14 @@ $eb-rail-w: 64px;
 		background: transparent;
 	}
 
+	// Figma SidebarHeader: 72px tall, 16px side padding, no divider.
 	.eb-sidebar__brand {
 		display: flex;
 		align-items: center;
-		gap: var(--eb-space-2);
-		padding: var(--eb-space-4);
-		border-bottom: 1px solid var(--eb-border);
+		gap: calc(var(--spacing) * 2);
+		box-sizing: border-box;
+		min-height: 72px;
+		padding: 0 calc(var(--spacing) * 4);
 	}
 
 	// Only shown on the rail; the expanded sidebar shows the wordmark.
@@ -165,8 +176,8 @@ $eb-rail-w: 64px;
 	.eb-sidebar__nav {
 		flex: 1 1 auto;
 		overflow-y: auto;
-		// Room so focus rings aren't clipped by the scroll container.
-		padding: var(--eb-space-3) var(--eb-space-2);
+		// Figma SidebarGroup: 16px sides, 8px bottom (also keeps focus rings unclipped).
+		padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 2);
 	}
 
 	.eb-sidebar__group + .eb-sidebar__group {
@@ -186,7 +197,7 @@ $eb-rail-w: 64px;
 	.eb-sidebar__list {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -200,13 +211,16 @@ $eb-rail-w: 64px;
 		display: flex;
 		flex: 1 1 auto;
 		align-items: center;
-		gap: var(--eb-space-3);
+		// Figma Sidebar/Menu Button: 40px tall including padding.
+		box-sizing: border-box;
+		gap: calc(var(--spacing) * 2);
 		min-height: 40px;
-		padding: var(--eb-space-2) var(--eb-space-3);
-		border-radius: var(--eb-radius-sm);
-		color: var(--eb-sidebar-text);
-		font-size: var(--eb-fs-md);
-		font-weight: var(--eb-fw-medium);
+		padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+		border-radius: var(--radius-md);
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-regular);
+		line-height: var(--eb-line-height-body);
 		text-decoration: none;
 		transition: background-color var(--eb-transition), color var(--eb-transition);
 
@@ -221,12 +235,15 @@ $eb-rail-w: 64px;
 		}
 
 		&:focus-visible {
-			box-shadow: inset 0 0 0 2px var(--eb-primary);
+			box-shadow: var(--eb-focus-ring);
 		}
 
+		// Figma State=selected: brand fill, white medium label.
 		&.is-active {
-			background: var(--eb-sidebar-active);
-			color: var(--eb-primary-strong);
+			background: var(--eb-brand-primary);
+			color: var(--eb-text-on-brand);
+			font-weight: var(--eb-font-weight-medium);
+			line-height: var(--eb-line-height-cta);
 		}
 
 		@include eb-reduced-motion {
@@ -239,12 +256,12 @@ $eb-rail-w: 64px;
 		flex: 0 0 auto;
 		align-items: center;
 		justify-content: center;
-		width: 24px;
-		height: 24px;
+		width: 16px;
+		height: 16px;
 
 		svg {
-			width: 20px;
-			height: 20px;
+			width: 16px;
+			height: 16px;
 		}
 	}
 
@@ -278,20 +295,39 @@ $eb-rail-w: 64px;
 		font-weight: var(--eb-fw-medium);
 	}
 
+	// Figma AI Suite "Set up" Badge: 18px pill, 6px dot, 12px medium.
 	.eb-sidebar__badge--dot {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--eb-space-1);
-		color: var(--eb-warning);
-		font-size: var(--eb-fs-xs);
-		font-weight: var(--eb-fw-medium);
+		gap: var(--spacing);
+		box-sizing: border-box;
+		height: 18px;
+		padding: calc(var(--spacing) * 0.5) 0;
+		border-radius: var(--radius-full);
+		background: var(--eb-surface-muted);
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
 	}
 
 	.eb-sidebar__dot {
-		width: 8px;
-		height: 8px;
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
-		background: var(--eb-warning);
+		background: var(--eb-text-secondary);
+	}
+
+	// On the selected (brand-filled) item the badge follows the label colour.
+	// Figma shows the badge only on an unselected item (Unverified).
+	.eb-sidebar__link.is-active .eb-sidebar__badge--dot {
+		padding-inline: calc(var(--spacing) * 1.5);
+		background: rgba(255, 255, 255, 0.16);
+		color: var(--eb-text-on-brand);
+
+		.eb-sidebar__dot {
+			background: var(--eb-text-on-brand);
+		}
 	}
 
 	.eb-sidebar__footer {
@@ -312,43 +348,37 @@ $eb-rail-w: 64px;
 		}
 	}
 
+	// Figma Sidebar/Trigger: ghost icon button (size-7) with lucide panel-left.
 	.eb-sidebar__collapse {
 		display: inline-flex;
 		flex: 0 0 auto;
 		margin-left: auto;
 		align-items: center;
 		justify-content: center;
-		width: 32px;
-		height: 32px;
+		width: 28px;
+		height: 28px;
 		padding: 0;
-		border: 1px solid var(--eb-border);
-		border-radius: var(--eb-radius-sm);
+		border: 0;
+		border-radius: var(--radius-sm);
 		background: transparent;
-		color: var(--eb-sidebar-text);
+		color: var(--eb-icon-secondary);
 		cursor: pointer;
 
 		&:hover {
-			background: var(--eb-sidebar-hover);
-			color: var(--eb-text);
+			background: var(--eb-surface-muted-60pct);
+			color: var(--eb-text-primary);
 		}
 
 		&:focus-visible {
 			@include eb-focus-ring;
 		}
-
-		svg {
-			transition: transform var(--eb-transition);
-		}
-
-		@include eb-reduced-motion {
-			svg {
-				transition: none;
-			}
-		}
 	}
 
-	.eb-sidebar.is-collapsed .eb-sidebar__collapse svg {
-		transform: rotate(180deg);
+	.eb-sidebar__collapse-icon {
+		width: 16px;
+		height: 16px;
+		background-color: currentColor;
+		mask: url("../icons/sidebar-panel-left.svg") center / 16px 16px no-repeat;
 	}
 }
 
@@ -375,30 +405,109 @@ $eb-rail-w: 64px;
 
 .eb-settings-wrap .eb-shell__main {
 	min-width: 0;
-	padding: var(--eb-space-6) var(--eb-space-8) var(--eb-space-10);
-
-	@include eb-only-compact {
-		padding-inline: var(--eb-space-6);
-	}
-
-	@include eb-only-rail {
-		padding-inline: var(--eb-space-5);
-	}
+	// Figma SidebarInset → Content: 20px on every side.
+	padding: calc(var(--spacing) * 5);
+	// User decision: white inset like the Figma frame (surface-default;
+	// #fff light, #121826 dark). Cards are told apart by their border.
+	background: var(--eb-surface-default);
 
 	@include eb-down-782 {
 		padding: var(--eb-space-4);
 	}
 }
 
-// Shell root reuses .eb-settings-container (many rules hang off it) but
-// owns the full width: cancel #wpcontent's left padding so the sidebar
-// sits flush against the WP admin menu.
+// Shell root reuses .eb-settings-container (many rules hang off it).
+// Figma (figma-notes/raw, frame "Frame 2147240380"): one framed container
+// 24px from the WP admin menu, the admin bar and the right edge; 1px border,
+// sidebar and inset inside. #wpcontent already pads 20px on the left.
+// Border colour, radius and fill are not in the XML: tokens chosen to match
+// the cards (ui/ux.md, Unverified).
 .eb-settings-wrap .eb-settings-container.eb-shell {
+	box-sizing: border-box;
 	max-width: none;
-	margin: 0 0 0 -20px;
+	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 48px);
+	margin: calc(var(--spacing) * 6) calc(var(--spacing) * 6) 0 calc(var(--spacing) * 6 - 20px);
+	// clip, not hidden: hidden makes this a scroll container, so the sticky
+	// page header and sidebar (top: admin bar height) pinned 32px inside it,
+	// overlapping the first card and leaving a gap above the sidebar.
+	overflow: clip;
+	border: 1px solid var(--eb-border-default);
+	border-radius: var(--radius-xl);
+	// The sticky sidebar is viewport-tall; paint its column (fill + right
+	// border) on the grid so it runs the full height of long tabs.
+	background: linear-gradient(
+		90deg,
+		var(--eb-sidebar-bg) 0 calc(var(--eb-sidebar-w) - 1px),
+		var(--eb-border-default) 0 var(--eb-sidebar-w),
+		var(--eb-surface-default) 0
+	);
 
 	@include eb-down-782 {
+		min-height: 0;
 		margin: 0 0 0 -10px;
+		border: 0;
+		border-radius: 0;
+	}
+}
+
+// Figma footer (raw XML frame 8321:65896): 42px row under the shell,
+// same 24px side insets; label → pill 8px, 16px + divider + 16px between
+// versions. Text and pill colours are not in the XML (ui/ux.md, Unverified).
+.eb-settings-wrap .eb-shell-footer {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: calc(var(--spacing) * 4);
+	box-sizing: border-box;
+	min-height: 42px;
+	margin: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 6 - 20px);
+	color: var(--eb-text-secondary);
+	font-size: var(--eb-font-size-paragraph-2);
+	line-height: var(--eb-line-height-body);
+
+	&__credit {
+		margin: 0;
+	}
+
+	&__brand {
+		color: var(--eb-brand-link);
+		font-weight: var(--eb-font-weight-medium);
+	}
+
+	&__versions {
+		display: flex;
+		align-items: center;
+	}
+
+	&__version {
+		display: inline-flex;
+		align-items: center;
+		gap: calc(var(--spacing) * 2);
+
+		+ .eb-shell-footer__version {
+			margin-left: calc(var(--spacing) * 4);
+			padding-left: calc(var(--spacing) * 4);
+			border-left: 1px solid var(--eb-border-default);
+		}
+	}
+
+	&__pill {
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
+		height: 26px;
+		padding: 0 calc(var(--spacing) * 2);
+		border-radius: var(--radius-full);
+		background: var(--eb-surface-muted);
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+	}
+
+	@include eb-down-782 {
+		flex-wrap: wrap;
+		margin: var(--eb-space-4) 0 var(--eb-space-4) -10px;
+		padding: 0 var(--eb-space-4);
 	}
 }
 
@@ -500,33 +609,28 @@ $eb-rail-w: 64px;
 .eb-settings-wrap .eb-notice-region {
 	// The promo banner below reads these to run edge to edge.
 	--eb-notice-pad-y: var(--eb-space-4);
-	--eb-notice-pad-x: var(--eb-space-8);
+	// Same 24px inset as the framed shell, so notices line up with it.
+	--eb-notice-pad-x: calc(var(--spacing) * 6);
 
 	display: flex;
 	flex-direction: column;
 	gap: var(--eb-space-3);
 	margin: 0 0 0 -20px;
-	padding: var(--eb-notice-pad-y) var(--eb-notice-pad-x);
-	border-bottom: 1px solid var(--eb-border);
-
-	@include eb-only-compact {
-		--eb-notice-pad-x: var(--eb-space-6);
-	}
-
-	@include eb-only-rail {
-		--eb-notice-pad-x: var(--eb-space-5);
-	}
+	// No bottom padding or divider: the shell's own 24px top margin is the
+	// only gap between the notices and the dashboard.
+	padding: var(--eb-notice-pad-y) var(--eb-notice-pad-x) 0;
 
 	@include eb-down-782 {
 		--eb-notice-pad-x: var(--eb-space-4);
 		margin-left: -10px;
+		// The shell has no top margin on mobile.
+		padding-bottom: var(--eb-notice-pad-y);
 	}
 
 	// Only the promo banner: no frame around it.
 	&:not(:has(> :not(.wp-header-end, .eb-admin-promotion-message))) {
 		--eb-notice-pad-y: 0px;
 		--eb-notice-pad-x: 0px;
-		border-bottom: 0;
 	}
 
 	&:not(:has(> :not(.wp-header-end))) {

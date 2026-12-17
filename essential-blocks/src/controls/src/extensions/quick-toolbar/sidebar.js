@@ -77,7 +77,7 @@ const Sidebar = (props) => {
       window.location.protocol + "//" + window.location.host;
     window.open(
       domainWithProtocol +
-        "/wp-admin/admin.php?page=essential-blocks&tab=options",
+        "/wp-admin/admin.php?page=essential-blocks&tab=extensions",
       "_blank"
     );
   };

@@ -1,10 +1,14 @@
 /**
  * Non-blocking save feedback. Success/info toasts auto-dismiss after 3s;
- * errors stay until dismissed. Announced through aria-live regions.
+ * errors stay until dismissed. A "saving" toast (spinner + progress bar)
+ * stays until the caller dismisses it and shows the result. Announced through aria-live regions.
  *
  * Optional per toast: `key` (dedupe), `persistent` (never auto-dismissed,
- * never evicted by newer toasts), `action: { label, onClick }` and
- * `duration` (ms, success/info only).
+ * never evicted by newer toasts), `action: { label, onClick }`,
+ * `description` (second line under the message) and `duration` (ms,
+ * success/info only).
+ * Layout follows the Figma Toast (ui/ux.md §3): status icon, title, body,
+ * close.
  * Any request whose nonce expired raises one persistent session toast.
  */
 
@@ -57,7 +61,7 @@ export function ToastProvider({ children }) {
     }, []);
 
     const show = useCallback(
-        ({ type = "success", message, key, persistent = false, action, duration }) => {
+        ({ type = "success", message, description, key, persistent = false, action, duration }) => {
             if (key) {
                 const existing = stack.current.find((toast) => toast.key === key);
                 if (existing) {
@@ -65,7 +69,7 @@ export function ToastProvider({ children }) {
                 }
             }
             const id = ++nextId.current;
-            const toast = { id, type, message, key, persistent, action };
+            const toast = { id, type, message, description, key, persistent, action };
             // Keep the stack short: persistent toasts always stay, the
             // others are capped at the newest 3 (plus the new one).
             commit((prev) => {
@@ -74,7 +78,7 @@ export function ToastProvider({ children }) {
                 return [...pinned, ...rest, toast];
             });
             stack.current = [...stack.current, toast];
-            if (type !== "error" && !persistent) {
+            if (type !== "error" && type !== "saving" && !persistent) {
                 setTimeout(() => dismiss(id), duration || AUTO_DISMISS_MS);
             }
             return id;
@@ -106,15 +110,26 @@ export function ToastProvider({ children }) {
 
     const renderToast = (toast) => (
         <div key={toast.id} className={`eb-toast eb-toast--${toast.type}`}>
-            <span className="eb-toast__message">{toast.message}</span>
-            {toast.action && (
-                <button
-                    type="button"
-                    className="eb-toast__action"
-                    onClick={toast.action.onClick}
-                >
-                    {toast.action.label}
-                </button>
+            <span className="eb-toast__icon" aria-hidden="true" />
+            <div className="eb-toast__body">
+                <span className="eb-toast__message">{toast.message}</span>
+                {toast.description && (
+                    <span className="eb-toast__description">{toast.description}</span>
+                )}
+                {toast.action && (
+                    <button
+                        type="button"
+                        className="eb-toast__action"
+                        onClick={toast.action.onClick}
+                    >
+                        {toast.action.label}
+                    </button>
+                )}
+            </div>
+            {toast.type === "saving" && (
+                <span className="eb-toast__progress" aria-hidden="true">
+                    <span className="eb-toast__progress-bar" />
+                </span>
             )}
             <button
                 type="button"
@@ -122,9 +137,7 @@ export function ToastProvider({ children }) {
                 aria-label={__("Dismiss notification", "essential-blocks")}
                 onClick={() => dismiss(toast.id)}
             >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" focusable="false">
-                    <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                <span className="eb-toast__close-icon" aria-hidden="true" />
             </button>
         </div>
     );

@@ -1,5 +1,5 @@
 import { __ } from "@wordpress/i18n";
-import { createRoot, useState, useEffect } from "@wordpress/element"
+import { createRoot, useState, useEffect, useCallback } from "@wordpress/element"
 
 import {
     fetchEBSettingsData,
@@ -23,6 +23,7 @@ import {
 } from "./components";
 
 import { ReactComponent as CloseIcon } from "./icons/close.svg";
+import useEscape from "./useEscape";
 import { ReactComponent as SuccessLaunchIcon } from "./icons/successLaunch.svg";
 
 const QuickSetupWizard = () => {
@@ -123,11 +124,9 @@ const QuickSetupWizard = () => {
                             .then((data) => {
                                 const res = JSON.parse(data);
                                 if (res.success && res.data.redirect_url) {
-                                    setCompleteModal(true);
-
-                                    setTimeout(() => {
-                                        window.location = res.data.redirect_url;
-                                    }, 1000);
+                                    // Stay until the user moves on: the
+                                    // modal's button (or close) goes there.
+                                    setCompleteModal(res.data.redirect_url);
                                 } else {
                                     setLoaderData({
                                         loading: false,
@@ -157,9 +156,20 @@ const QuickSetupWizard = () => {
         })
     };
 
-    const closeUpgradeModal = () => {
+    const closeUpgradeModal = useCallback(() => {
         setUpgradeProModal(false);
-    };
+    }, []);
+    useEscape(upgradeProModal, closeUpgradeModal);
+
+    // Setup is saved once the complete modal shows; closing it goes on to
+    // the dashboard instead of leaving the finished wizard on screen.
+    const finishSetup = useCallback(() => {
+        if (typeof completeModal === "string") {
+            window.location = completeModal;
+        }
+        setCompleteModal(false);
+    }, [completeModal]);
+    useEscape(!!completeModal, finishSetup);
 
     return (
         <div className="eb-setup-settings-container">
@@ -225,10 +235,18 @@ const QuickSetupWizard = () => {
             {upgradeProModal && (
                 <>
                     <div className="eb_pro_modal">
-                        <div className="eb_pro_modal_content">
-                            <div
+                        <div
+                            className="eb_pro_modal_content"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="eb-pro-modal-title"
+                        >
+                            <button
+                                type="button"
                                 className="eb_pro_modal_close"
-                                onClick={() => closeUpgradeModal()}
+                                onClick={closeUpgradeModal}
+                                aria-label={__("Close", "essential-blocks")}
+                                autoFocus
                             >
                                 <svg
                                     width="20"
@@ -236,13 +254,15 @@ const QuickSetupWizard = () => {
                                     viewBox="0 0 20 20"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg"
+                                    aria-hidden="true"
+                                    focusable="false"
                                 >
                                     <path
                                         d="M10.0006 8.82208L14.1253 4.69727L15.3038 5.87577L11.1791 10.0006L15.3038 14.1253L14.1253 15.3038L10.0006 11.1791L5.87577 15.3038L4.69727 14.1253L8.82208 10.0006L4.69727 5.87577L5.87577 4.69727L10.0006 8.82208Z"
                                         fill="#6A72A5"
                                     />
                                 </svg>
-                            </div>
+                            </button>
                             <div className="eb_pro_modal_icon">
                                 <svg
                                     width="56"
@@ -273,7 +293,7 @@ const QuickSetupWizard = () => {
                                     />
                                 </svg>
                             </div>
-                            <h4>{__("Unlock the PRO Features", "essential-blocks")}</h4>
+                            <h4 id="eb-pro-modal-title">{__("Unlock the PRO Features", "essential-blocks")}</h4>
                             <p>
                                 {__("Upgrade to Essential Blocks PRO and gain access to advanced blocks and features to build websites more efficiently.", "essential-blocks")}
                             </p>
@@ -292,21 +312,39 @@ const QuickSetupWizard = () => {
 
             {completeModal && (
                 <div className="option-modal setup-complete-modal">
-                    <div className="option-modal__inner">
-                        <button className="close-btn" onClick={() => setCompleteModal(false)} >
-                            <CloseIcon />
+                    <div
+                        className="option-modal__inner"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="eb-complete-modal-title"
+                    >
+                        <button
+                            type="button"
+                            className="close-btn"
+                            onClick={finishSetup}
+                            aria-label={__("Close", "essential-blocks")}
+                        >
+                            <CloseIcon aria-hidden="true" focusable="false" />
                         </button>
                         <div className="option-modal-content">
-                            <SuccessLaunchIcon />
-                            <h5 className="option-modal__title">
+                            <SuccessLaunchIcon aria-hidden="true" focusable="false" />
+                            <h5 className="option-modal__title" id="eb-complete-modal-title">
                                 {__("Congratulations!", "essential-blocks")}
                             </h5>
                             <p className="option-modal__content">
                                 {__(
-                                    "You have completed the configuration process. You can now go ahead & start building your Website with ease.",
+                                    "Setup is complete. Start building your website with Essential Blocks.",
                                     "essential-blocks"
                                 )}
                             </p>
+                            <button
+                                type="button"
+                                className="eb-setup-btn eb-setup-btn-next eb-flex-row-center eb-setup-complete-btn"
+                                onClick={finishSetup}
+                                autoFocus
+                            >
+                                {__("Go to Dashboard", "essential-blocks")}
+                            </button>
                         </div>
                     </div>
                 </div >

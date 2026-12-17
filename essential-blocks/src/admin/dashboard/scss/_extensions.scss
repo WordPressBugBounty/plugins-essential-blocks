@@ -2,92 +2,71 @@
 // shared with the Blocks tab (_blocks.scss).
 
 .eb-ext-card {
-	gap: var(--eb-space-3);
+	// Figma Extension Card (figma-notes/components.md): one row, icon tile,
+	// name + links, switch on the right; crown badge sits on the top edge.
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--spacing) * 4);
+	padding: calc(var(--spacing) * 4);
+	border: 1px solid var(--eb-border-divider);
+	border-radius: var(--radius-xl);
+	background: var(--eb-surface-default);
 	box-shadow: none;
-
-	&:hover {
-		border-color: var(--eb-border-strong);
-	}
-
-	&__header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--eb-space-2);
-	}
 
 	&__icon {
 		display: inline-flex;
 		flex-shrink: 0;
 		align-items: center;
 		justify-content: center;
-		width: 40px;
-		height: 40px;
-		border-radius: var(--eb-radius-sm);
-		background: var(--eb-primary-soft);
-		color: var(--eb-primary-strong);
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-md);
+		background: var(--eb-surface-muted-60pct);
+		color: var(--eb-block-card-icon);
 	}
 
-	&__badges {
+	&__main {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: var(--eb-space-1);
-	}
-
-	&__body {
-		flex: 1 1 auto;
+		// Zero basis: a long title never wraps the row; only the warning does.
+		flex: 1 1 0;
+		flex-direction: column;
+		justify-content: center;
+		gap: calc(var(--spacing) * 2);
+		min-width: 0;
 	}
 
 	&__title {
-		color: var(--eb-text);
-		font-size: var(--eb-fs-lg);
-		font-weight: var(--eb-fw-bold);
-		line-height: var(--eb-lh-heading);
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h5);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
 	}
 
-	&__description {
-		margin-top: var(--eb-space-1);
-		color: var(--eb-text-muted);
-		font-size: var(--eb-fs-sm);
-		line-height: var(--eb-lh-body);
-	}
-
-	&__warning {
-		display: flex;
-		gap: 6px;
-		margin-top: var(--eb-space-2);
-		padding: var(--eb-space-2);
-		border-radius: var(--eb-radius-sm);
-		background: var(--eb-warning-soft);
-		color: var(--eb-warning);
-		font-size: var(--eb-fs-xs);
-		line-height: 1.45;
-
-		svg {
-			flex-shrink: 0;
-			margin-top: 1px;
-		}
-	}
-
-	&__footer {
+	&__links {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--eb-space-2);
-		min-height: 40px;
-		padding-top: var(--eb-space-3);
-		border-top: 1px solid var(--eb-border);
+		gap: calc(var(--spacing) * 2);
 	}
 
-	&__doc {
-		color: var(--eb-primary-strong);
-		font-size: var(--eb-fs-sm);
-		font-weight: var(--eb-fw-medium);
-		text-decoration: none;
+	// 14px Figma icons (lucide file-text / settings), coloured by token.
+	// icon-muted, not Figma's icon-disabled: that is under 3:1 on the card.
+	&__link {
+		display: inline-block;
+		width: 14px;
+		height: 14px;
+		background-color: var(--eb-icon-muted);
+		mask-position: center;
+		mask-repeat: no-repeat;
+		mask-size: 14px 14px;
 
-		&:hover {
-			text-decoration: underline;
+		&--doc {
+			mask-image: url("../icons/card-doc.svg");
+		}
+
+		&--settings {
+			mask-image: url("../icons/card-settings.svg");
 		}
 
 		&:focus-visible {
@@ -96,12 +75,59 @@
 		}
 	}
 
+	// Full-width row under icon, name and switch (as in 6.5.4).
+	&__warning {
+		display: flex;
+		flex: 1 0 100%;
+		gap: 6px;
+		margin: 0;
+		padding: var(--eb-space-2);
+		border-radius: var(--radius-sm);
+		background: var(--eb-status-warning-surface);
+		color: var(--eb-status-warning-text);
+		font-size: var(--eb-font-size-paragraph-3);
+		line-height: var(--eb-line-height-body);
+
+		svg {
+			flex-shrink: 0;
+			margin-top: 1px;
+		}
+	}
+
+	&__action {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		align-self: stretch;
+
+		// Built-in extension: 20px round check (Figma), tokens cover light + dark.
+		.eb-ext-card__always {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 20px;
+			height: 20px;
+			border: 1px solid var(--eb-border-divider);
+			border-radius: var(--radius-full);
+			background: var(--eb-ext-always-bg);
+			color: var(--eb-icon-secondary);
+
+			&:focus-visible {
+				@include eb-focus-ring;
+			}
+		}
+
+		// Same switch colours as the Blocks tab.
+		.rc-switch {
+			background-color: var(--eb-block-toggle-off);
+		}
+
+		.rc-switch-checked {
+			background-color: var(--eb-brand-primary);
+		}
+	}
+
 	&.is-locked {
 		background: var(--eb-surface-subtle);
-
-		.eb-ext-card__icon {
-			background: var(--eb-pro-soft);
-			color: var(--eb-pro-text);
-		}
 	}
 }

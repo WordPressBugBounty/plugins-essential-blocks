@@ -24,6 +24,7 @@ class Server {
 			'product'     => Product::get_instance(),
 			'post-blocks' => PostBlock::get_instance(),
 			'common'      => Common::get_instance(),
+			'interactive-circle' => InteractiveCircle::get_instance(),
 		);
 	}
 }

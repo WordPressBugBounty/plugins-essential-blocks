@@ -25,6 +25,10 @@ import {
     withBlockContext
 } from "@essential-blocks/controls";
 
+// The button and linked features are real links: in the editor a click
+// selects the block and must not load the link inside the editor canvas.
+const preventNavigation = (event) => event.preventDefault();
+
 const Edit = (props) => {
     const {
         attributes,
@@ -292,6 +296,7 @@ const Edit = (props) => {
                                                                                     href={
                                                                                         sanitizeURL(link)
                                                                                     }
+                                                                                    onClick={preventNavigation}
                                                                                 >
                                                                                     {showFeatureIcon && (
                                                                                         <EBDisplayIconEdit
@@ -337,6 +342,7 @@ const Edit = (props) => {
                                                             <div className="eb-pricing-button-wrapper">
                                                                 <a
                                                                     href={sanitizeURL(buttonURL)}
+                                                                    onClick={preventNavigation}
                                                                     className="eb-pricing-button"
                                                                 >
                                                                     {buttonIconPosition ===
@@ -503,6 +509,7 @@ const Edit = (props) => {
                                                                                     link ? (
                                                                                     <a
                                                                                         href={sanitizeURL(link)}
+                                                                                        onClick={preventNavigation}
                                                                                     >
                                                                                         {showFeatureIcon && (
                                                                                             <EBDisplayIconEdit
@@ -620,6 +627,7 @@ const Edit = (props) => {
                                                             <div className="eb-pricing-button-wrapper">
                                                                 <a
                                                                     href={sanitizeURL(buttonURL)}
+                                                                    onClick={preventNavigation}
                                                                     className="eb-pricing-button"
                                                                 >
                                                                     {buttonIconPosition ===

@@ -285,6 +285,13 @@
 			line-height: 24px;
 			padding: 4px 15px;
 			height: 30px;
+
+			// Off until the block's defaults differ from what is saved.
+			&:disabled,
+			&[aria-disabled="true"] {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
 		}
 
 		.btn-block-default-link {

@@ -3,7 +3,9 @@
 $eb-gap: 30px !default;
 $eb-admin-title-color: var(--eb-text) !default;
 $eb-admin-text-color: var(--eb-text-muted) !default;
-$eb-admin-link-color: var(--eb-primary-strong) !default;
+// Link text token: #6c3bff in light (as before), #a285ff in dark. The brand
+// #6c3bff is only ~3.1:1 on the dark surface, below AA for link text.
+$eb-admin-link-color: var(--eb-brand-link) !default;
 $eb-admin-link-hover-color: var(--eb-text) !default;
 $eb-admin-theme-color: var(--eb-primary) !default;
 

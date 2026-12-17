@@ -5,9 +5,10 @@
 
 $eb-token-scopes: ".eb-settings-wrap, .eb-dash-portal";
 
-// Literal page backgrounds for rules outside the token scope (#wpcontent).
-$eb-page-bg-light: #f6f7fe;
-$eb-page-bg-dark: #0f1222;
+// Literal page backgrounds for rules outside the token scope (#wpcontent):
+// Figma surface-subtle-2 (sampled from the Figma screenshots around the shell).
+$eb-page-bg-light: #fcfcfd;
+$eb-page-bg-dark: #0b0f19;
 $eb-page-muted-dark: #9aa0c6;
 
 @mixin eb-tokens-light {
@@ -15,53 +16,55 @@ $eb-page-muted-dark: #9aa0c6;
 
 	// Surfaces
 	--eb-bg: #{$eb-page-bg-light};
-	--eb-surface: #ffffff;
-	--eb-surface-subtle: #f1f3fb;
-	--eb-surface-hover: #f7f9ff;
+	--eb-surface: var(--eb-surface-default);
+	--eb-surface-subtle: #fbfcff;
+	--eb-surface-hover: var(--eb-surface-muted);
 	--eb-overlay: rgba(15, 18, 34, 0.5);
 	--eb-scrim: rgba(255, 255, 255, 0.7);
 
 	// Borders
-	--eb-border: #e3e6f3;
+	--eb-border: var(--eb-border-default);
 	--eb-border-strong: #cfd5ea;
 
 	// Text
-	--eb-text: #211c70; // contrast: 14.34 surface / 13.42 bg (AAA)
-	--eb-text-secondary: #4b5280; // contrast: 7.45 surface / 6.97 bg (AA)
-	--eb-text-muted: #5f6799; // contrast: 5.40 surface / 5.06 bg (AA; 4.73 on primary-soft)
+	--eb-text: var(--eb-text-primary);
+	--eb-text-secondary: #475467;
+	--eb-text-muted: #667085;
 	--eb-text-disabled: #9aa0c4; // decorative/disabled only, < 4.5:1 (2.56 surface)
 
 	// Brand
 	// --eb-primary is the brand accent (fills, borders, toggles: >= 3:1).
 	// --eb-primary-strong carries text (links, button fills with white text: >= 4.5:1).
-	--eb-primary: #2673ff; // contrast: 4.22 surface: non-text only
-	--eb-primary-strong: #1b60df; // contrast: 5.55 surface / 5.19 bg (AA); white on it 5.55
-	--eb-primary-hover: #1857cc;
-	--eb-primary-soft: #e9f0ff;
-	--eb-on-primary: #ffffff;
+	--eb-primary: var(--eb-brand-primary);
+	--eb-primary-strong: var(--eb-brand-primary);
+	--eb-primary-hover: var(--eb-brand-primary-hover);
+	// Keyboard focus ring colour: >= 3:1 against the surface (WCAG 2.4.11).
+	--eb-focus-ring-color: var(--eb-brand-primary);
+	--eb-primary-soft: var(--eb-brand-primary-subtle);
+	--eb-on-primary: var(--eb-text-on-brand);
 
 	// Status
-	--eb-pro: #f2a80b;
-	--eb-pro-text: #8a5a00; // contrast: 5.93 surface (AA)
-	--eb-pro-soft: #fff4dc;
+	--eb-pro: var(--eb-accent-orange);
+	--eb-pro-text: var(--eb-status-warning-text);
+	--eb-pro-soft: var(--eb-status-warning-surface);
 	--eb-new: #5e2eff; // contrast: 6.34 surface (AA)
 	--eb-new-soft: #efe9ff;
-	--eb-success: #12a150; // contrast: 3.37 surface: non-text only
-	--eb-success-text: #0b7a3b; // contrast: 5.44 surface (AA)
-	--eb-success-soft: #e6f6ed;
-	--eb-warning: #995c00; // contrast: 5.40 surface (AA)
-	--eb-warning-soft: #fff4e0;
+	--eb-success: var(--eb-icon-success);
+	--eb-success-text: var(--eb-status-success-text);
+	--eb-success-soft: var(--eb-status-success-surface);
+	--eb-warning: var(--eb-status-warning-text);
+	--eb-warning-soft: var(--eb-status-warning-surface);
 	--eb-danger: #c42b2d; // contrast: 5.63 surface (AA)
 	--eb-danger-soft: #fdecec;
 	--eb-info: #1166b3; // contrast: 5.87 surface / 5.50 bg / 5.14 info-soft (AA)
 	--eb-info-soft: #e8f1fa;
 
 	// Sidebar (follows the theme)
-	--eb-sidebar-bg: var(--eb-surface);
+	--eb-sidebar-bg: var(--eb-surface-muted);
 	--eb-sidebar-hover: var(--eb-surface-hover);
 	--eb-sidebar-active: var(--eb-primary-soft); // active text: --eb-primary-strong 4.85
-	--eb-sidebar-text: var(--eb-text-secondary); // contrast: 7.45 on sidebar-bg
-	--eb-sidebar-muted: var(--eb-text-muted); // contrast: 5.40 on sidebar-bg
+	--eb-sidebar-text: var(--eb-text-secondary);
+	--eb-sidebar-muted: var(--eb-text-muted);
 
 	// Controls
 	--eb-toggle-off: #858db5;
@@ -73,14 +76,67 @@ $eb-page-muted-dark: #9aa0c6;
 	--eb-logo-wordmark: #222249;
 
 	// Elevation
-	--eb-shadow-sm: 0 1px 2px rgba(23, 57, 97, 0.08);
+	--eb-shadow-sm: var(--eb-shadow-xs);
 	--eb-shadow-md: 0 6px 16px -4px rgba(23, 57, 97, 0.12);
 	--eb-shadow-lg: 0 24px 48px -12px rgba(7, 8, 41, 0.18);
+
+	// Figma tokens, Light mode (figma-notes/tokens.md).
+	// surface-subtle, text-secondary, text-muted share old names: Figma values set above.
+	--eb-primitive-wp-admin-bar: #1d2327;
+	--eb-brand-primary: #6c3bff;
+	--eb-tab-active: #6c3bff;
+	--eb-brand-primary-hover: #5b2be0;
+	--eb-brand-primary-subtle: #f6f5ff;
+	--eb-brand-link: #6c3bff;
+	--eb-text-primary: #1d2939;
+	--eb-text-on-brand: #ffffff;
+	--eb-icon-secondary: #475467;
+	--eb-icon-muted: #667085;
+	--eb-icon-disabled: #b4bccb;
+	--eb-icon-brand: #6c3bff;
+	--eb-icon-on-brand: #ffffff;
+	--eb-icon-success: #2b7a22;
+	--eb-surface-default: #ffffff;
+	--eb-surface-subtle-2: #fcfcfd;
+	--eb-surface-muted: #f0f2f5;
+	--eb-surface-muted-60pct: rgba(240, 242, 245, 0.6);
+	--eb-block-card-icon: #667085;
+	--eb-block-toggle-off: #e7ebf2;
+	--eb-ext-always-bg: #f0f2f5;
+	--eb-setting-icon-bg: #fbfcff;
+	--eb-option-hover: #f0f2f5;
+	--eb-teaser-glow: color-mix(in srgb, var(--eb-accent-orange) 42%, transparent);
+	// Resource card icon tiles (Dashboard).
+	--eb-res-orange-bg: #fff9ed;
+	--eb-res-orange-fg: #ff9437;
+	--eb-res-green-bg: #ebfff3;
+	--eb-res-green-fg: #2b7a22;
+	--eb-res-purple-bg: #f6f5ff;
+	--eb-res-purple-fg: #5b2be0;
+	--eb-res-blue-bg: #f0f5ff;
+	--eb-res-blue-fg: #1a5fe0;
+	--eb-border-default: #dce0e7;
+	--eb-border-secondary: #eff2f7;
+	--eb-border-divider: #f2f4f7;
+	--eb-status-success-text: #1e5e19;
+	--eb-status-success-surface: #ebfff3;
+	--eb-status-warning: #b54708;
+	--eb-status-warning-text: #8a3a06;
+	--eb-status-warning-surface: #fff9ed;
+	--eb-accent-orange: #ff9437;
+	--eb-accent-blue: #1a5fe0;
+	--eb-accent-blue-subtle: #f0f5ff;
+	// Popular corner badge (Figma vector colours, user export).
+	--eb-badge-popular-surface: #fef5f4;
+	--eb-badge-popular-icon: #ff5117;
+	// Switch Off track + its hairline edge (Figma screenshot samples).
+	--eb-switch-off-track: #e3e8f0;
+	--eb-switch-edge: #bbbec2;
 }
 
 @mixin eb-tokens-static {
 	// Focus
-	--eb-focus-ring: 0 0 0 2px var(--eb-bg), 0 0 0 4px var(--eb-primary);
+	--eb-focus-ring: var(--eb-focus-ring-figma);
 
 	// Radius
 	--eb-radius-sm: 6px;
@@ -100,7 +156,7 @@ $eb-page-muted-dark: #9aa0c6;
 	--eb-space-12: 48px;
 
 	// Typography
-	--eb-font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--eb-font: var(--eb-font-family);
 	--eb-fs-xs: 12px;
 	--eb-fs-sm: 13px;
 	--eb-fs-md: 14px;
@@ -136,52 +192,87 @@ $eb-page-muted-dark: #9aa0c6;
 	--eb-badge-updated-bg: #6b6a80;
 	--eb-template-starter-bg: #5453f4;
 	--eb-template-pro-bg: #c4405a;
+
+	// Figma tokens, same in both modes (figma-notes/tokens.md).
+	--eb-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--eb-font-weight-regular: 400;
+	--eb-font-weight-medium: 500;
+	--eb-font-weight-semibold: 600;
+	--eb-font-size-h2: 24px;
+	--eb-font-size-h3: 20px;
+	--eb-font-size-h4: 18px;
+	--eb-font-size-h5: 16px;
+	--eb-font-size-paragraph-1: 16px;
+	--eb-font-size-paragraph-2: 14px;
+	--eb-font-size-paragraph-3: 12px;
+	--eb-font-size-label: 12px;
+	--eb-font-size-cta: 14px;
+	--eb-line-height-heading: 1.3; // H2, H3
+	--eb-line-height-title: 1.4; // H4, H5
+	--eb-line-height-body: 1.5; // Paragraph, Label
+	--eb-line-height-cta: 1.2;
+
+	--spacing: 4px;
+
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 12px;
+	--radius-full: 999px;
+
+	--eb-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+	--eb-shadow-toast: 0 2px 6px rgba(16, 24, 40, 0.06), 0 8px 24px -4px rgba(16, 24, 40, 0.1);
+	--eb-shadow-save-bar: 0 12px 16px rgba(18, 15, 51, 0.11);
+	// Solid 2px ring with a 2px surface gap (was Figma's 20% halo, ~1.2-1.3:1).
+	--eb-focus-ring-figma: 0 0 0 2px var(--eb-surface), 0 0 0 4px var(--eb-focus-ring-color);
 }
 
 @mixin eb-tokens-dark {
 	color-scheme: dark;
 
 	--eb-bg: #{$eb-page-bg-dark};
-	--eb-surface: #171b2e;
-	--eb-surface-subtle: #1e2338;
-	--eb-surface-hover: #232945;
+	--eb-surface: var(--eb-surface-default);
+	--eb-surface-subtle: #0b0f19;
+	--eb-surface-hover: var(--eb-surface-muted);
 	--eb-overlay: rgba(0, 0, 0, 0.65);
 	--eb-scrim: rgba(15, 18, 34, 0.7);
 
-	--eb-border: #2a3050;
+	--eb-border: var(--eb-border-default);
 	--eb-border-strong: #3a4168;
 
-	--eb-text: #eef0fb; // contrast: 15.00 surface / 16.37 bg (AAA)
-	--eb-text-secondary: #b8bddb; // contrast: 9.20 surface / 10.04 bg (AAA)
-	--eb-text-muted: #9aa0c6; // contrast: 6.67 surface / 7.27 bg (AA)
+	--eb-text: var(--eb-text-primary);
+	--eb-text-secondary: #b4bccb;
+	--eb-text-muted: #98a2b3;
 	--eb-text-disabled: #5d6488; // decorative/disabled only, < 4.5:1 (2.96 surface)
 
-	--eb-primary: #5b93ff; // contrast: 5.73 surface / 6.25 bg (AA)
-	--eb-primary-strong: #5b93ff; // contrast: 5.73 surface (AA; 4.63 on primary-soft)
-	--eb-primary-hover: #7aa8ff;
-	--eb-primary-soft: rgba(91, 147, 255, 0.14);
-	--eb-on-primary: #0b0e1a;
+	--eb-primary: var(--eb-brand-primary);
+	--eb-primary-strong: var(--eb-brand-primary);
+	--eb-primary-hover: var(--eb-brand-primary-hover);
+	// Lighter violet: brand #6c3bff is only ~3.4:1 on the dark sidebar.
+	--eb-focus-ring-color: #a78bfa;
+	--eb-primary-soft: var(--eb-brand-primary-subtle);
+	--eb-on-primary: var(--eb-text-on-brand);
 
-	--eb-pro: #f5b638;
-	--eb-pro-text: #f5b638; // contrast: 9.44 surface (AAA)
-	--eb-pro-soft: rgba(245, 182, 56, 0.14);
+	--eb-pro: var(--eb-accent-orange);
+	--eb-pro-text: var(--eb-status-warning-text);
+	--eb-pro-soft: var(--eb-status-warning-surface);
 	--eb-new: #a68bff; // contrast: 6.29 surface (AA)
 	--eb-new-soft: rgba(155, 125, 255, 0.16);
-	--eb-success: #3ccf7a;
-	--eb-success-text: #3ccf7a; // contrast: 8.44 surface (AAA)
-	--eb-success-soft: rgba(60, 207, 122, 0.14);
-	--eb-warning: #f0b44c; // contrast: 9.20 surface (AAA)
-	--eb-warning-soft: rgba(240, 180, 76, 0.14);
+	--eb-success: var(--eb-icon-success);
+	--eb-success-text: var(--eb-status-success-text);
+	--eb-success-soft: var(--eb-status-success-surface);
+	--eb-warning: var(--eb-status-warning-text);
+	--eb-warning-soft: var(--eb-status-warning-surface);
 	--eb-danger: #f2777a; // contrast: 6.24 surface (AA)
 	--eb-danger-soft: rgba(242, 119, 122, 0.14);
 	--eb-info: #61b6ef; // contrast: 7.66 surface / 8.36 bg / 5.90 info-soft (AA)
 	--eb-info-soft: rgba(97, 182, 239, 0.14);
 
-	--eb-sidebar-bg: #12162a;
+	--eb-sidebar-bg: var(--eb-surface-muted);
 	--eb-sidebar-hover: var(--eb-surface-hover);
 	--eb-sidebar-active: rgba(91, 147, 255, 0.14); // active text: --eb-primary-strong 4.88
-	--eb-sidebar-text: var(--eb-text-secondary); // contrast: 9.66 on sidebar-bg
-	--eb-sidebar-muted: var(--eb-text-muted); // contrast: 7.00 on sidebar-bg
+	--eb-sidebar-text: var(--eb-text-secondary);
+	--eb-sidebar-muted: var(--eb-text-muted);
 
 	--eb-toggle-off: #727bb0;
 	--eb-input-bg: #12162a;
@@ -189,9 +280,59 @@ $eb-page-muted-dark: #9aa0c6;
 	--eb-logo-tile: #e9ebf5;
 	--eb-logo-wordmark: var(--eb-text);
 
-	--eb-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--eb-shadow-sm: var(--eb-shadow-xs);
 	--eb-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
 	--eb-shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+
+	// Figma tokens, Dark mode (figma-notes/tokens.md).
+	--eb-primitive-wp-admin-bar: #1d2327;
+	--eb-brand-primary: #6c3bff;
+	--eb-brand-primary-hover: #7c55ff;
+	--eb-brand-primary-subtle: #2a2259;
+	--eb-brand-link: #a285ff;
+	--eb-tab-active: #a285ff;
+	--eb-text-primary: #f2f4f7;
+	--eb-text-on-brand: #ffffff;
+	--eb-icon-secondary: #b4bccb;
+	--eb-icon-muted: #98a2b3;
+	--eb-icon-disabled: #475467;
+	--eb-icon-brand: #a285ff;
+	--eb-icon-on-brand: #ffffff;
+	--eb-icon-success: #4cc26b;
+	// --eb-icon-warning (#f5a524) waits for its Light value (ui/ux.md OQ-2).
+	--eb-surface-default: #121826;
+	--eb-surface-subtle-2: #0b0f19;
+	--eb-surface-muted: #0b0f19;
+	--eb-surface-muted-60pct: rgba(29, 36, 51, 0.6);
+	--eb-block-card-icon: #f2f4f7;
+	--eb-block-toggle-off: #1d2433;
+	--eb-ext-always-bg: #1d2433;
+	--eb-setting-icon-bg: #0b0f19;
+	--eb-option-hover: #1d2433;
+	--eb-teaser-glow: color-mix(in srgb, var(--eb-accent-orange) 18%, transparent);
+	--eb-res-orange-bg: #2e1f06;
+	--eb-res-orange-fg: #ff9437;
+	--eb-res-green-bg: #0f2a1a;
+	--eb-res-green-fg: #4cc26b;
+	--eb-res-purple-bg: #2a2259;
+	--eb-res-purple-fg: #7c55ff;
+	--eb-res-blue-bg: #0e1c3a;
+	--eb-res-blue-fg: #6e9bf5;
+	--eb-border-default: #2a3344;
+	--eb-border-secondary: #2a3344;
+	--eb-border-divider: #1d2433;
+	--eb-status-success-text: #86e09e;
+	--eb-status-success-surface: #0f2a1a;
+	--eb-status-warning: #f5a524;
+	--eb-status-warning-text: #fdc560;
+	--eb-status-warning-surface: #2e1f06;
+	--eb-accent-orange: #ff9437;
+	--eb-accent-blue: #6e9bf5;
+	--eb-accent-blue-subtle: #0e1c3a;
+	--eb-badge-popular-surface: #3a1414;
+	--eb-badge-popular-icon: #ff5117;
+	--eb-switch-off-track: #1a202c;
+	--eb-switch-edge: #252b37;
 }
 
 #{$eb-token-scopes} {

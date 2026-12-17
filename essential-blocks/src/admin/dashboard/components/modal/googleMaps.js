@@ -9,7 +9,7 @@ import { useState } from "@wordpress/element";
  * Internal dependencies
  */
 import { validateGoogleMapsKey } from "../../api/actions";
-import useSettingMutation from "../../hooks/useSettingMutation";
+import useSettingMutation, { settingValue } from "../../hooks/useSettingMutation";
 import { SecretField } from "../ui/Field";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
@@ -92,6 +92,7 @@ const GoogleMaps = (props) => {
     );
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
+    const dirty = settingValue(apikey) !== settingValue(settingsData[settingsKey]);
 
     // "Saved" only after the server confirmed the save.
     const handleSaveData = async () => {
@@ -122,7 +123,7 @@ const GoogleMaps = (props) => {
     };
 
     const handleClick = async () => {
-        if (busy) {
+        if (busy || !dirty) {
             return;
         }
         setError("");
@@ -188,7 +189,7 @@ const GoogleMaps = (props) => {
                 <Button
                     variant="primary"
                     onClick={() => handleClick()}
-                    disabled={busy}
+                    disabled={busy || !dirty}
                     loading={busy}
                 >
                     {saveBtnText}

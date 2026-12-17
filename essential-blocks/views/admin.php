@@ -15,8 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * and shell/Sidebar.js (eb-sidebar collapsed|expanded).
  */
 $eb_theme_js = "(function () {
-	var p = 'light', t = 'light';
-	try { p = window.localStorage.getItem('eb-dashboard-theme') || 'light'; } catch (e) {}
+	var p = null, t = 'light';
+	try { p = window.localStorage.getItem('eb-dashboard-theme'); } catch (e) {}
+	if (p !== 'light' && p !== 'dark') {
+		p = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	}
 	if (p === 'dark') { t = 'dark'; }
 	document.body.setAttribute('data-eb-theme', t);
 	var w = document.querySelector('.eb-settings-wrap');

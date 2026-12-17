@@ -224,6 +224,7 @@ export default function IntegrationsContent({ handleTabChange, handleQuickSetupS
                                             <div className="block-content">
                                                 <label className="eb-admin-checkbox-label">
                                                     <Switch
+                                                        aria-label={item.title}
                                                         checked={status[item.basename]?.btnText === "Deactivate"}
                                                         onChange={() => installIntegration(index, item.slug, item.basename)}
                                                         disabled={disableIntegration}

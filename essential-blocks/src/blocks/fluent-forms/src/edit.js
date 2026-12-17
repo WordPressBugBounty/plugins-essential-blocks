@@ -103,7 +103,12 @@ const Edit = (props) => {
             )}
             <BlockProps.Edit {...enhancedProps}>
                 <div className={`eb-parent-wrapper eb-parent-${blockId} ${classHook}`}>
-                    <div className={`${blockId} ${wrapperClasses.join(" ")}`}>
+                    <div
+                        className={`${blockId} ${wrapperClasses.join(" ")}`}
+                        // The preview is the real form: submitting it in the
+                        // editor would load its action inside the editor canvas.
+                        onSubmitCapture={(event) => event.preventDefault()}
+                    >
                         {!is_fluent_form_active && (
 
                             <NoticeComponent

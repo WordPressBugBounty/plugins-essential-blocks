@@ -21,6 +21,9 @@ export default function socialLinks({ profilesOnly, icnEffect, isEdit = false })
                         target={linkOpenNewTab ? "_blank" : "_self"}
                         rel="noopener"
                         aria-label="social link"
+                        // In the editor a click selects the block; it must not
+                        // load the link inside the editor canvas.
+                        onClick={isEdit ? (event) => event.preventDefault() : undefined}
                     >
                         <IconComponent
                             className={`hvr-icon eb-social-icon`}

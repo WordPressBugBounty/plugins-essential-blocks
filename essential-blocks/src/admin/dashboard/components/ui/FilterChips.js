@@ -5,7 +5,8 @@ import classnames from "classnames";
 
 /**
  * @param {Object}   props
- * @param {Array<{value: string, label: string, count?: number, disabled?: boolean}>} props.options
+ * @param {Array<{value: string, label: string, count?: number, disabled?: boolean, icon?: *}>} props.options
+ *                                   `icon`: optional element shown above the label.
  * @param {string}   props.value     Selected value.
  * @param {Function} props.onChange  Receives the chosen value.
  * @param {string}   props.label     Group accessible name.
@@ -24,6 +25,11 @@ export default function FilterChips({ options, value, onChange, label, className
                     disabled={option.disabled}
                     onClick={() => onChange(option.value)}
                 >
+                    {option.icon && (
+                        <span className="eb-chip__icon" aria-hidden="true">
+                            {option.icon}
+                        </span>
+                    )}
                     <span>{option.label}</span>
                     {typeof option.count === "number" && (
                         <span className="eb-chip__count">{option.count}</span>

@@ -39,6 +39,7 @@ export const CORE_GROUP_OF = {
     templates: "build",
     "ai-suite": "build",
     integrations: "connect",
+    discover: "connect",
     options: "manage",
 };
 

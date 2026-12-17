@@ -71,18 +71,8 @@ const buildNotice = (status) => {
  * @returns
  */
 export default function OptimaizationContent({ settingsData, setSettingsData, handleTabChange }) {
-    const [isOpionEnable, setIsOpionEnable] = useState(true);
     const [isInstalling, setIsInstalling] = useState(false);
     const [pluginStatus, setPluginStatus] = useState({});
-
-    useEffect(() => {
-        Object.keys(optionCards).forEach((item) => {
-            // Check if the 'default' value is false
-            if (optionCards[item].default === false) {
-                setIsOpionEnable(false);
-            }
-        });
-    }, []);
 
     // The offer is on screen now, so record that the site was asked. `add_option`
     // semantics server-side make this idempotent and unable to bury an existing answer.
@@ -98,6 +88,9 @@ export default function OptimaizationContent({ settingsData, setSettingsData, ha
             : settingsData[item] === "false"
                 ? false
                 : true;
+
+    // The header switch follows the cards: on only while every card is on.
+    const isOpionEnable = Object.keys(optionCards).every((item) => isOptionChecked(item));
 
     const handleOptimizationSwitch = (item, value) => {
         setSettingsData({
@@ -118,7 +111,6 @@ export default function OptimaizationContent({ settingsData, setSettingsData, ha
             newSettingsData[key] = Boolean(value).toString();
         });
 
-        setIsOpionEnable(value);
         setSettingsData(newSettingsData);
         setPluginStatus({});
     }
@@ -205,7 +197,7 @@ export default function OptimaizationContent({ settingsData, setSettingsData, ha
                         />
                         <div>
                             <h3> {__("Optimize Your Editor For Smoother Performance", "essential-blocks")}</h3>
-                            <p>{__("Enable/disable advanced options to enhance Gutenberg editor experience You can also optimize these later via the dashboard.", "essential-blocks")}</p>
+                            <p>{__("Enable/disable advanced options to enhance Gutenberg editor experience. You can also optimize these later via the dashboard.", "essential-blocks")}</p>
                         </div>
                         <label className="eb-admin-checkbox-label eb-setup-cta-btn">
                             {isOpionEnable ? __("Disable All", "essential-blocks") : __("Enable All", "essential-blocks")}
@@ -244,6 +236,7 @@ export default function OptimaizationContent({ settingsData, setSettingsData, ha
                                         <div className="block-content">
                                             <label className="eb-admin-checkbox-label">
                                                 <Switch
+                                                    aria-label={optionCards[item].title}
                                                     checked={isOptionChecked(item)}
                                                     onChange={(checked) =>
                                                         handleOptimizationSwitch(

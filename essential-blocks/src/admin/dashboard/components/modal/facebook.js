@@ -7,7 +7,7 @@ import { useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import useSettingMutation from '../../hooks/useSettingMutation';
+import useSettingMutation, { settingValue } from '../../hooks/useSettingMutation';
 import { SecretField, TextField } from '../ui/Field';
 import Button from '../ui/Button';
 import Alert from '../ui/Alert';
@@ -23,12 +23,15 @@ const Facebook = ( props ) => {
 	);
 	const [ error, setError ] = useState( '' );
 	const [ saving, setSaving ] = useState( false );
+	const dirty =
+		settingValue( apikey ) !== settingValue( settingsData[ settingsKey ] ) ||
+		settingValue( pageId ) !== settingValue( settingsData.facebookPageId );
 
 	// The two keys are saved one after the other through the shared
 	// eb_settings queue: the server saves the whole option on each request,
 	// so parallel writes could drop one of them.
 	const handleClick = async () => {
-		if ( saving ) {
+		if ( saving || ! dirty ) {
 			return;
 		}
 		setError( '' );
@@ -136,7 +139,7 @@ const Facebook = ( props ) => {
 				variant="primary"
 				onClick={ () => handleClick() }
 				loading={ saving }
-				disabled={ saving }
+				disabled={ saving || ! dirty }
 			>
 				{ saveBtnText }
 			</Button>

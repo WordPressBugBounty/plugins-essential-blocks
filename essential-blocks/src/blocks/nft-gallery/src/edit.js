@@ -296,7 +296,7 @@ function Edit(props) {
                                                     <span>Please add NFT API&nbsp;
                                                         <a
                                                             target="_blank"
-                                                            href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                                                            href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-openseaApi`}
                                                         >
                                                             Here
                                                         </a>
@@ -324,7 +324,7 @@ function Edit(props) {
                                                         {nftErrorType == '' && <span>Please add proper NFT API&nbsp;
                                                             <a
                                                                 target="_blank"
-                                                                href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                                                                href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-openseaApi`}
                                                             >
                                                                 Here
                                                             </a>

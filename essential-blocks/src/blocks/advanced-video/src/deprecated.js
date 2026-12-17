@@ -5,18 +5,37 @@ import { useBlockProps } from "@wordpress/block-editor";
 import attributes from "./attributes";
 import save from "./save";
 
-// The default videoURL changed in 6.5.1. A block that kept the old default
-// never stored videoURL, so its saved markup holds the old URL. Parse it with
-// the old default so it still validates and keeps its video.
-const legacyAttributes = {
+// The default videoURL changed in 6.5.1 and again in 6.6.0. A block that kept
+// a default never stored videoURL, so its saved markup holds the URL that was
+// the default when it was saved. Parse it with that default so it still
+// validates and keeps its video.
+const withDefaultVideoURL = (url) => ({
     ...attributes,
     videoURL: {
         type: "string",
-        default: "https://www.youtube.com/watch?v=PnZx4ZOMyzI",
+        default: url,
     },
-};
+});
+
+// Saved 6.5.1 – 6.5.x (the save is unchanged since 6.5.1).
+const v651Attributes = withDefaultVideoURL(
+    "https://www.youtube.com/watch?v=EzPqSzadAkc",
+);
+
+// Saved before 6.5.1.
+const legacyAttributes = withDefaultVideoURL(
+    "https://www.youtube.com/watch?v=PnZx4ZOMyzI",
+);
 
 const deprecated = [
+    {
+        attributes: v651Attributes,
+        supports: {
+            anchor: true,
+            align: ["wide", "full"],
+        },
+        save,
+    },
     {
         attributes: legacyAttributes,
         supports: {

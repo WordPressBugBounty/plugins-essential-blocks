@@ -258,7 +258,7 @@ function Edit(props) {
                                     Please add your Google Map API&nbsp;
                                     <a
                                         target="_blank"
-                                        href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                                        href={`${EssentialBlocksLocalize?.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-googleMapApi`}
                                     >
                                         Here
                                     </a>

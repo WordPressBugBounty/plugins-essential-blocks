@@ -164,7 +164,7 @@ const Inspector = ({ attributes, setAttributes, map }) => {
                                             "essential-blocks"
                                         )}{" "}
                                         <ExternalLink
-                                            href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                                            href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-googleMapApi`}
                                         >
                                             {__("here.")}
                                         </ExternalLink>

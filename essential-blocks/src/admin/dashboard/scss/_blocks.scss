@@ -132,46 +132,232 @@
 }
 
 // Blocks / Extensions tab ----------------------------------------------
+// Layout from Figma "Blocks & Filtered" 8321:66696 (panel 8321:66705) and
+// "Extensions" 8321:67175 (figma-notes/raw/light-section-8321-65154.xml).
+// The 20px side inset comes from .eb-shell__main (SidebarInset padding).
 
 // Search + filters. Sticks under the WP admin bar and the page header.
+// Figma: Header → Filters 20px, Filters (h36) → Categories 20px,
+// Categories (h85) → Results 20px.
 .eb-dash-toolbar {
 	position: sticky;
 	top: calc(32px + var(--eb-header-offset, 0px));
 	z-index: 10;
 	display: flex;
 	flex-direction: column;
-	gap: var(--eb-space-3);
-	margin: 0 0 var(--eb-space-6);
-	padding: var(--eb-space-3) 0;
-	background: var(--eb-bg);
-	box-shadow: 0 1px 0 var(--eb-border);
+	gap: calc(var(--spacing) * 5);
+	// The page header keeps a 16px bottom margin; -8px collapses with it
+	// and the 12px top padding makes the 20px Figma gap at rest, and keeps
+	// room under the compact header once both are pinned.
+	margin: calc(var(--spacing) * -2) 0 calc(var(--spacing) * 5);
+	padding: calc(var(--spacing) * 3) 0 0;
+	background: var(--eb-surface-default);
 
+	// Figma "Filters" 8321:66715: Search fills the row, 12px to each
+	// segmented control (Status 8321:66717, Plan 8321:66721).
 	&__row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--eb-space-3);
+		gap: calc(var(--spacing) * 3);
 
 		.eb-search {
-			flex: 0 1 360px;
+			flex: 1 1 320px;
 		}
 	}
 
-	// Category chips: one row that scrolls inside itself, so the pinned
-	// toolbar stays short. Padding keeps the focus ring from being clipped.
-	.eb-chips {
-		flex-wrap: nowrap;
-		overflow-x: auto;
-		margin: -3px;
+	// Status + Plan stay together when the row wraps.
+	&__filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(var(--spacing) * 3);
+	}
+
+	// Figma Search instance: h36 input (shadcn Input).
+	.eb-search__input.eb-search__input {
+		min-height: 36px;
+		border-color: var(--eb-border-default);
+		border-radius: var(--radius-md);
+		background: var(--eb-surface-default);
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+		box-shadow: var(--eb-shadow-xs);
+
+		&::placeholder {
+			color: var(--eb-text-muted);
+		}
+
+		&:focus {
+			border-color: var(--eb-brand-primary);
+			box-shadow: var(--eb-focus-ring);
+		}
+	}
+
+	.eb-search__icon {
+		color: var(--eb-icon-muted);
+	}
+
+	// Figma Tabs list (Status / Plan): h36, 3px padding, 2px between
+	// h30 Tabs Triggers (7842:5222, min width 60).
+	.eb-segmented {
+		flex: none;
+		gap: 2px;
 		padding: 3px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		background: var(--eb-surface-muted);
+
+		&__option {
+			min-width: 60px;
+			min-height: 30px;
+			padding: 0 calc(var(--spacing) * 3);
+			border-radius: var(--radius-md);
+			color: var(--eb-text-secondary);
+			font-size: var(--eb-font-size-cta);
+			font-weight: var(--eb-font-weight-medium);
+			line-height: var(--eb-line-height-cta);
+
+			&:hover {
+				color: var(--eb-text-primary);
+			}
+
+			&[aria-checked="true"] {
+				background: var(--eb-surface-default);
+				color: var(--eb-text-primary);
+				box-shadow: var(--eb-shadow-xs);
+
+				// Declared after :focus-visible, so the ring has to be restated.
+				&:focus-visible {
+					@include eb-focus-ring;
+				}
+			}
+
+			// Keeps the larger touch target from _ui.scss.
+			@include eb-tablet {
+				min-height: 36px;
+			}
+		}
+	}
+
+	// Figma "Categories" 8321:66726: one row of Filter Chips (7842:5239,
+	// h73) sharing the width equally, 10px above and 2px below them. The
+	// row scrolls inside itself when it doesn't fit, so the pinned toolbar
+	// stays short; side padding keeps the focus ring from being clipped.
+	// Figma "Categories" frame (8321:66726, user screenshot 1:1): 85px tall,
+	// 1px line on top and bottom (sampled #eff1f7 / #f0f3f8 → border-
+	// secondary). Default chips sit 10px below the top line; the selected
+	// chip (75px) starts at 9 and its 2px underline sits on the bottom line.
+	.eb-chips {
+		box-sizing: border-box;
+		flex-wrap: nowrap;
+		gap: 0;
+		overflow-x: auto;
+		min-height: 85px;
+		// Bleeds past the 20px content padding so both lines run edge to edge.
+		margin: 0 calc(-1 * var(--eb-inset));
+		// 8 + the 1px top line: selected chip at 9, default at 10 (+1 margin).
+		padding: 8px 0 0;
+		border-top: 1px solid var(--eb-border-secondary);
+		border-bottom: 1px solid var(--eb-border-secondary);
 		scroll-snap-type: x proximity;
 		scrollbar-width: thin;
-		mask-image: linear-gradient(to right, #000 92%, transparent);
 
 		> * {
-			flex: none;
 			scroll-snap-align: start;
+		}
+	}
+
+	// Figma chip content from the top (1:1 screenshot): 8px, 24px icon, 8px,
+	// 21px label (P2 line): icon ink at 19–39 and label at 54–64 below the
+	// top line, as measured.
+	.eb-chip {
+		box-sizing: border-box;
+		flex: 1 1 0;
+		flex-direction: column;
+		align-self: flex-start;
+		justify-content: flex-start;
+		gap: 0;
+		min-width: max-content;
+		min-height: 73px;
+		margin-top: 1px;
+		padding: 8px calc(var(--spacing) * 3) 0;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+
+		&:hover {
+			background: transparent;
+			color: var(--eb-text-primary);
+
+			.eb-chip__icon {
+				color: var(--eb-text-primary);
+			}
+		}
+
+		&:focus-visible {
+			box-shadow: var(--eb-focus-ring);
+		}
+
+		// Figma Selected tab: no fill or frame; icon + label in brand
+		// (sampled #6130f8 → brand-primary) and a 2px brand underline across
+		// the chip, on the row's bottom line. 1px taller each side (h75 at y9).
+		&[aria-pressed="true"] {
+			min-height: 75px;
+			margin-top: 0;
+			border-radius: 0;
+			background: transparent;
+			box-shadow: inset 0 -2px 0 var(--eb-brand-primary);
+			color: var(--eb-tab-active);
+
+			&:focus-visible {
+				box-shadow: inset 0 -2px 0 var(--eb-brand-primary), var(--eb-focus-ring);
+			}
+		}
+
+		// No section to jump to: Figma Disabled rule (50% opacity).
+		&:disabled {
+			background: transparent;
+			color: var(--eb-text-secondary);
+			opacity: 0.5;
+		}
+
+		// Figma chips show icon + label only (73px); the count stays in the
+		// section headers.
+		&__count,
+		&[aria-pressed="true"] .eb-chip__count {
+			display: none;
+			min-width: 0;
+			padding: 0;
+			background: transparent;
+			color: inherit;
+			font-size: var(--eb-font-size-label);
+			font-weight: var(--eb-font-weight-regular);
+			line-height: var(--eb-line-height-body);
+		}
+
+		&:not([aria-pressed="true"]) .eb-chip__count {
+			color: var(--eb-text-muted);
+		}
+
+		// Figma Filter Chip: 24px category icon above the label.
+		// 24px slot; each Figma vector keeps its own size, centred.
+		&__icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 24px;
+			height: 24px;
+			margin-bottom: 8px;
+			color: var(--eb-icon-secondary);
+		}
+
+		&[aria-pressed="true"] .eb-chip__icon {
+			color: var(--eb-tab-active);
 		}
 	}
 
@@ -179,6 +365,8 @@
 	// admin bar and the shell top bar it took about a third of the screen.
 	@media all and (max-width: 782px) {
 		position: static;
+		margin-top: 0;
+		padding-top: calc(var(--spacing) * 1);
 
 		.eb-chips {
 			scrollbar-width: none;
@@ -210,6 +398,78 @@
 	}
 }
 
+// Figma Results 8321:66740: sections 20px apart with a full-width 1px
+// Separator in the middle (it spans the 20px inset on both sides).
+.eb-blocks-manager,
+.eb-extensions {
+	--eb-inset: calc(var(--spacing) * 5);
+
+	@include eb-down-782 {
+		--eb-inset: var(--eb-space-4);
+	}
+
+	.eb-dash-section + .eb-dash-section {
+		position: relative;
+		margin-top: calc(var(--spacing) * 5);
+		padding-top: calc(var(--spacing) * 5 + 1px);
+
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			right: calc(-1 * var(--eb-inset));
+			left: calc(-1 * var(--eb-inset));
+			height: 1px;
+			background: var(--eb-border-divider);
+		}
+	}
+
+	// Figma Section Header 7844:5255: h32, 16px above the grid.
+	.eb-dash-section__header {
+		min-height: 32px;
+		margin-bottom: calc(var(--spacing) * 4);
+	}
+
+	.eb-dash-section__title {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h4);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-title);
+	}
+
+	// Count as a Badge (shadcn: rounded-full px-2 py-0.5 text-xs medium).
+	.eb-dash-section__count {
+		padding: 2px calc(var(--spacing) * 2);
+		border-radius: var(--radius-full);
+		background: var(--eb-surface-muted);
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+	}
+
+	// Figma Grid: 3 columns (353.67px at 1093px), 16px gaps. Never more
+	// than 3 columns; fewer once a column would drop under the card's
+	// minimum width. The 1px keeps rounding from dropping to 2 columns.
+	.eb-card-grid {
+		gap: calc(var(--spacing) * 4);
+		grid-template-columns: repeat(auto-fill, minmax(#{"max(280px, (100% - var(--spacing) * 8 - 1px) / 3)"}, 1fr));
+
+		@include eb-mobile {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.eb-card-grid.eb-card-grid--blocks {
+		grid-template-columns: repeat(auto-fill, minmax(#{"max(320px, (100% - var(--spacing) * 8 - 1px) / 3)"}, 1fr));
+
+		@include eb-mobile {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
 // Cards fill the main column (now beside the sidebar): as many ≥280px
 // columns as fit, so titles have room instead of a fixed column count.
 .eb-card-grid {
@@ -232,88 +492,101 @@
 }
 
 .eb-block-card {
+	// Figma Block Card = Extension Card (figma-notes/components.md).
 	flex-direction: row;
 	flex-wrap: nowrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--eb-space-3);
-	padding: var(--eb-space-3);
+	gap: calc(var(--spacing) * 4);
+	padding: calc(var(--spacing) * 4);
+	border: 1px solid var(--eb-border-divider);
+	border-radius: var(--radius-xl);
+	background: var(--eb-surface-default);
 	box-shadow: none;
-
-	&:hover {
-		border-color: var(--eb-border-strong);
-	}
-
-	// One line: the name takes the remaining width (up to two lines,
-	// see __title) and the actions never wrap below it.
-	&__main {
-		display: flex;
-		flex: 1 1 0;
-		align-items: center;
-		gap: var(--eb-space-3);
-		min-width: 0;
-	}
 
 	&__icon {
 		display: inline-flex;
 		flex-shrink: 0;
 		align-items: center;
 		justify-content: center;
-		width: 36px;
-		height: 36px;
-		border-radius: var(--eb-radius-sm);
-		background: var(--eb-new-soft);
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-md);
+		background: var(--eb-surface-muted-60pct);
 
-		img {
-			width: 22px;
-			height: 22px;
+		img[hidden] {
+			display: none;
 		}
 	}
 
-	&__text {
+	// Block icon tinted via mask; editor icons keep their own colours.
+	&__glyph {
+		display: block;
+		width: 22px;
+		height: 22px;
+		background-color: var(--eb-block-card-icon);
+		-webkit-mask: var(--eb-block-icon-url) center / contain no-repeat;
+		mask: var(--eb-block-icon-url) center / contain no-repeat;
+	}
+
+	&__main {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		justify-content: center;
+		gap: calc(var(--spacing) * 2);
 		min-width: 0;
 	}
 
 	// Up to two lines, so names aren't cut to a few letters in narrow cards.
 	&__title {
 		display: -webkit-box;
+		margin: 0;
 		overflow: hidden;
-		color: var(--eb-text);
-		font-size: var(--eb-fs-md);
-		font-weight: var(--eb-fw-medium);
-		line-height: 1.3;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h5);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
 		overflow-wrap: break-word;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 	}
 
-	&__meta {
+	&__links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--eb-space-1) 6px;
-		margin-top: 2px;
+		gap: calc(var(--spacing) * 2);
 	}
 
-	&__status {
-		color: var(--eb-text-muted);
-		font-size: var(--eb-fs-xs);
-	}
+	// 14px link icons. Figma had icon-disabled, which is under 3:1 on the card
+	// in both themes; icon-muted keeps them readable (3:1 non-text contrast).
+	&__link {
+		display: inline-flex;
+		color: var(--eb-icon-muted);
 
-	&.is-enabled &__status {
-		color: var(--eb-success-text);
+		svg {
+			width: 14px;
+			height: 14px;
+		}
+
+		&:focus-visible {
+			border-radius: 2px;
+			@include eb-focus-ring;
+		}
 	}
 
 	&__actions {
 		display: flex;
 		flex-shrink: 0;
-		margin-left: auto;
 		align-items: center;
-		gap: 2px;
 
-		.rc-switch,
-		.eb-block-card__unlock {
-			margin-left: var(--eb-space-2);
+		// Block toggle: brand track when on, #e7ebf2 when off (both themes).
+		.rc-switch {
+			background-color: var(--eb-block-toggle-off);
+		}
+
+		.rc-switch-checked {
+			background-color: var(--eb-brand-primary);
 		}
 	}
 
@@ -353,15 +626,20 @@
 	}
 }
 
-.eb-bulk-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--eb-space-2);
-}
-
 // Fallback when a block icon is missing or fails to load.
 .eb-block-card__icon-fallback {
 	color: var(--eb-new);
 	font-size: var(--eb-fs-md);
 	font-weight: var(--eb-fw-bold);
+}
+
+// Staged (unsaved) switch: brand dot after the name, as in the Figma Save Bar.
+.eb-block-card__changed {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-left: calc(var(--spacing) * 2);
+	border-radius: var(--radius-full);
+	background: var(--eb-brand-primary);
+	vertical-align: middle;
 }

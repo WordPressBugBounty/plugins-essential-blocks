@@ -102,7 +102,7 @@ class Breadcrumbs extends Block
                 }
                 $output .= $before . 'Archive by category "' . single_cat_title( '', false ) . '"' . $after;
             } elseif ( is_search() ) {
-                $output .= $before . 'Search results for "' . get_search_query() . '"' . $after;
+                $output .= $before . 'Search results for "' . esc_html( get_search_query( false ) ) . '"' . $after;
             } elseif ( is_day() ) {
                 $output .= '<span class="eb-breadcrumb-item"><a href="' . get_year_link( get_the_time( 'Y' ) ) . '">' . get_the_time( 'Y' ) . '</a></span>' . $delimiter;
                 $output .= '<span class="eb-breadcrumb-item"><a href="' . get_month_link( get_the_time( 'Y' ), get_the_time( 'm' ) ) . '">' . get_the_time( 'F' ) . '</a></span>' . $delimiter;
@@ -273,6 +273,22 @@ class Breadcrumbs extends Block
             $parent_attributes
         );
 
-        return wp_kses_post( $wrapper );
+        return self::neutralize_shortcodes( wp_kses_post( $wrapper ) );
+    }
+
+    /**
+     * Encode square brackets so the crumb text stays text.
+     *
+     * Core runs do_shortcode() on block output in post content and in block
+     * widgets. Crumbs carry text the block does not control (the search
+     * phrase, titles, the labels), so a bracket left in it would be read as
+     * a shortcode. &#91; / &#93; still display as [ and ].
+     *
+     * @param string $html Breadcrumb markup.
+     * @return string
+     */
+    private static function neutralize_shortcodes( $html )
+    {
+        return str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], (string) $html );
     }
 }

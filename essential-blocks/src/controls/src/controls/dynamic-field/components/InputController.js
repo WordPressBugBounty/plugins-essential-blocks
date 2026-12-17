@@ -80,7 +80,19 @@ export function DynamicInputControl(props) {
                 setReadOnly(false);
                 // Reset sends `false` so this effect re-runs even when the state is
                 // already "". The attribute is a string, so store its empty state.
-                setAttributes({ [attrName]: fieldValue === false ? "" : fieldValue });
+                const nextValue = fieldValue === false ? "" : fieldValue;
+                if (isObject) {
+                    // Repeater field: write into the item, never a stray
+                    // top-level attribute named after the item key.
+                    const list = Array.isArray(attributes?.[keyName]) ? attributes[keyName] : [];
+                    if (list[index]) {
+                        const newItemList = [...list];
+                        newItemList[index] = { ...list[index], [attrName]: nextValue };
+                        setAttributes({ [keyName]: newItemList });
+                    }
+                } else {
+                    setAttributes({ [attrName]: nextValue });
+                }
             }
         }
     }, [fieldValue]);

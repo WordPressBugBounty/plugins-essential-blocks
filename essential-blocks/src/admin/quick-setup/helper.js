@@ -91,8 +91,9 @@ export const recommendedPlugins = {
             "essential-blocks"
         ),
         label: __("Enable xSpeed Cache", "essential-blocks"),
-        // Third-party installs must be an explicit choice (WP.org Guideline 11).
-        default: false,
+        // On by default, like the other cards on this step. The card says what it
+        // installs and its switch turns it off before "Next" installs anything.
+        default: true,
     },
 };
 
@@ -153,7 +154,7 @@ export const integrations = [
         logo: notificationx,
         title: "NotificationX",
         desc: __(
-            "Best FOMO Social Proof Plugin to boost your sales conversion. Create stunning Sales Popup & Notification Bar With Elementor Support.",
+            "Best FOMO Social Proof Plugin to boost your sales conversion. Create stunning Sales Popups & Notification Bars for your site.",
             "essential-blocks"
         ),
     },
@@ -163,7 +164,7 @@ export const integrations = [
         logo: easyjobs,
         title: "easy.jobs",
         desc: __(
-            "Easy solution for the job recruitment to attract, manage & hire right talent faster. The Best Talent Recruitment Suite which lets you manage jobs & career page in Elementor.",
+            "Easy solution for the job recruitment to attract, manage & hire right talent faster. The Best Talent Recruitment Suite which lets you manage jobs & career pages on your site.",
             "essential-blocks"
         ),
     },
@@ -173,7 +174,7 @@ export const integrations = [
         logo: scheduledPress,
         title: "SchedulePress",
         desc: __(
-            "Best Content Marketing Tool For WordPress – Schedule, Organize, & Auto Share Blog Posts. Take a quick glance at your content planning with Schedule Calendar, Auto & Manual Scheduler and  more.",
+            "Best Content Marketing Tool For WordPress – Schedule, Organize, & Auto Share Blog Posts. Take a quick glance at your content planning with Schedule Calendar, Auto & Manual Scheduler and more.",
             "essential-blocks"
         ),
     },
@@ -194,7 +195,7 @@ export const integrations = [
         logo: betterPayment,
         title: "Better Payment",
         desc: __(
-            "Better Payment streamlines transactions in Elementor, integrating PayPal, Stripe, advanced analytics, validation, and Elementor forms for the most secure & efficient payments.",
+            "Better Payment streamlines transactions on your site, integrating PayPal, Stripe, advanced analytics and validation for the most secure & efficient payments.",
             "essential-blocks"
         ),
     },

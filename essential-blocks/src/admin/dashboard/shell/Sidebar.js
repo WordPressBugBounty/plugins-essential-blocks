@@ -3,7 +3,7 @@
  *
  * Links are real `?page=essential-blocks&tab=` URLs: a plain left click
  * switches tabs in place, modified clicks open natively. On desktop the
- * sidebar can collapse to a 64px icon rail (stored per browser in
+ * sidebar can collapse to a 48px icon rail (stored per browser in
  * localStorage['eb-sidebar']); at 783–1023px it is always a rail (CSS).
  */
 
@@ -114,23 +114,14 @@ const useForcedRail = () => {
     return forced;
 };
 
-const ChevronIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="m15 18-6-6 6-6" />
-    </svg>
-);
+// Figma AppSidebar shows only the "Set up" dot badge; count badges
+// (e.g. Blocks 73/73) are not shown (ui/ux.md §6.4).
+const isShownBadge = (badge) => !!badge && badge.kind === "dot";
 
 // Visible badge only; its screen-reader text is part of the link label.
 const NavBadge = ({ badge }) => {
-    if (!badge) {
+    if (!isShownBadge(badge)) {
         return null;
-    }
-    if (badge.kind === "count") {
-        return (
-            <span className="eb-sidebar__badge eb-sidebar__badge--count" aria-hidden="true">
-                {badge.text}
-            </span>
-        );
     }
     return (
         <span className="eb-sidebar__badge eb-sidebar__badge--dot" aria-hidden="true">
@@ -209,7 +200,7 @@ export default function Sidebar({
                 </span>
                 <span className="eb-sidebar__label">
                     {item.label}
-                    {badges[item.id] && (
+                    {isShownBadge(badges[item.id]) && (
                         <span className="eb-visually-hidden">{`, ${badges[item.id].srText}`}</span>
                     )}
                 </span>
@@ -252,12 +243,6 @@ export default function Sidebar({
                     <span className="eb-sidebar__brand-text">
                         {__("Essential Blocks", "essential-blocks")}
                     </span>
-                    {/* Plan badge only on the free plan. */}
-                    {!isPro && (
-                        <span className="eb-sidebar__plan">
-                            {__("Free", "essential-blocks")}
-                        </span>
-                    )}
                     {onToggleCollapsed && (
                         <button
                             type="button"
@@ -271,7 +256,7 @@ export default function Sidebar({
                             }
                             onClick={onToggleCollapsed}
                         >
-                            <ChevronIcon />
+                            <span className="eb-sidebar__collapse-icon" aria-hidden="true" />
                         </button>
                     )}
                 </div>
@@ -282,26 +267,14 @@ export default function Sidebar({
                 className="eb-sidebar__nav"
                 aria-label={__("Essential Blocks dashboard", "essential-blocks")}
             >
-                {navigation.map((group) => {
-                    const labelId = `${navId}-group-${group.id}`;
-                    return (
-                        <div key={group.id} className="eb-sidebar__group">
-                            {group.label && (
-                                <p id={labelId} className="eb-sidebar__group-label">
-                                    {group.label}
-                                </p>
-                            )}
-                            <ul
-                                className="eb-sidebar__list"
-                                aria-labelledby={group.label ? labelId : undefined}
-                            >
-                                {group.items.map(renderLink)}
-                            </ul>
-                        </div>
-                    );
-                })}
+                {/* Figma AppSidebar: one flat list, no group labels. */}
+                <ul className="eb-sidebar__list">
+                    {navigation.flatMap((group) => group.items).map(renderLink)}
+                </ul>
             </nav>
 
+            {/* Desktop shows versions in the shell footer (shell/Shell.js). */}
+            {!isDesktop && (
             <div className="eb-sidebar__footer">
                 <div className="eb-sidebar__versions">
                     <div>
@@ -316,6 +289,7 @@ export default function Sidebar({
                     )}
                 </div>
             </div>
+            )}
         </aside>
     );
 }

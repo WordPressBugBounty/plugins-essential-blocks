@@ -9,12 +9,20 @@
 			margin: 0px;
 		}
 
-		@media all and (max-width: 768) {
-			flex-direction: column;
-		}
-
 		>div {
 			flex: 0 0 46%;
+		}
+
+		// Was "max-width: 768" (no unit), so it never applied and the two
+		// 46% columns stayed side by side on phones.
+		@media all and (max-width: 768px) {
+			flex-direction: column;
+			align-items: stretch;
+
+			>div {
+				flex: 1 1 auto;
+				width: 100%;
+			}
 		}
 
 		h3 {
@@ -35,11 +43,16 @@
 				color: #6C3BFF;
 				position: relative;
 
+				// Squiggle under the number: stretches to the number's width and
+				// sits below the digits instead of through them.
 				&::after {
 					position: absolute;
-					bottom: -4px;
+					bottom: -8px;
 					left: 0;
-					content: url("data:image/svg+xml,%3Csvg width='108' height='6' viewBox='0 0 108 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 2.01621L107 1C98.767 1 78.1845 3 62.7476 5' stroke='%236C3BFF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+					width: 100%;
+					height: 6px;
+					content: "";
+					background: url("data:image/svg+xml,%3Csvg width='108' height='6' viewBox='0 0 108 6' preserveAspectRatio='none' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 2.01621L107 1C98.767 1 78.1845 3 62.7476 5' stroke='%236C3BFF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E%0A") no-repeat center / 100% 100%;
 				}
 			}
 		}
@@ -54,20 +67,25 @@
 		ul {
 			margin: 15px 0 0 0;
 
+			// 24px lines + 8px padding = the old 40px rows, but a wrapped
+			// item stays compact and its icon sits by the first line.
 			li {
 				display: flex;
 				gap: 10px;
-				align-items: center;
+				align-items: flex-start;
 				margin: 0;
+				padding: 8px 0;
 				font-family: 'Inter';
 				font-style: normal;
 				font-weight: 400;
 				font-size: 16px;
-				line-height: 40px;
+				line-height: 24px;
 				color: #1D2939;
 
 				img {
+					flex: 0 0 20px;
 					width: 20px;
+					margin-top: 2px;
 				}
 			}
 		}

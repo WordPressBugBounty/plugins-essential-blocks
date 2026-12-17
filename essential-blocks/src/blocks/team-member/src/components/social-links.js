@@ -22,6 +22,13 @@ export default function SocialLinks(props) {
                         // target={linkNewTab ? "_blank" : "_self"}
                         rel="noopener"
                         title={title ? title : ""}
+                        // In the editor a click selects the block; it must not
+                        // load the link inside the editor canvas.
+                        onClick={
+                            component === "edit"
+                                ? (event) => event.preventDefault()
+                                : undefined
+                        }
                     >
                         {component === "edit" ? (
                             <EBDisplayIconEdit className={'hvr-icon social-icon'} icon={icon} />

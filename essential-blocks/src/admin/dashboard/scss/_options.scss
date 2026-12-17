@@ -132,6 +132,13 @@
 		color: var(--eb-text);
 	}
 
+	// Why Save is off (e.g. Pro reCAPTCHA needs both keys).
+	.option-modal__hint {
+		margin: var(--eb-space-2) 0 0;
+		color: var(--eb-text-muted);
+		font-size: var(--eb-fs-sm);
+	}
+
 	.components-external-link {
 		color: var(--eb-primary-strong);
 	}
@@ -150,24 +157,24 @@
 	}
 }
 
-// Pointer left where the Extensions section used to be.
+// Pointer left where the Extensions section used to be (no Figma layer).
 .eb-settings-container .eb-moved-notice {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--eb-space-1);
-	margin: 0 0 var(--eb-space-4);
-	padding: var(--eb-space-3) var(--eb-space-4);
-	border: 1px solid var(--eb-border);
-	border-left: 3px solid var(--eb-primary);
-	border-radius: var(--eb-radius-sm);
-	background: var(--eb-primary-soft);
+	gap: var(--spacing);
+	margin: 0;
+	padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+	border: 1px solid var(--eb-border-default);
+	border-radius: var(--radius-md);
+	background: var(--eb-brand-primary-subtle);
 	color: var(--eb-text-secondary);
-	font-size: var(--eb-fs-md);
+	font-size: var(--eb-font-size-paragraph-2);
+	line-height: var(--eb-line-height-body);
 
 	a {
-		color: var(--eb-primary-strong);
-		font-weight: var(--eb-fw-medium);
+		color: var(--eb-brand-link);
+		font-weight: var(--eb-font-weight-medium);
 	}
 }
 
@@ -245,92 +252,467 @@
 	}
 }
 
-.eb-setting-rows {
-	display: flex;
-	flex-direction: column;
-	gap: var(--eb-space-4);
-}
-
-.eb-setting-row {
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--eb-space-6);
-	box-shadow: none;
-
-	.eb-setting-card__text {
-		max-width: 760px;
-		margin-top: var(--eb-space-1);
-	}
-
-	.eb-btn {
-		flex-shrink: 0;
-	}
-
-	@include eb-mobile {
-		flex-direction: column;
-		align-items: stretch;
-	}
-}
-
-// Settings sections layout: in-page nav beside the sections (≥1024px),
-// above them on narrower screens.
+// Settings tab (components/TabOptions.js), Figma Dark "Settings" 8401:44800.
+// Section card: 1px border + 24px padding, header (H4 title, 4px, P2
+// description), 16px to the rows (20px in Responsive breakpoints).
 .eb-settings-container .eb-settings-layout {
-	display: grid;
-	grid-template-columns: 200px minmax(0, 1fr);
-	align-items: start;
-	gap: var(--eb-space-6);
-	margin-top: var(--eb-space-8);
-
-	@include eb-down-1023 {
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--eb-space-4);
-	}
+	// Figma 8401:43919: one column of section cards, no section nav.
+	// Header → "Settings body" is 24px; the page header already adds 16px.
+	margin-top: calc(var(--spacing) * 2);
 
 	&__sections {
 		display: flex;
 		flex-direction: column;
-		gap: var(--eb-space-6);
+		// "Sections": 16px between section cards.
+		gap: calc(var(--spacing) * 4);
 		min-width: 0;
 	}
 
-	.eb-setting-rows {
-		margin-top: var(--eb-space-4);
+	.eb-section {
+		padding: calc(var(--spacing) * 6);
+		border-color: var(--eb-border-default);
+		border-radius: var(--radius-xl);
+		background: var(--eb-surface-default);
+		box-shadow: none;
+
+		@include eb-down-782 {
+			padding: calc(var(--spacing) * 4);
+		}
 	}
 
-	.eb-section .eb-card-grid:empty {
+	.eb-section__header {
+		margin-bottom: calc(var(--spacing) * 4);
+	}
+
+	.eb-section__title.eb-section__title {
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h4);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-title);
+	}
+
+	.eb-section__description {
+		margin: var(--spacing) 0 0;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+	}
+
+	#eb-settings-breakpoints .eb-section__header {
+		margin-bottom: calc(var(--spacing) * 5);
+	}
+
+	// Groups, notices and the breakpoints box stack 16px apart.
+	.eb-section__body {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 4);
+
+		> .eb-btn {
+			align-self: flex-start;
+		}
+	}
+}
+
+// "Rows": a bordered group of setting rows; groups stack 16px apart.
+.eb-settings-container .eb-option-group {
+	border: 1px solid var(--eb-border-default);
+	border-radius: var(--radius-lg);
+	background: var(--eb-surface-default);
+
+	&:empty {
 		display: none;
 	}
 }
 
+// One row: 16px padding, 40px icon tile, 16px, text, 16px, switch.
+.eb-settings-container .eb-option-row {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--spacing) * 4);
+	padding: calc(var(--spacing) * 4);
+
+	+ .eb-option-row {
+		border-top: 1px solid var(--eb-border-divider);
+	}
+
+	// "Regenerate assets": 16px top/bottom, 20px left/right.
+	&--action {
+		padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+	}
+
+	&__main {
+		display: flex;
+		align-items: flex-start;
+		gap: calc(var(--spacing) * 4);
+	}
+
+	&__icon {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--eb-border-divider);
+		border-radius: var(--radius-md);
+		background: var(--eb-setting-icon-bg);
+		color: var(--eb-icon-secondary);
+
+		img,
+		svg {
+			display: block;
+			width: 20px;
+			height: 20px;
+			object-fit: contain;
+		}
+	}
+
+	&__text {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	// Title EB/CTA, 4px, description EB/Paragraph 2.
+	&__title {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-cta);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-cta);
+	}
+
+	&__description {
+		margin: var(--spacing) 0 0;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+
+		strong {
+			color: var(--eb-text-primary);
+		}
+	}
+
+	// "Documentation ↗": 16px under the description, underlined, brand on
+	// hover (same link as the Dashboard resource cards).
+	&__link {
+		display: inline-flex;
+		align-self: flex-start;
+		align-items: center;
+		gap: var(--spacing);
+		margin-top: calc(var(--spacing) * 4);
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-regular);
+		line-height: var(--eb-line-height-body);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+
+		svg {
+			transition: transform 0.15s ease;
+		}
+
+		&:hover {
+			color: var(--eb-brand-link);
+
+			svg {
+				transform: translate(1px, -1px);
+			}
+		}
+
+		&:focus-visible {
+			border-radius: 2px;
+			@include eb-focus-ring;
+		}
+	}
+
+	.eb-option-row__title + .eb-option-row__link {
+		margin-top: var(--spacing);
+	}
+
+	&__switch,
+	.eb-btn {
+		flex: 0 0 auto;
+		align-self: center;
+	}
+
+	// Warning bar under the row (Unfiltered uploads).
+	&__warning {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--spacing) * 2);
+		margin: 0;
+		padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+		border-radius: var(--radius-md);
+		background: var(--eb-status-warning-surface);
+		color: var(--eb-status-warning-text);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+
+		svg {
+			flex-shrink: 0;
+		}
+	}
+
+	// Same switch colours as the Blocks tab.
+	.rc-switch {
+		background-color: var(--eb-block-toggle-off);
+	}
+
+	.rc-switch-checked {
+		background-color: var(--eb-brand-primary);
+	}
+
+	@include eb-mobile {
+		&--action .eb-option-row__main {
+			flex-wrap: wrap;
+		}
+
+		&--action .eb-btn {
+			margin-left: calc(var(--spacing) * 14);
+		}
+	}
+}
+
 // Inline breakpoints form (components/settings/BreakpointsSection.js).
+// Figma "Body" 8401:44888 / redesign 8340:44087: 1px border + 16px padding,
+// ruler, fields and footer 20px apart.
 .eb-settings-container .eb-breakpoints {
 	display: flex;
 	flex-direction: column;
-	gap: var(--eb-space-4);
-	max-width: 560px;
-	margin: var(--eb-space-4) 0 var(--eb-space-2);
+	gap: calc(var(--spacing) * 5);
+	padding: calc(var(--spacing) * 4);
+	border: 1px solid var(--eb-border-default);
+	border-radius: var(--radius-lg);
+	background: var(--eb-surface-default);
 
+	// "Custom widths": two 360px fields, 24px apart.
 	&__fields {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--eb-space-4);
+		grid-template-columns: repeat(2, minmax(0, 360px));
+		gap: calc(var(--spacing) * 6);
+		// An error line under one field must not push the other down.
+		align-items: start;
 
 		@include eb-down-782 {
 			grid-template-columns: minmax(0, 1fr);
 		}
+
+		// Label EB/CTA, 6px, 36px Number input, 6px, Field message (P3).
+		.eb-field {
+			gap: calc(var(--spacing) * 1.5);
+		}
+
+		.eb-field__label {
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-cta);
+			font-weight: var(--eb-font-weight-medium);
+			line-height: var(--eb-line-height-cta);
+		}
+
+		.eb-input.eb-input {
+			min-height: 36px;
+			border-color: var(--eb-border-default);
+			border-radius: var(--radius-md);
+			background: var(--eb-surface-default);
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-paragraph-2);
+
+			&:focus {
+				border-color: var(--eb-brand-primary);
+			}
+
+			// Error colors: OQ-1, keeps --eb-danger.
+			&[aria-invalid="true"] {
+				border-color: var(--eb-danger);
+			}
+
+			@include eb-down-782 {
+				min-height: 44px;
+			}
+		}
+
+		.eb-field__unit {
+			color: var(--eb-text-muted);
+			font-size: var(--eb-font-size-paragraph-2);
+		}
+
+		// "Default: 1024px" sits under the input in Figma.
+		.eb-field__description {
+			order: 3;
+			margin: 0;
+			color: var(--eb-text-muted);
+			font-size: var(--eb-font-size-paragraph-3);
+			line-height: var(--eb-line-height-body);
+		}
+
+		.eb-field__error {
+			order: 4;
+			font-size: var(--eb-font-size-paragraph-3);
+			line-height: var(--eb-line-height-body);
+
+			&:empty {
+				display: none;
+			}
+		}
+	}
+
+	// "Breakpoint preset": label + help on the left, 320px dropdown right.
+	&__preset {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: calc(var(--spacing) * 3);
+	}
+
+	&__preset-text {
+		display: flex;
+		flex: 1 1 260px;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	&__preset-label {
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-cta);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-cta);
+	}
+
+	&__preset-help {
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-3);
+		line-height: var(--eb-line-height-body);
+	}
+
+	// "Footer": P3 text, then the buttons, 12px apart.
+	&__footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(var(--spacing) * 3);
+	}
+
+	&__status {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		color: var(--eb-text-muted);
+		font-size: var(--eb-font-size-paragraph-3);
+		line-height: var(--eb-line-height-body);
 	}
 
 	&__actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--eb-space-2);
+		gap: calc(var(--spacing) * 3);
 	}
 
 	&__dirty {
-		color: var(--eb-warning);
-		font-size: var(--eb-fs-sm);
-		font-weight: var(--eb-fw-medium);
+		color: var(--eb-status-warning-text);
+		font-weight: var(--eb-font-weight-medium);
+	}
+
+	&__invalid {
+		color: var(--eb-danger);
+		font-weight: var(--eb-font-weight-medium);
+	}
+}
+
+// Preset dropdown: shared RichSelect (_ui.scss), 320px next to the label.
+.eb-settings-container .eb-breakpoints__preset .eb-rich-select {
+	flex: 0 1 320px;
+	width: 320px;
+
+	@include eb-down-782 {
+		flex-basis: 100%;
+		width: 100%;
+	}
+}
+
+// "Breakpoint ruler": markers (24px) 8px above the ranges (52px). Ranges
+// are 2px apart and sized by width; a marker sits on each range's end.
+.eb-settings-container .eb-bp-ruler {
+	display: flex;
+	gap: calc(var(--spacing) * 0.5);
+	margin: 0;
+	// Room for the markers row: 24px + 8px.
+	padding: calc(var(--spacing) * 8) 0 0;
+	list-style: none;
+
+	&__range {
+		position: relative;
+		display: flex;
+		flex-basis: 0;
+		align-items: center;
+		gap: 10px;
+		box-sizing: border-box;
+		min-height: 52px;
+		margin: 0;
+		padding: 0 calc(var(--spacing) * 3);
+		border-radius: var(--radius-sm);
+		background: var(--eb-surface-muted);
+	}
+
+	&__icon {
+		flex: 0 0 auto;
+		color: var(--eb-icon-secondary);
+	}
+
+	&__text {
+		display: flex;
+		flex-direction: column;
+		white-space: nowrap;
+	}
+
+	&__label {
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-cta);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-cta);
+	}
+
+	&__value {
+		color: var(--eb-text-muted);
+		font-size: var(--eb-font-size-paragraph-3);
+		line-height: var(--eb-line-height-body);
+	}
+
+	// Pill centered on the 2px gap after the range.
+	&__marker {
+		position: absolute;
+		top: calc(var(--spacing) * -8);
+		right: calc(var(--spacing) * -0.25);
+		z-index: 1;
+		padding: 2px calc(var(--spacing) * 2);
+		border-radius: var(--radius-full);
+		background: var(--eb-brand-primary);
+		color: #fff;
+		font-size: var(--eb-font-size-paragraph-3);
+		line-height: var(--eb-line-height-body);
+		white-space: nowrap;
+		transform: translateX(50%);
+	}
+
+	// Narrow: ranges stack, the range text already names each width.
+	@include eb-down-782 {
+		flex-direction: column;
+		padding-top: 0;
+
+		&__range {
+			flex-basis: auto;
+		}
+
+		&__marker {
+			display: none;
+		}
 	}
 }

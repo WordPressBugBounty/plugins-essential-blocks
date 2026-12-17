@@ -8,6 +8,7 @@ import {
     PanelBody,
     ToggleControl,
     RangeControl,
+    SelectControl,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -109,27 +110,20 @@ function Accordion(props) {
                         title={__("General", "essential-blocks")}
                         initialOpen={true}
                     >
-                        <ToggleGroupControl
+                        {/* A select, as in the block's own inspector: four long
+                            labels do not fit a segmented control in this panel. */}
+                        <SelectControl
                             label={__("Accordion Types", "essential-blocks")}
-
                             value={accordionType}
+                            options={ACCORDION_TYPES}
                             onChange={(value) =>
                                 handleBlockDefault({
                                     accordionType: value,
                                 })
                             }
-                            isBlock
                             __next40pxDefaultSize
                             __nextHasNoMarginBottom
-                        >
-                            {ACCORDION_TYPES.map((item, key) => (
-                                <ToggleGroupControlOption
-                                    key={key}
-                                    value={item.value}
-                                    label={item.label}
-                                />
-                            ))}
-                        </ToggleGroupControl>
+                        />
                         <ToggleGroupControl
                             label={__("Title Level", "essential-blocks")}
                             className="eb-accordion-heading-alignment eb-html-tag-buttongroup newtogglegroupcontrol"

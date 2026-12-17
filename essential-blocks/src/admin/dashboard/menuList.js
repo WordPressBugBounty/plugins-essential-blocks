@@ -1,7 +1,7 @@
 import { applyFilters } from "@wordpress/hooks";
 import { __ } from "@wordpress/i18n";
 
-import { HomeIcon, BlocksIcon, ExtensionsIcon, TemplatesIcon, OptionsIcon, IntegrationsIcon, WriteWithAiIcon } from "./icons";
+import { HomeIcon, BlocksIcon, ExtensionsIcon, TemplatesIcon, OptionsIcon, IntegrationsIcon, WriteWithAiIcon, DiscoverIcon } from "./icons";
 import {
     TabGeneral,
     Blocks,
@@ -9,7 +9,8 @@ import {
     TabOptions,
     TabIntegrations,
     TabAISuite,
-    TabExtensions
+    TabExtensions,
+    TabDiscover
 } from "./components";
 
 /**
@@ -66,6 +67,12 @@ const getTabMenus = () => applyFilters('essential_blocks_settings_menu_list', [
         icon: <IntegrationsIcon />,
         label: __("Integrations", "essential-blocks"),
         comp: <TabIntegrations />
+    },
+    {
+        id: 'discover',
+        icon: <DiscoverIcon />,
+        label: __("Discover", "essential-blocks"),
+        comp: <TabDiscover />
     },
 ]);
 

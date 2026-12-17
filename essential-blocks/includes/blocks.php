@@ -56,6 +56,7 @@ use EssentialBlocks\Blocks\InteractivePromo;
 use EssentialBlocks\Blocks\AdvancedNavigation;
 use EssentialBlocks\Blocks\LottieAnimation;
 use EssentialBlocks\Blocks\ImageHotspots;
+use EssentialBlocks\Blocks\InteractiveCircle;
 use EssentialBlocks\Blocks\Timeline;
 
 $testArr = array();
@@ -703,6 +704,17 @@ $new_blocks = array(
         'demo' => ESSENTIAL_BLOCKS_SITE_URL . 'demo/image-hotspot/',
         'doc' => ESSENTIAL_BLOCKS_SITE_URL . 'docs/eb-image-hotspots/',
         'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/image-hotspots/icon.svg'
+    ),
+    'interactive_circle' => array(
+        'label' => __( 'Interactive Circle', 'essential-blocks' ),
+        'value' => 'interactive_circle',
+        'visibility' => 'true',
+        'status' => 'new',
+        'category' => 'creative',
+        'object' => InteractiveCircle::get_instance(),
+        'demo' => ESSENTIAL_BLOCKS_SITE_URL . 'demo/interactive-circle/',
+        'doc' => ESSENTIAL_BLOCKS_SITE_URL . 'docs/eb-interactive-circle/',
+        'icon' => ESSENTIAL_BLOCKS_ADMIN_URL . 'assets/blocks/interactive-circle/icon.svg'
     )
 );
 

@@ -6,7 +6,7 @@ import classnames from "classnames";
 
 /**
  * @param {Object}   props
- * @param {Array<{value: string, label: string}>} props.options
+ * @param {Array<{value: string, label: string, count?: number}>} props.options
  * @param {string}   props.value
  * @param {Function} props.onChange
  * @param {string}   props.label     Group accessible name.
@@ -44,6 +44,9 @@ export default function Segmented({ options, value, onChange, label, className }
                         onKeyDown={(event) => onKeyDown(event, index)}
                     >
                         {option.label}
+                        {typeof option.count === "number" && (
+                            <span className="eb-segmented__count">{option.count}</span>
+                        )}
                     </button>
                 );
             })}

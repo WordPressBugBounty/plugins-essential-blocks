@@ -46,6 +46,10 @@ export default function Shell({
     children,
 }) {
     const [collapsed, setCollapsed] = useSidebarState();
+    const freeVersion = window.EssentialBlocksLocalize?.eb_version;
+    const proVersion =
+        window.EssentialBlocksLocalize?.is_pro_active === "true" &&
+        window.EssentialBlocksProLocalize?.eb_pro_version;
 
     return (
         <>
@@ -82,6 +86,25 @@ export default function Shell({
                     </div>
                 </div>
             </div>
+            {/* Figma footer under the framed shell. */}
+            <footer className="eb-shell-footer">
+                <p className="eb-shell-footer__credit">
+                    {__("Powered by", "essential-blocks")}{" "}
+                    <span className="eb-shell-footer__brand">WPDeveloper</span>
+                </p>
+                <div className="eb-shell-footer__versions">
+                    <span className="eb-shell-footer__version">
+                        {__("Free Version", "essential-blocks")}
+                        <span className="eb-shell-footer__pill">{freeVersion}</span>
+                    </span>
+                    {proVersion && (
+                        <span className="eb-shell-footer__version">
+                            {__("Pro Version", "essential-blocks")}
+                            <span className="eb-shell-footer__pill">{proVersion}</span>
+                        </span>
+                    )}
+                </div>
+            </footer>
         </>
     );
 }

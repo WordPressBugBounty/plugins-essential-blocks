@@ -333,7 +333,7 @@ function Edit(props) {
                 <p>
                     To get started please add an Instagram Access Token{" "}
                     <ExternalLink
-                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-instagramToken`}
                     >
                         {__("here.", "essential-blocks")}
                     </ExternalLink>

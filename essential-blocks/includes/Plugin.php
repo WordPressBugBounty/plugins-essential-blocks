@@ -38,7 +38,7 @@ use EssentialBlocks\Utils\Helper;
 
 final class Plugin {
     use HasSingletone;
-    public $version = '6.5.5';
+    public $version = '6.6.0';
 
     public $admin;
     /**
@@ -245,9 +245,9 @@ final class Plugin {
         $this->define( 'EB_PATTERN', true );
 
         //Those flags needs to update if notice
-        $this->define( 'EB_PROMOTION_FLAG', 14 );
-        $this->define( 'EB_ADMIN_MENU_FLAG', 14 );
-        $this->define('EB_SHOW_WHATS_NEW_NOTICE', 1);
+        $this->define( 'EB_PROMOTION_FLAG', 15 );
+        $this->define( 'EB_ADMIN_MENU_FLAG', 15 );
+        $this->define('EB_SHOW_WHATS_NEW_NOTICE', 0);
 
         //Table Name constants
         global $wpdb;

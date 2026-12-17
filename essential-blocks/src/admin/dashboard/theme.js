@@ -1,7 +1,7 @@
 /**
- * Dashboard theme preference: "light" (default) or "dark".
- * Any other stored value (including the earlier "system") is treated as
- * "light". views/admin.php carries an inline copy of the read step so the
+ * Dashboard theme preference: "light" or "dark".
+ * With no saved choice (or any other stored value, including the earlier
+ * "system"), the OS setting (prefers-color-scheme) decides. views/admin.php carries an inline copy of the read step so the
  * theme is applied before first paint; keep the two in sync.
  *
  * The preference lives in localStorage only (per viewer, no backend).
@@ -19,21 +19,34 @@ const listeners = new Set();
 // Fallback when localStorage is unavailable: keep the choice for this page.
 let memoryPreference = null;
 
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+const osTheme = () =>
+    window.matchMedia && window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
+
 const normalize = (value) =>
     PREFERENCES.includes(value) ? value : "light";
 
 /**
- * Stored preference: "light" | "dark".
+ * Saved choice: "light" | "dark", or null when none is saved.
+ *
+ * @return {?string} Saved preference.
+ */
+const getSavedPreference = () => {
+    try {
+        const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+        return PREFERENCES.includes(stored) ? stored : null;
+    } catch (e) {
+        return memoryPreference;
+    }
+};
+
+/**
+ * Preference: the saved choice, else the OS setting.
  *
  * @return {string} Preference.
  */
-export const getThemePreference = () => {
-    try {
-        return normalize(window.localStorage.getItem(THEME_STORAGE_KEY));
-    } catch (e) {
-        return memoryPreference || "light";
-    }
-};
+export const getThemePreference = () => getSavedPreference() || osTheme();
 
 /**
  * Theme shown: "light" | "dark".
@@ -96,4 +109,14 @@ export const initTheme = () => {
             notify();
         }
     });
+
+    // Follow OS changes until the user picks a theme.
+    const media = window.matchMedia && window.matchMedia(DARK_QUERY);
+    if (media && media.addEventListener) {
+        media.addEventListener("change", () => {
+            if (!getSavedPreference()) {
+                notify();
+            }
+        });
+    }
 };

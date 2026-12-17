@@ -636,6 +636,91 @@ class Scripts
     }
 
     /**
+     * Newer free / Pro versions WordPress knows about (update_plugins
+     * transient), for the Dashboard version card. Empty string when the
+     * plugin is up to date or not installed.
+     *
+     * @return array { free: string, pro: string, url: string }
+     */
+    private static function get_plugin_updates() {
+        $updates  = get_site_transient( 'update_plugins' );
+        $response = ( is_object( $updates ) && isset( $updates->response ) && is_array( $updates->response ) ) ? $updates->response : [];
+
+        $newer = function ( $basename, $current ) use ( $response ) {
+            if ( ! $basename || empty( $response[ $basename ] ) ) {
+                return '';
+            }
+            $item = (object) $response[ $basename ];
+            $new  = isset( $item->new_version ) ? (string) $item->new_version : '';
+            return ( $new && version_compare( $new, (string) $current, '>' ) ) ? $new : '';
+        };
+
+        $pro_basename = defined( 'ESSENTIAL_BLOCKS_PRO_PLUGIN_BASENAME' ) ? ESSENTIAL_BLOCKS_PRO_PLUGIN_BASENAME : '';
+        $pro_version  = defined( 'ESSENTIAL_BLOCKS_PRO_VERSION' ) ? ESSENTIAL_BLOCKS_PRO_VERSION : '';
+
+        return [
+            'free' => $newer( ESSENTIAL_BLOCKS_PLUGIN_BASENAME, ESSENTIAL_BLOCKS_VERSION ),
+            'pro'  => $pro_version ? $newer( $pro_basename, $pro_version ) : '',
+            'url'  => current_user_can( 'update_plugins' ) ? admin_url( 'plugins.php?plugin_status=upgrade' ) : ''
+        ];
+    }
+
+    /**
+     * Elementor's tablet and mobile breakpoints, for the Settings tab's
+     * "Match Elementor" preset. Null when Elementor is not active.
+     *
+     * @return array|null { mobile: int, tablet: int }
+     */
+    private static function get_elementor_breakpoints() {
+        if ( ! did_action( 'elementor/loaded' ) || ! class_exists( '\Elementor\Plugin' ) ) {
+            return null;
+        }
+        try {
+            $manager = \Elementor\Plugin::$instance->breakpoints ?? null;
+            if ( ! $manager || ! method_exists( $manager, 'get_breakpoints' ) ) {
+                return null;
+            }
+            $breakpoints = $manager->get_breakpoints();
+            if ( empty( $breakpoints['mobile'] ) || empty( $breakpoints['tablet'] ) ) {
+                return null;
+            }
+            return [
+                'mobile' => (int) $breakpoints['mobile']->get_value(),
+                'tablet' => (int) $breakpoints['tablet']->get_value()
+            ];
+        } catch ( \Throwable $e ) {
+            return null;
+        }
+    }
+
+    /**
+     * Breakpoints of the active theme, when it exposes them.
+     *
+     * Only Astra for now: it publishes its widths through helper functions.
+     *
+     * @return array|null { name, mobile, tablet } or null.
+     */
+    private static function get_theme_breakpoints() {
+        if ( ! function_exists( 'astra_get_tablet_breakpoint' ) || ! function_exists( 'astra_get_mobile_breakpoint' ) ) {
+            return null;
+        }
+        try {
+            $tablet = (int) astra_get_tablet_breakpoint();
+            $mobile = (int) astra_get_mobile_breakpoint();
+            if ( $mobile < 1 || $tablet <= $mobile ) {
+                return null;
+            }
+            return [
+                'name'   => wp_get_theme( get_template() )->get( 'Name' ) ?: 'Astra',
+                'mobile' => $mobile,
+                'tablet' => $tablet
+            ];
+        } catch ( \Throwable $e ) {
+            return null;
+        }
+    }
+
+    /**
      * enqueue localize scripts
      *
      * @return void
@@ -717,7 +802,10 @@ class Scripts
                 'is_admin_user'            => current_user_can( 'manage_options' ) ? 'true' : 'false',
                 'is_tracking'              => Insights::get_is_tracking_allowed(),
                 'eb_user_type'             => get_option( 'essential_blocks_user_type' ),
-                'unfilteredFile'           => $this->isEnableUnfilteredFiles
+                'unfilteredFile'           => $this->isEnableUnfilteredFiles,
+                'elementorBreakpoints'     => self::get_elementor_breakpoints(),
+                'themeBreakpoints'         => self::get_theme_breakpoints(),
+                'pluginUpdates'            => self::get_plugin_updates()
              ];
 
             foreach ( self::EXTENSION_SETTINGS as $extension_setting ) {

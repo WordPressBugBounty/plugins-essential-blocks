@@ -1,9 +1,10 @@
-import { useEffect, useState } from "@wordpress/element";
+import { useCallback, useEffect, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 
 import { ReactComponent as ArrowRight } from "../icons/arrow-right.svg";
 import { ReactComponent as InfoIcon } from "../icons/info.svg";
 import { ReactComponent as CloseIcon } from "../icons/close.svg";
+import useEscape from "../useEscape";
 
 /**
  * GetStartedContent Components
@@ -20,6 +21,8 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
     const handleCollectModal = () => {
         setCollectModal(true);
     };
+    const closeCollectModal = useCallback(() => setCollectModal(false), []);
+    useEscape(collectModal, closeCollectModal);
 
     const handleTracking = (value) => {
         setTracking(value);
@@ -56,7 +59,7 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
                 <div className="eb-quick-setup-content">
                     <div className="get-started-intro-content eb-flex-column-center">
                         <a
-                            href="https://youtu.be/bgQJpgjz19s"
+                            href="https://youtu.be/4xGN84xXuZ4"
                             target="_blank"
                         >
                             <img
@@ -81,13 +84,13 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
                             )}
                             <ArrowRight />
                         </button>
-                        <span
+                        <button
                             className="skip-setup-btn"
                             type="button"
                             onClick={() => handleTracking(false)}
                         >
                             {__("Skip It", "essential-blocks")}
-                        </span>
+                        </button>
                     </div>
 
                     <p className="get-started-footer eb-flex-row-center">
@@ -105,21 +108,32 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
                                 "essential-blocks"
                             )}
                         </label>
-                        <span className="get-started-collect-info" onClick={handleCollectModal} >
+                        <button type="button" className="get-started-collect-info" onClick={handleCollectModal}>
                             {__("Find out what we collect?", "essential-blocks")}
-                        </span>
+                        </button>
                     </p>
                 </div >
             </div>
 
             {collectModal && (
                 <div className="option-modal collect-modal">
-                    <div className="option-modal__inner">
-                        <button className="close-btn" onClick={() => setCollectModal(false)} >
-                            <CloseIcon />
+                    <div
+                        className="option-modal__inner"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="eb-collect-modal-title"
+                    >
+                        <button
+                            type="button"
+                            className="close-btn"
+                            onClick={closeCollectModal}
+                            aria-label={__("Close", "essential-blocks")}
+                            autoFocus
+                        >
+                            <CloseIcon aria-hidden="true" focusable="false" />
                         </button>
                         <div className="option-modal-content">
-                            <h5 className="option-modal__title">
+                            <h5 className="option-modal__title" id="eb-collect-modal-title">
                                 {__("What We Collect?", "essential-blocks")}
                             </h5>
                             <p className="option-modal__content">

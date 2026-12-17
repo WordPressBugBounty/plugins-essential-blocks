@@ -10,7 +10,7 @@ import { useState } from "@wordpress/element";
 import { SecretField } from "../ui/Field";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
-import useSettingMutation from "../../hooks/useSettingMutation";
+import useSettingMutation, { settingValue } from "../../hooks/useSettingMutation";
 
 const OpenseaNft = (props) => {
     const { setTrigger, settingsKey, settingsData, setSettingsData } = props;
@@ -22,9 +22,10 @@ const OpenseaNft = (props) => {
     );
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const dirty = settingValue(apikey) !== settingValue(settingsData[settingsKey]);
 
     const handleClick = async () => {
-        if (saving) {
+        if (saving || !dirty) {
             return;
         }
         setError("");
@@ -69,7 +70,7 @@ const OpenseaNft = (props) => {
                     onChange={setApiKey}
                 />
 
-                <Button variant="primary" loading={saving} disabled={saving} onClick={handleClick}>
+                <Button variant="primary" loading={saving} disabled={saving || !dirty} onClick={handleClick}>
                     {saveBtnText}
                 </Button>
                 {error && (

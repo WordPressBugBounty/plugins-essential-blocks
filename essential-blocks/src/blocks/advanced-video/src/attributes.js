@@ -48,7 +48,7 @@ const attributes = {
     },
     videoURL: {
         type: "string",
-        default: "https://www.youtube.com/watch?v=EzPqSzadAkc",
+        default: "https://www.youtube.com/watch?v=jYteemp4PGU",
     },
     videoLinkYoutube: {
         type: "string",

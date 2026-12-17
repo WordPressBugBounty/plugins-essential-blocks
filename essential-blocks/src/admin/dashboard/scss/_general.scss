@@ -1,98 +1,127 @@
 // Dashboard home ------------------------------------------------------
+//
+// Figma Pro Dashboard 8321:65169 / Free Dashboard 8321:65912 (Light) and
+// 8321:79039 / 8321:79782 (Dark). Every size below comes from the layer
+// geometry in figma-notes/raw/light-section-8321-65154.xml. Fills, borders
+// and radii are not in that file: cards follow the measured Extension Card
+// (surface-default, 1px border-divider, radius-xl).
 
+// Content: Welcome, Stats, Bento and Resources, 16px apart (48 - 32 = 16).
 .eb-home {
-	&__main,
-	&__aside {
-		display: flex;
-		flex-direction: column;
-		gap: var(--eb-space-6);
-	}
-
-	&__aside {
-		gap: var(--eb-space-4);
-	}
-}
-
-.eb-status-card {
-	padding: var(--eb-space-6);
-
-	&__title {
-		color: var(--eb-text);
-		font-size: var(--eb-fs-lg);
-		font-weight: var(--eb-fw-bold);
-	}
-
-	&__grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--eb-space-4);
-
-		@include eb-mobile {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
-	&__item {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: var(--eb-space-4);
-		border-radius: var(--eb-radius-sm);
-		background: var(--eb-surface-subtle);
-	}
-
-	&__value {
-		color: var(--eb-text);
-		font-size: var(--eb-fs-2xl);
-		font-weight: var(--eb-fw-bold);
-		line-height: 1.2;
-	}
-
-	&__label {
-		color: var(--eb-text-muted);
-		font-size: var(--eb-fs-sm);
-	}
-
-	&__link {
-		margin-top: var(--eb-space-2);
-		color: var(--eb-primary-strong);
-		font-size: var(--eb-fs-sm);
-		font-weight: var(--eb-fw-medium);
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
-
-		&:focus-visible {
-			border-radius: 2px;
-			@include eb-focus-ring;
-		}
-	}
-}
-
-.eb-intro-block {
 	display: flex;
 	flex-direction: column;
-	gap: var(--eb-space-5);
+	gap: calc(var(--spacing) * 4);
+}
 
-	&__header {
+// Shared card shell.
+.eb-home-card {
+	position: relative;
+	box-sizing: border-box;
+	min-width: 0;
+	border: 1px solid var(--eb-border-divider);
+	border-radius: var(--radius-xl);
+	background: var(--eb-surface-default);
+	box-shadow: none;
+	color: var(--eb-text-secondary);
+	font-family: var(--eb-font-family);
+}
+
+// Welcome (8321:65186) ----------------------------------------------------
+// 16px card padding (Body at 1,17 inside a 1px border); Body 543 + 32 gap +
+// video 500. Inside Body the Card Header sits 32px in and 16px down.
+.eb-home-welcome {
+	display: flex;
+	gap: calc(var(--spacing) * 8);
+	padding: calc(var(--spacing) * 4);
+
+	// Body and video share the width in the Figma ratio (543 : 500), so the
+	// text column doesn't take all the extra space on wide screens.
+	&__body {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--eb-space-4);
+		flex: 543 1 0;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 8); // Card Header bottom 211 → Actions 243.
+		min-width: 0;
+		padding: calc(var(--spacing) * 4) 0 0 calc(var(--spacing) * 8);
 	}
 
-	&__text {
-		margin-top: var(--eb-space-1);
-		color: var(--eb-text-muted);
+	// Title (26px) → first line 16px below.
+	&__title {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h3);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-heading);
 	}
 
+	// Checklist (8321:65190): 16px under the title; lines 21px, 12px apart
+	// (33 - 21); 18px circle-check, text 26px in (8px gap).
+	&__list {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 3);
+		margin: calc(var(--spacing) * 4) 0 0;
+		padding: 0;
+		list-style: none;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+
+		li {
+			display: flex;
+			gap: calc(var(--spacing) * 2);
+			margin: 0;
+
+			// Icon colour not in the XML (Unverified): icon-secondary.
+			&::before {
+				content: "";
+				flex: 0 0 18px;
+				width: 18px;
+				height: 18px;
+				margin-top: 1.5px;
+				background-color: var(--eb-icon-secondary);
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M9 12l2 2l4 -4'/%3E%3C/svg%3E") center / contain no-repeat;
+			}
+		}
+	}
+
+	// Two Buttons (h36), 8px apart (143 - 135).
 	&__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--eb-space-2);
+		gap: calc(var(--spacing) * 2);
+	}
+
+	// "Video · Overview" 500×319, play button 56 (24 icon + 16 padding).
+	&__video.eb-admin-video-block {
+		flex: 500 1 0;
+		min-width: 0;
+		align-self: flex-start;
+		aspect-ratio: 500 / 319;
+		border-radius: var(--radius-md);
+
+		.react-player__preview,
+		iframe {
+			border-radius: var(--radius-md);
+		}
+
+		.react-player__preview img {
+			padding: calc(var(--spacing) * 4);
+			background: var(--eb-surface-default);
+		}
+	}
+
+	@include eb-down-1279 {
+		flex-direction: column;
+
+		&__body {
+			padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) 0;
+		}
+
+		&__video.eb-admin-video-block {
+			flex-basis: auto;
+			align-self: stretch;
+		}
 	}
 }
 
@@ -104,6 +133,13 @@
 
 	.react-player__preview {
 		border-radius: var(--eb-radius-sm);
+
+		// The block clips overflow, so an outer ring would be cut off: draw
+		// it inside the poster edge, in the same colour as the button ring.
+		&:focus-visible {
+			outline: 2px solid var(--eb-focus-ring-color);
+			outline-offset: -4px;
+		}
 
 		img {
 			width: 24px;
@@ -119,119 +155,977 @@
 	}
 }
 
-.eb-resource-card {
-	padding: var(--eb-space-5);
+// Intro video play button: 62×62 in total. The 50px button sits on a
+// soft white ring that gently breathes (scale only, colour stays put) and
+// never grows past 62px. Static when the user prefers reduced motion.
+.eb-play-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 62px;
+	height: 62px;
+	border-radius: 50%;
+
+	&::before {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.45);
+		content: "";
+		pointer-events: none;
+		animation: eb-play-bubble 1.8s ease-in-out infinite alternate;
+	}
+
+	// 24px icon + 13px padding = 50px button, leaving a 6px ring.
+	.eb-home-welcome__video .react-player__preview & img,
+	img {
+		position: relative;
+		z-index: 1;
+		box-sizing: content-box;
+		display: block;
+		width: 24px;
+		height: 24px;
+		padding: 13px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&::before {
+			animation: none;
+		}
+	}
 }
 
-.changelog-block {
-	// Sits after .eb-home (outside the column grid), full width.
-	.eb-home-page > & {
-		margin-top: var(--eb-space-6);
+@keyframes eb-play-bubble {
+	from {
+		transform: scale(0.88);
 	}
 
-	.changelog-heading {
-		margin: 0;
+	to {
+		transform: scale(1);
+	}
+}
+
+// Stats (8321:65732) ------------------------------------------------------
+// 3 cards (353.67 wide) 16px apart. Card: 16px padding inside a 1px border,
+// 60px avatar, 16px gap, text (22px subtitle, 8px gap, 31px title).
+.eb-home-stats__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: calc(var(--spacing) * 4);
+
+	// Three cards no longer fit their values at WP's mobile width.
+	@include eb-down-782 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.eb-stat-card {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--spacing) * 4);
+	padding: calc(var(--spacing) * 4);
+
+	// 1024–1279: WP menu and our sidebar leave ~220px per card; a smaller
+	// avatar keeps "73/73" and the version rows on one line.
+	@include eb-down-1279 {
+		gap: calc(var(--spacing) * 3);
+		padding: calc(var(--spacing) * 3);
+
+		.eb-stat-card__avatar {
+			flex-basis: 40px;
+			width: 40px;
+			height: 40px;
+
+			svg,
+			img {
+				width: 24px;
+				height: 24px;
+			}
+		}
 	}
 
-	.changelog-header {
-		display: flex;
+	&__avatar {
+		display: inline-flex;
+		flex: 0 0 60px;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--eb-space-4);
-		width: 100%;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--eb-text);
-		font-family: inherit;
-		font-size: var(--eb-fs-lg);
-		font-weight: var(--eb-fw-medium);
-		line-height: var(--eb-lh-heading);
-		text-align: left;
-		cursor: pointer;
+		justify-content: center;
+		width: 60px;
+		height: 60px;
+		// Rounded tile (Figma screenshot); radius Unverified.
+		border-radius: var(--radius-md);
+		background: var(--eb-brand-primary-subtle);
+		color: var(--eb-icon-brand);
+
+		// 32px icon (Avatar › Frame 14,14 32×32).
+		svg,
+		img {
+			display: block;
+			width: 32px;
+			height: 32px;
+		}
+	}
+
+	&__text {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 2);
+		min-width: 0;
+	}
+
+	// Subtitle: Paragraph 2 (14px) on the 22px line from the XML.
+	&__label {
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: 22px;
+	}
+
+	// Title: 31px line → H2 (24 / 600 / 1.3).
+	&__value {
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h2);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-heading);
+		white-space: nowrap;
+	}
+
+	// The card's action link covers the whole card.
+	&__link {
+		position: absolute;
+		inset: -1px;
+		border-radius: var(--radius-xl);
 
 		&:focus-visible {
-			border-radius: var(--eb-radius-sm);
 			@include eb-focus-ring;
 		}
 	}
 
-	.changelog-toggle-icon {
-		display: inline-flex;
-		flex-shrink: 0;
-		align-items: center;
-		justify-content: center;
-		width: 36px;
-		height: 36px;
-		border: 1px solid var(--eb-primary);
-		border-radius: var(--eb-radius-sm);
-		background: var(--eb-primary-soft);
-		color: var(--eb-primary-strong);
-		font-size: 20px;
-		line-height: 1;
+	&:has(.eb-stat-card__link:hover) {
+		border-color: var(--eb-border-default);
 	}
+}
 
-	.changelog-details[hidden] {
-		display: none;
+// Version card: free only = "Free version" + number + status; with Pro =
+// one row per plugin (label, version, status).
+.eb-stat-card .eb-version-single {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--spacing) * 2);
+
+	.eb-badge {
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
 	}
+}
 
-	.changelog-details {
-		display: flex;
-		margin-top: var(--eb-space-4);
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 20px;
+.eb-stat-card .eb-version-rows {
+	gap: calc(var(--spacing) * 1.5);
+}
 
-		.changelog-wrapper {
-			width: calc(50% - 10px);
-			min-width: min(350px, 100%);
-		}
+// Flex, not a fixed grid: when the card is narrow the status badge wraps
+// under the version instead of running past the card edge.
+.eb-version-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+	min-width: 0;
 
-		.eb_all_changelog_btn {
-			width: 100%;
-			text-align: center;
-		}
-
-
-	}
-
-	.changelog-title {
-		color: var(--eb-text);
-		font-size: 16px;
-		line-height: 28px;
-		font-weight: 600;
-		letter-spacing: 0.5px;
-		text-transform: uppercase;
-		margin-top: 15px;
-		margin-bottom: 10px;
-	}
-
-	.changelog-date {
-		margin-left: 10px;
-		background: var(--eb-surface-subtle);
+	&__label {
+		flex: 0 0 auto;
+		min-width: 40px;
 		color: var(--eb-text-secondary);
-		padding: 2px 10px;
-		line-height: 1;
-		font-size: 14px;
-		border-radius: 3px;
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
 	}
 
-	.changelog-content {
-		list-style: disc;
-		margin-left: 15px;
-		color: var(--eb-text-muted);
-		font-size: 15px;
-		line-height: 26px;
-		font-weight: 400;
-		margin-top: 0;
-		margin-bottom: 30px;
+	&__value {
+		white-space: nowrap;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h5);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-title);
+		font-variant-numeric: tabular-nums;
+	}
 
-		li:not(:last-child) {
-			margin-bottom: 12px;
+	// Sits above the card's stretched link so it stays clickable.
+	&__update {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+		border-radius: var(--radius-full);
+		background: var(--eb-brand-primary-subtle);
+		color: var(--eb-brand-link);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+		text-decoration: none;
+		white-space: nowrap;
+
+		&:is(a):hover {
+			text-decoration: underline;
+		}
+
+		&:focus-visible {
+			@include eb-focus-ring;
 		}
 	}
 }
 
+.eb-version-single .eb-version-row__update {
+	font-size: var(--eb-font-size-label);
+}
+
+// Bento B (8321:65760) ----------------------------------------------------
+// What's new 723 + 16 gap + side card 354.
+.eb-home-bento {
+	display: flex;
+	align-items: stretch;
+	gap: calc(var(--spacing) * 4);
+
+	> .changelog-block {
+		flex: 723 1 0;
+	}
+
+	&__aside {
+		display: flex;
+		flex: 354 1 0;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 4);
+		min-width: 0;
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	@include eb-down-1279 {
+		flex-direction: column;
+
+		> .changelog-block,
+		&__aside {
+			flex: 0 0 auto;
+		}
+	}
+}
+
+// What's new card: 24px padding, title (26px) → list 16px, version groups
+// 20px apart, badge row → lines 8px, lines 12px apart, button 24px below.
+.changelog-block {
+	padding: calc(var(--spacing) * 6);
+
+	// Heading (8321:66514): 26px line → H3.
+	.changelog-heading {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h3);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-heading);
+	}
+
+	// Groups 16px under the heading (42 - 26), 20px apart (104 - 84);
+	// the button 24px below the last group (150 - 126).
+	.changelog-details {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 5);
+		margin-top: calc(var(--spacing) * 4);
+	}
+
+	.changelog-wrapper {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: calc(var(--spacing) * 2);
+	}
+
+	// Version row: the title text is the Figma Badge (free = Success, Pro =
+	// Warning, from the screenshot; Unverified); the date sits 8px to the
+	// right of the pill as a Label. Markup is release-script owned, so the
+	// date span is moved out of the pill with positioning, not markup.
+	.changelog-title {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		margin: 0;
+		padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+		border-radius: var(--radius-full);
+		background: var(--eb-status-success-surface);
+		color: var(--eb-status-success-text);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+		letter-spacing: normal;
+		text-transform: none;
+	}
+
+	// Pro changelog (eb_admin_general_changelog) follows the free one.
+	.changelog-wrapper ~ .changelog-wrapper .changelog-title {
+		background: var(--eb-status-warning-surface);
+		color: var(--eb-status-warning-text);
+	}
+
+	.changelog-date {
+		position: absolute;
+		top: 50%;
+		left: calc(100% + var(--spacing) * 2);
+		margin: 0;
+		padding: 0;
+		background: none;
+		color: var(--eb-text-muted);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+		white-space: nowrap;
+		transform: translateY(-50%);
+	}
+
+	// Lines: 18px check icon, 8px gap (26 - 18), 21px P2 text, 12px apart.
+	.changelog-content {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-regular);
+		line-height: var(--eb-line-height-body);
+
+		// Icon is positioned so the prefix and the rest of the line stay one
+		// inline run (a flex row put a gap after the bold prefix).
+		li {
+			position: relative;
+			margin: 0;
+			padding-left: calc(18px + var(--spacing) * 2);
+
+			// Free and Pro lists show their first 3 lines; the rest are on
+			// "View full changelog". Markup is release-script owned, so CSS.
+			&:nth-child(n + 4) {
+				display: none;
+			}
+
+			// tabler circle-check, tinted through the mask.
+			&::before {
+				content: "";
+				position: absolute;
+				top: 1.5px;
+				left: 0;
+				width: 18px;
+				height: 18px;
+				// Figma: grey check (sampled #636e81 → icon-muted).
+				background-color: var(--eb-icon-muted);
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M9 12l2 2l4 -4'/%3E%3C/svg%3E") center / contain no-repeat;
+			}
+		}
+
+		// Figma: "Improved:" / "Fixed:" in text-primary, semibold (wrapped
+		// by TabGeneral.js).
+		.changelog-prefix {
+			color: var(--eb-text-primary);
+			font-weight: var(--eb-font-weight-semibold);
+		}
+	}
+
+	// Figma "View full changelog" (8321:66549): Secondary button, 36px tall,
+	// fill sampled #edf0f3 (surface-muted) with a 1px #dfe3ea (border-default)
+	// edge, text-primary CTA label, no shadow.
+	.eb_all_changelog_btn {
+		margin-top: var(--spacing);
+		text-align: left;
+
+		.eb-btn {
+			min-height: 36px;
+			padding: 0 calc(var(--spacing) * 4);
+			border-color: var(--eb-border-default);
+			background-color: var(--eb-surface-muted);
+			box-shadow: none;
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-cta);
+			font-weight: var(--eb-font-weight-medium);
+
+			&:hover {
+				background-color: var(--eb-border-default); // Figma Secondary hover
+				color: var(--eb-text-primary);
+			}
+
+			// box-shadow: none above beats the shared .eb-btn ring.
+			&:focus-visible {
+				@include eb-focus-ring;
+			}
+		}
+	}
+}
+
+// Side card: license (Pro) -------------------------------------------------
+// Figma "License · Manage" (8321:65807): 24px padding, 64px icon centered,
+// 20px gap, title (26) → description 8px, 20px → key box (h40), 12px →
+// full-width button (h36). Pro renders this markup; only its layout is
+// adapted to the narrow column here.
+.eb-home-bento__aside {
+	.eb-dash-license-slot {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 4);
+
+		&:empty,
+		> :empty {
+			display: none;
+		}
+
+		.mb30 {
+			margin-bottom: 0;
+		}
+	}
+
+	.eb-admin-block {
+		padding: calc(var(--spacing) * 6);
+		border-color: var(--eb-border-divider);
+		border-radius: var(--radius-xl);
+		box-shadow: none;
+	}
+
+	.wpdeveloper-licensing-wrapper {
+		.wpdeveloper-licensing-header-area {
+			flex-direction: column;
+			gap: calc(var(--spacing) * 5);
+
+			.wpdeveloper-licensing-toggle {
+				width: 100%;
+				justify-content: center;
+			}
+		}
+
+		.wpdeveloper-licensing-header-wrapper {
+			flex-direction: column;
+			align-items: center;
+			gap: calc(var(--spacing) * 5);
+			text-align: center;
+		}
+
+		.wpdeveloper-licensing-header-icon {
+			flex: 0 0 64px;
+			width: 64px;
+			height: 64px;
+		}
+
+		.wpdeveloper-licensing-header-title {
+			margin: 0 0 calc(var(--spacing) * 2);
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-h3);
+			line-height: var(--eb-line-height-heading);
+			text-align: center;
+		}
+
+		.wpdeveloper-licensing-header-description {
+			margin: 0;
+			color: var(--eb-text-secondary);
+			font-size: var(--eb-font-size-paragraph-2);
+			line-height: var(--eb-line-height-body);
+		}
+
+		.wpdeveloper-licensing-instructions {
+			width: 100%;
+		}
+
+		.wpdeveloper-licensing-form-wrapper {
+			margin-top: calc(var(--spacing) * 5);
+
+			// Pro hides the key icon on narrow screens too.
+			> .wpdeveloper-licensing-activation-wrapper > svg {
+				display: none;
+			}
+
+			.wpdeveloper-licensing-activation-wrapper {
+				flex-direction: column;
+				align-items: stretch;
+				gap: calc(var(--spacing) * 3);
+			}
+
+			.wpdeveloper-licensing-form-input-wrapper .wpdeveloper-licensing-form-input {
+				height: 40px;
+				padding: 0 calc(var(--spacing) * 3);
+				font-size: var(--eb-font-size-paragraph-2);
+			}
+
+			.wpdeveloper-licensing-form-button-wrapper {
+				position: static;
+
+				.wpdeveloper-licensing-form-button {
+					width: 100%;
+				}
+			}
+		}
+	}
+
+	// "Manage License" strip (eb_bottom_manage_license).
+	.manage-license-wrap {
+		flex-direction: column;
+		align-items: stretch;
+		gap: calc(var(--spacing) * 4);
+		margin-top: 0;
+		text-align: center;
+
+		.manage-license-title {
+			flex-direction: column;
+
+			h5 {
+				margin: 0;
+				color: var(--eb-text-primary); // Pro hardcodes #211c70
+				font-size: var(--eb-font-size-h5);
+				line-height: var(--eb-line-height-title);
+			}
+		}
+	}
+}
+
+// Pro licensing markup ships hardcoded colours (#fff1f3 box and icon,
+// #2673ff button, #6a72a5 text). Re-tint them with tokens inside the
+// dashboard aside only. No Figma design for the unactivated state (ui/ux.md
+// OQ-17): layout and content stay, colours are Unverified.
+.eb-settings-wrap .eb-home-bento__aside .wpdeveloper-licensing-wrapper {
+	p,
+	.wpdeveloper-licensing-header-description {
+		color: var(--eb-text-secondary);
+	}
+
+	// Figma "License · Manage" icon: 64px rounded tile, 32px brand icon.
+	.wpdeveloper-licensing-header-icon {
+		border-radius: var(--radius-lg);
+		background: var(--eb-brand-primary-subtle);
+
+		svg {
+			width: 32px;
+			height: 32px;
+		}
+
+		svg path {
+			fill: var(--eb-icon-brand);
+		}
+	}
+
+	// "How to get license key?": brand link, P2.
+	.wpdeveloper-licensing-toggle {
+		align-items: center;
+		gap: var(--spacing);
+		color: var(--eb-brand-link);
+		font-size: var(--eb-font-size-paragraph-2);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-body);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		svg {
+			width: 16px;
+			margin-left: 0;
+		}
+	}
+
+	// Figma: key field (h40) and full-width button (h36) 12px apart, no box.
+	.wpdeveloper-licensing-form-wrapper {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+
+	.wpdeveloper-licensing-form-input {
+		border-color: var(--eb-border-default);
+		border-radius: var(--radius-md);
+		background: var(--eb-surface-default);
+		color: var(--eb-text-primary);
+	}
+
+	.wpdeveloper-licensing-form-button {
+		height: 36px;
+		border-radius: var(--radius-md);
+		background: var(--eb-brand-primary);
+		color: var(--eb-text-on-brand);
+		font-weight: var(--eb-font-weight-medium);
+
+		&.disabled {
+			background: var(--eb-brand-primary);
+			opacity: 0.5;
+		}
+	}
+
+	.wpdeveloper-licensing-instructions li {
+		background: var(--eb-surface-subtle);
+
+		&::before {
+			background: var(--eb-brand-primary-subtle);
+			color: var(--eb-brand-link);
+		}
+
+		a,
+		strong {
+			color: var(--eb-brand-link);
+		}
+	}
+}
+
+// License, active state (Figma "License · Manage" 8321:65807, user screenshot).
+// Pro renders the markup (ActiveHeading + Form); this only restyles it:
+// - purple glow on the card, purple gradient tile with a white key
+//   (lucide key-round, in the DS) instead of Pro's green lock,
+// - masked key in a 40px bordered box with the "Activated" badge at its
+//   right end, full-width outline button (Pro's Deactivate keeps its action).
+// Copy is Pro's own ("You Have Activated…", "Deactivate"): OQ-24.
+// Colours sampled from the screenshot (Unverified): glow #e6d1fd → white,
+// tile #9f87f2 → #6e44df, key box border #dce0e6, badge #e5fff2.
+.eb-settings-wrap .eb-home-bento__aside .wpdeveloper-licensing-wrapper:has(.wpdeveloper-licensing-header-area.activated) {
+	position: relative;
+	background:
+		linear-gradient(180deg, color-mix(in srgb, var(--eb-brand-primary) 16%, transparent), transparent 60%),
+		var(--eb-surface-default);
+
+	.wpdeveloper-licensing-header-icon {
+		position: relative;
+		border-radius: var(--radius-xl);
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--eb-brand-primary) 60%, #ffffff),
+			var(--eb-brand-primary)
+		);
+
+		svg {
+			display: none;
+		}
+
+		&::after {
+			content: "";
+			width: 32px;
+			height: 32px;
+			background-color: var(--eb-icon-on-brand);
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z'/%3E%3Ccircle cx='16.5' cy='7.5' r='.5' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+		}
+	}
+
+	// "Activated" badge: 26px, success colours, pinned to the right end of the
+	// key box (card padding 24 + button 36 + gap 12 + (40 - 26) / 2 = 79).
+	.label {
+		position: absolute;
+		right: calc(var(--spacing) * 6 + 7px);
+		bottom: 79px;
+		z-index: 1;
+		box-sizing: border-box;
+		height: 26px;
+		margin: 0;
+		padding: 0 calc(var(--spacing) * 2) 0 var(--spacing);
+		border-radius: var(--radius-sm);
+		background: var(--eb-status-success-surface);
+		color: var(--eb-status-success-text);
+		font-size: var(--eb-font-size-label);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: 26px;
+
+		svg path {
+			fill: var(--eb-icon-success);
+		}
+	}
+
+	.wpdeveloper-licensing-form-wrapper.activated {
+		background: none;
+
+		.wpdeveloper-licensing-form-input {
+			height: 40px;
+			padding: 0 112px 0 calc(var(--spacing) * 4);
+			border: 1px solid var(--eb-border-default);
+			border-radius: var(--radius-md);
+			background: var(--eb-surface-default);
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-label);
+			font-weight: var(--eb-font-weight-medium);
+			-webkit-text-fill-color: var(--eb-text-primary);
+			opacity: 1;
+		}
+
+		.wpdeveloper-licensing-form-button {
+			height: 36px;
+			border: 1px solid var(--eb-border-default);
+			background: var(--eb-surface-default) !important; // Pro sets #c01048 !important
+			color: var(--eb-text-primary);
+			font-size: var(--eb-font-size-cta);
+			font-weight: var(--eb-font-weight-medium);
+
+			&:hover {
+				background: var(--eb-surface-muted) !important;
+			}
+		}
+	}
+}
+
+// Side card: Pro teaser (Free) ---------------------------------------------
+// Figma 8321:66550: 24px padding, 64px icon centered (38.4 crown), 20px gap,
+// title (26) → list 12px, rows 22px tall 8px apart (20px icon, 8px gap,
+// P2 text), list → full-width CTA (h36) 20px. Title alignment and the
+// text colour are not in the XML (Unverified: centred, text-secondary).
+.pro-teaser-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(var(--spacing) * 5);
+	padding: calc(var(--spacing) * 6);
+	// Figma "Gradient 1/2": warm orange glow from the top edge, fading to the
+	// card surface (sampled #ffc09b → #ffffff over ~80px). Values Unverified.
+	background:
+		// Softer in dark mode (--eb-teaser-glow), so the card doesn't turn brown.
+		radial-gradient(130% 130px at 50% 0, var(--eb-teaser-glow), transparent),
+		var(--eb-surface-default);
+
+	// Figma icon tile: rounded square, orange gradient (#ffb57f → #ff9751),
+	// white 38.4px crown.
+	.pro-teaser-icon {
+		display: flex;
+		flex: 0 0 64px;
+		align-items: center;
+		justify-content: center;
+		width: 64px;
+		height: 64px;
+		border-radius: var(--radius-xl);
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--eb-accent-orange) 75%, #ffffff),
+			var(--eb-accent-orange)
+		);
+
+	}
+
+	// Figma crown fi_6941697 (icons/crown-pro.svg), white: 38.4px in the
+	// tile, 18px in the CTA.
+	.pro-teaser-crown {
+		display: inline-block;
+		flex: 0 0 auto;
+		width: 38.4px;
+		height: 38.4px;
+		background-color: var(--eb-icon-on-brand);
+		mask: url("../icons/crown-pro.svg") center / contain no-repeat;
+
+		&--sm {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	.pro-teaser-content {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+	}
+
+	.pro-teaser-title {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h3);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-heading);
+		text-align: center;
+	}
+
+	// Figma teaser description under the title.
+	.pro-teaser-description {
+		margin: calc(var(--spacing) * 2) 0 0;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+		text-align: center;
+	}
+
+	.pro-teaser-list {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 2);
+		margin: calc(var(--spacing) * 3) 0 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: calc(var(--spacing) * 2);
+			min-height: 22px;
+			margin: 0;
+			color: var(--eb-text-secondary);
+			font-size: var(--eb-font-size-paragraph-2);
+			line-height: var(--eb-line-height-body);
+
+			.pro-teaser-list__icon {
+				flex: 0 0 20px;
+				width: 20px;
+				height: 20px;
+			}
+		}
+	}
+
+	// Row icons: 20px thin line icons in one grey (sampled #949ca9 on
+	// anti-aliased 1.5px strokes → icon-muted).
+	// 20px slot (XML), ~16px art as in the Figma screenshot.
+	.pro-teaser-list__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--eb-icon-muted);
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+
+	// CTA (8321:66614): full width, 18px crown 8px before the label.
+	.teaser-cta {
+		display: flex;
+		margin-top: calc(var(--spacing) * 5);
+
+		// Figma CTA: orange fill (sampled #ff8a3e → accent-orange), white
+		// crown and label.
+		.eb-btn {
+			box-sizing: border-box; // width 100% includes the padding
+			justify-content: center;
+			width: 100%;
+			border-color: var(--eb-accent-orange);
+			background: var(--eb-accent-orange);
+			color: var(--eb-text-on-brand) !important;
+
+			&:hover,
+			&:focus {
+				border-color: var(--eb-accent-orange);
+				background: var(--eb-accent-orange);
+				filter: brightness(0.94);
+			}
+		}
+
+
+	}
+}
+
+// Resources (8321:65838) ---------------------------------------------------
+// 4 cards 16px apart. Card: 20px padding inside a 1px border, 32px tinted
+// icon tile, 16px gap, title → description 6px, link pinned to the bottom,
+// at least 24px below the text.
+.eb-home-resources {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: calc(var(--spacing) * 4);
+
+	@include eb-down-1279 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@include eb-mobile {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.eb-resource-card {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--spacing) * 4);
+	padding: calc(var(--spacing) * 5);
+
+	// 32px tinted tile, 18px icon; colour set per card below.
+	&__avatar {
+		display: inline-flex;
+		flex: 0 0 32px;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: var(--radius-md);
+		background: var(--eb-res-bg);
+		color: var(--eb-res-fg);
+	}
+
+	&--review {
+		--eb-res-bg: var(--eb-res-orange-bg);
+		--eb-res-fg: var(--eb-res-orange-fg);
+	}
+
+	&--support {
+		--eb-res-bg: var(--eb-res-green-bg);
+		--eb-res-fg: var(--eb-res-green-fg);
+	}
+
+	&--docs {
+		--eb-res-bg: var(--eb-res-purple-bg);
+		--eb-res-fg: var(--eb-res-purple-fg);
+	}
+
+	&--community {
+		--eb-res-bg: var(--eb-res-blue-bg);
+		--eb-res-fg: var(--eb-res-blue-fg);
+	}
+
+	&__body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+
+	// 16 / 600 / 1.5.
+	&__title {
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h5);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-body);
+	}
+
+	// 14 / 400 / 1.5, 24px above the link.
+	&__text {
+		margin: calc(var(--spacing) * 1.5) 0 calc(var(--spacing) * 6);
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
+	}
+
+	// Underlined text link + 14px arrow-up-right, 4px apart; brand on hover.
+	&__link {
+		display: inline-flex;
+		align-items: center;
+		gap: calc(var(--spacing) * 1);
+		align-self: flex-start;
+		margin-top: auto;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-cta);
+		font-weight: var(--eb-font-weight-medium);
+		line-height: var(--eb-line-height-cta);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		transition: color var(--eb-transition);
+
+		svg {
+			flex-shrink: 0;
+			transition: transform var(--eb-transition);
+		}
+
+		&:hover,
+		&:focus {
+			color: var(--eb-brand-link);
+		}
+
+		&:hover svg {
+			transform: translate(1px, -1px);
+		}
+
+		&:focus-visible {
+			border-radius: 2px;
+			@include eb-focus-ring;
+		}
+	}
+}
+
+// Shared by the Templates tab.
 .eb-install-button {
 	display: flex;
 	align-items: center;
@@ -240,152 +1134,5 @@
 	.eb-install-loader {
 		height: 25px;
 		margin-right: 10px;
-	}
-}
-
-.pro-teaser-block {
-	gap: 20px;
-	// align-items: center;
-	position: relative;
-
-	.pro-teaser-icon {
-		width: 71px;
-		height: 71px;
-		background: var(--eb-pro-soft);
-		border-radius: 50%;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		flex: 0 0 71px;
-	}
-
-	.pro-teaser-content {
-		width: 80%;
-	}
-
-	.pro-teaser-title {
-		font-weight: 700;
-		font-size: 24px;
-		line-height: 1.5rem;
-		color: var(--eb-text);
-		margin-bottom: 8px;
-	}
-
-	.pro-teaser-description {
-		line-height: 1.5rem;
-		color: var(--eb-text-muted);
-		font-weight: 400;
-		font-size: 16px;
-		margin-bottom: 20px;
-		padding-right: 20%;
-
-		@media all and (max-width: 767px) {
-			padding-right: 0;
-		}
-	}
-
-	.teaser-box {
-		display: flex;
-
-		.teaser-img {
-			height: auto;
-		}
-
-		.teaser-img--dark {
-			display: none;
-		}
-
-		@media all and (max-width: 767px) {
-			flex-direction: column;
-			gap: 20px;
-		}
-
-		img {
-			max-width: 100%;
-			margin: 0;
-		}
-	}
-
-	.teaser-cta {
-		display: inline-grid;
-		position: absolute;
-		bottom: 38px;
-		right: 38px;
-
-		@media all and (max-width: 767px) {
-			position: relative;
-			right: 0;
-			bottom: 0;
-
-			img {
-				display: none;
-			}
-		}
-
-		img {
-			margin: 0 auto 30px 10px;
-		}
-	}
-}
-
-// Pro teaser artwork: swap to the dark version in dark mode.
-.eb-settings-wrap[data-eb-theme="dark"] .pro-teaser-block .teaser-box {
-	.teaser-img--light {
-		display: none;
-	}
-
-	.teaser-img--dark {
-		display: block;
-	}
-}
-
-// Dashboard: one column (≤1280px), sections in plan order.
-// Dashboard: one column; from 1600px a main column plus a sticky side
-// column with the help links, so wide screens have no empty strip.
-.eb-home.eb-home--stack {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--eb-space-6);
-	align-items: start;
-
-	@media all and (min-width: 1600px) {
-		grid-template-columns: minmax(0, 1fr) 320px;
-
-		.eb-home__aside {
-			position: sticky;
-			top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--eb-header-offset, 0px) + var(--eb-space-6));
-		}
-
-		.eb-home__aside .eb-home__resources {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.eb-home__aside .eb-resource-card {
-			padding: var(--eb-space-4);
-		}
-	}
-
-	.eb-home__resources {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: var(--eb-space-4);
-	}
-
-	.eb-dash-license-slot {
-		display: flex;
-		flex-direction: column;
-		gap: var(--eb-space-4);
-
-		&:empty {
-			display: none;
-		}
-
-		> .mb30 {
-			margin-bottom: 0;
-		}
-
-		> :empty {
-			display: none;
-		}
 	}
 }

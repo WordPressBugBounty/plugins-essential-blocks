@@ -104,8 +104,17 @@
 		border-radius: 5px 5px 0 0;
 	}
 
+	// Block-level: it wraps the thumbnail and name, and an inline <a> drew the
+	// focus ring as broken fragments at the corners of its line boxes.
 	a {
+		display: block;
+		border-radius: 5px;
 		text-decoration: none;
+
+		&:focus-visible {
+			border-radius: 5px;
+			@include eb-focus-ring;
+		}
 	}
 
 	h4,

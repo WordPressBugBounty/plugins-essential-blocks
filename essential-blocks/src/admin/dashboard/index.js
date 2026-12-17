@@ -27,6 +27,7 @@ import { SettingsProvider } from "./context/SettingsContext";
 import { ToastProvider } from "./context/ToastContext";
 import { BlocksProvider } from "./components/blocks/BlocksContext";
 import { ConfirmProvider } from "./components/ui/ConfirmDialog";
+import { blockPopState } from "./hooks/useUnsavedGuard";
 
 import "./scss/index.scss";
 
@@ -89,7 +90,13 @@ const EssentialAdmin = () => {
     const [tabState, setTabState] = useState(() => getTabFromUrl(menuList));
 
     useEffect(() => {
-        const onPopState = () => setTabState(getTabFromUrl(menuList));
+        const onPopState = (event) => {
+            // A form with unsaved changes may keep the user on its tab.
+            if (blockPopState(event)) {
+                return;
+            }
+            setTabState(getTabFromUrl(menuList));
+        };
         window.addEventListener("popstate", onPopState);
         return () => window.removeEventListener("popstate", onPopState);
     }, [menuList]);

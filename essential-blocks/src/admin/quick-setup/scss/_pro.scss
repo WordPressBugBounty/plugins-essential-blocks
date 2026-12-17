@@ -113,6 +113,20 @@
 				box-sizing: border-box;
 			}
 
+			// Five 78px tiles overflowed a 375px screen: fewer, flexible columns.
+			@media all and (max-width: 600px) {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				padding: 16px;
+			}
+
+			@media all and (max-width: 420px) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+
+				.eb-pro-block {
+					padding: 14px;
+				}
+			}
+
 			.eb-pro-block {
 				text-decoration: none;
 				position: relative;

@@ -235,7 +235,8 @@
 		clip: auto;
 		border-radius: var(--eb-radius-sm);
 		background: var(--eb-surface);
-		color: var(--eb-primary-strong);
+		// brand-link, not primary-strong: that is 3.1:1 on the dark surface.
+		color: var(--eb-brand-link);
 		box-shadow: var(--eb-focus-ring);
 	}
 }

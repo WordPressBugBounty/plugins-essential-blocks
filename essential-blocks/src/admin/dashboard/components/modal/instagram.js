@@ -11,7 +11,7 @@ import { useState } from "@wordpress/element";
 import { SecretField } from "../ui/Field";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
-import useSettingMutation from "../../hooks/useSettingMutation";
+import useSettingMutation, { settingValue } from "../../hooks/useSettingMutation";
 
 const Instagram = (props) => {
     const { setTrigger, settingsKey, settingsData, setSettingsData } = props;
@@ -22,9 +22,10 @@ const Instagram = (props) => {
     );
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+    const dirty = settingValue(apikey) !== settingValue(settingsData[settingsKey]);
 
     const handleClick = async () => {
-        if (saving) {
+        if (saving || !dirty) {
             return;
         }
         setError("");
@@ -87,7 +88,7 @@ const Instagram = (props) => {
                     onChange={setApiKey}
                 />
 
-                <Button variant="primary" loading={saving} disabled={saving} onClick={handleClick}>
+                <Button variant="primary" loading={saving} disabled={saving || !dirty} onClick={handleClick}>
                     {saveBtnText}
                 </Button>
                 {error && (

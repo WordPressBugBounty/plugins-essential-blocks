@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "essential-blocks/interactive-circle",
+  "title": "Interactive Circle",
+  "category": "essential-blocks",
+  "description": "Present content in an interactive full or semi circle. Visitors hover or click an item to reveal its content in the center.",
+  "textdomain": "essential-blocks",
+  "supports": {
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "essential-blocks-editor-script"
+}

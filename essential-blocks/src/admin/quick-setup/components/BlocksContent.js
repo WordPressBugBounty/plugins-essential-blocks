@@ -151,6 +151,7 @@ export default function BlocksContent({ blocksDefault, blocks, setBlocks, prefer
                                                     className="eb-admin-checkbox-label"
                                                 >
                                                     <Switch
+                                                        aria-label={blocksDefault[block]?.label || block}
                                                         checked={blocks[block]?.visibility == "true"}
                                                         onChange={(checked) =>
                                                             onChangeSwitch(

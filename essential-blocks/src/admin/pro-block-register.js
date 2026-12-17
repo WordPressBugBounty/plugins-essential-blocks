@@ -6,6 +6,9 @@ import { ebConditionalRegisterBlockType } from "../controls/src/helpers";
 import { createElement, useState } from "@wordpress/element";
 import { select, dispatch, subscribe } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
+import { useBlockProps } from "@wordpress/block-editor";
+import { Button } from "@wordpress/components";
+import { close } from "@wordpress/icons";
 
 import Crown from "./dashboard/icons/crown";
 import ProBadge from "./dashboard/icons/ProBadge";
@@ -290,11 +293,14 @@ export const registerProBlocks = () => {
 
             // Create a placeholder edit component that shows a pro notice
             const Edit = (props) => {
-                const { attributes } = props;
+                const { attributes, clientId } = props;
+                // Block wrapper: without it the notice could not be selected,
+                // so it had no toolbar and Delete did nothing.
+                const blockProps = useBlockProps();
                 // A missing preview file falls back to the notice instead of a broken image.
                 const [coverFailed, setCoverFailed] = useState(false);
                 return attributes.cover.length && !coverFailed ? (
-                    <div>
+                    <div {...blockProps}>
                         <img
                             src={attributes?.cover}
                             alt="Preview Image"
@@ -303,8 +309,16 @@ export const registerProBlocks = () => {
                         />
                     </div>
                 ) : (
-                    <>
-                        <div className="eb-pro-notice">
+                    <div {...blockProps}>
+                        <div className="eb-pro-notice" style={{ position: "relative" }}>
+                            <Button
+                                className="eb-pro-notice-close"
+                                icon={close}
+                                label={__("Remove block", "essential-blocks")}
+                                size="small"
+                                onClick={() => dispatch("core/block-editor").removeBlock(clientId)}
+                                style={{ position: "absolute", top: 12, right: 12 }}
+                            />
                             <h3 className="eb-pro-notice-title">
                                 <span className="eb-pro-notice-icon">
                                     {createTitleIcon(block.icon)}
@@ -336,7 +350,7 @@ export const registerProBlocks = () => {
                                 {"Upgrade to Pro"}
                             </a>
                         </div>
-                    </>
+                    </div>
                 );
             };
 

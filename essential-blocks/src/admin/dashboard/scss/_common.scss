@@ -70,7 +70,12 @@ body.toplevel_page_essential-blocks {
 		color: $eb-admin-link-color;
 	}
 
-	:where(a):hover {
+	// :focus too: wp-admin's `a:focus` (0,1,1) beats every one-class link
+	// rule, so a focused link turned #183ad6 (2.2:1 on the dark card). Focus
+	// now looks like hover, as on the outline buttons; links with their own
+	// hover colour restate it for :focus.
+	:where(a):hover,
+	:where(a):focus {
 		color: $eb-admin-link-hover-color;
 	}
 
@@ -80,6 +85,14 @@ body.toplevel_page_essential-blocks {
 		margin: 0;
 		padding: 0;
 	}
+}
+
+// Keyboard focus on any dashboard link, notices included: the EB ring the
+// buttons use, in place of wp-admin's blue a:focus ring. Component rules
+// declared later keep their own radius.
+.eb-settings-wrap :where(a):focus-visible {
+	border-radius: 2px;
+	@include eb-focus-ring;
 }
 
 // Legacy card used by several tabs and by Pro-injected panels (license).
@@ -307,16 +320,16 @@ body.toplevel_page_essential-blocks {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--eb-space-2);
-	min-height: 40px;
-	padding: 0 var(--eb-space-5);
+	gap: calc(var(--spacing) * 2);
+	min-height: 36px;
+	padding: 0 calc(var(--spacing) * 4);
 	border: 1px solid transparent;
-	border-radius: var(--eb-radius-sm);
+	border-radius: var(--radius-md);
 	background-color: transparent;
 	font-family: inherit;
-	font-size: var(--eb-fs-md);
-	font-weight: var(--eb-fw-medium);
-	line-height: 1.2;
+	font-size: var(--eb-font-size-cta);
+	font-weight: var(--eb-font-weight-medium);
+	line-height: var(--eb-line-height-cta);
 	text-align: center;
 	text-decoration: none;
 	white-space: nowrap;
@@ -341,47 +354,56 @@ body.toplevel_page_essential-blocks {
 		cursor: progress;
 	}
 
+	// Figma Button "Default".
 	&-primary {
-		color: var(--eb-on-primary) !important;
-		background-color: var(--eb-primary-strong);
-		border-color: var(--eb-primary-strong);
+		color: var(--eb-text-on-brand) !important;
+		background-color: var(--eb-brand-primary);
+		border-color: var(--eb-brand-primary);
 
 		&:hover,
 		&:focus {
-			background-color: var(--eb-primary-hover);
-			border-color: var(--eb-primary-hover);
+			background-color: var(--eb-brand-primary-hover);
+			border-color: var(--eb-brand-primary-hover);
 		}
 	}
 
-	// "secondary"
+	// "secondary" / "outline": Figma Button "Outline".
 	&-border {
-		border-color: var(--eb-primary);
-		color: var(--eb-primary-strong);
-		background-color: transparent;
+		border-color: var(--eb-border-default);
+		color: var(--eb-text-primary);
+		background-color: var(--eb-surface-default);
+		box-shadow: 0 1px 1px rgba(16, 24, 40, 0.05);
 
-		&:hover {
-			color: var(--eb-on-primary) !important;
-			background-color: var(--eb-primary-strong);
-			border-color: var(--eb-primary-strong);
+		// :focus too: an href renders <a>, and wp-admin's `a:focus` (0,1,1)
+		// beats the base color above, painting the label link-blue on Tab.
+		&:hover,
+		&:focus {
+			color: var(--eb-text-primary);
+			background-color: var(--eb-surface-muted);
 		}
 	}
 
+	// Ghost, link and danger rendered as <a> (an href) take :focus with
+	// :hover for the same reason as the outline variant. Only <a>: a clicked
+	// <button> keeps focus and would stay in its hover colours.
 	&-ghost {
 		color: var(--eb-text-secondary);
 
-		&:hover {
-			color: var(--eb-text);
-			background-color: var(--eb-surface-hover);
+		&:hover,
+		&:is(a):focus {
+			color: var(--eb-text-primary);
+			background-color: var(--eb-surface-muted);
 		}
 	}
 
 	&-link {
 		min-height: auto;
 		padding: 0;
-		color: var(--eb-primary-strong);
+		color: var(--eb-brand-link);
 
-		&:hover {
-			color: var(--eb-primary-hover);
+		&:hover,
+		&:is(a):focus {
+			color: var(--eb-brand-link);
 			text-decoration: underline;
 		}
 	}
@@ -390,7 +412,8 @@ body.toplevel_page_essential-blocks {
 		color: var(--eb-danger);
 		border-color: var(--eb-danger);
 
-		&:hover {
+		&:hover,
+		&:is(a):focus {
 			color: var(--eb-surface) !important;
 			background-color: var(--eb-danger);
 		}
@@ -398,14 +421,21 @@ body.toplevel_page_essential-blocks {
 
 	&-sm {
 		min-height: 32px;
-		padding: 0 var(--eb-space-3);
-		font-size: var(--eb-fs-sm);
+		padding: 0 calc(var(--spacing) * 3);
+		font-size: var(--eb-font-size-cta);
 	}
 
 	&-md {
-		min-height: 40px;
-		padding: 0 var(--eb-space-4);
-		font-size: var(--eb-fs-md);
+		min-height: 36px;
+		padding: 0 calc(var(--spacing) * 4);
+		font-size: var(--eb-font-size-cta);
+	}
+
+	// Figma Button size "Icon": 36px square, icon only.
+	&-icon {
+		width: 36px;
+		min-height: 36px;
+		padding: 0;
 	}
 
 	&-center {
@@ -586,7 +616,8 @@ body.toplevel_page_essential-blocks {
 		"desc desc desc";
 	align-items: center;
 	column-gap: var(--eb-space-4);
-	margin-bottom: var(--eb-space-6);
+	// Figma Header → first block: 16px.
+	margin-bottom: calc(var(--spacing) * 4);
 
 	// Stays under the admin bar while the tab scrolls. The negative top
 	// margin cancels the main column's top padding so the resting layout
@@ -595,10 +626,11 @@ body.toplevel_page_essential-blocks {
 		position: sticky;
 		top: var(--wp-admin--admin-bar--height, 32px);
 		z-index: var(--eb-z-sticky);
-		margin-top: calc(-1 * var(--eb-space-6));
-		margin-bottom: var(--eb-space-2);
-		padding: var(--eb-space-6) 0 var(--eb-space-4);
-		background: var(--eb-bg);
+		// Cancels .eb-shell__main's 20px top padding (Figma inset padding).
+		margin-top: calc(-1 * var(--spacing) * 5);
+		margin-bottom: calc(var(--spacing) * 4);
+		padding: calc(var(--spacing) * 5) 0 0;
+		background: var(--eb-surface-default);
 		transition: box-shadow var(--eb-transition);
 
 		// Pinned: a compact bar (title row only). The bottom margin absorbs
@@ -618,13 +650,15 @@ body.toplevel_page_essential-blocks {
 		}
 	}
 
+	// Figma "BreadcrumbPage": EB/H2.
 	&__title {
 		grid-area: title;
 		min-width: 0;
-		color: var(--eb-text);
-		font-size: var(--eb-fs-2xl);
-		font-weight: var(--eb-fw-bold);
-		line-height: var(--eb-lh-heading);
+		margin: 0;
+		color: var(--eb-text-primary);
+		font-size: var(--eb-font-size-h2);
+		font-weight: var(--eb-font-weight-semibold);
+		line-height: var(--eb-line-height-heading);
 
 		// Focused programmatically on tab switch; not interactive.
 		&:focus {
@@ -657,12 +691,14 @@ body.toplevel_page_essential-blocks {
 		}
 	}
 
+	// Figma "Description": 2px under the title, Paragraph 2.
 	&__description {
 		grid-area: desc;
 		max-width: 680px;
-		margin-top: var(--eb-space-1);
-		color: var(--eb-text-muted);
-		font-size: var(--eb-fs-md);
+		margin: calc(var(--spacing) * 0.5) 0 0;
+		color: var(--eb-text-secondary);
+		font-size: var(--eb-font-size-paragraph-2);
+		line-height: var(--eb-line-height-body);
 	}
 
 	&__actions {

@@ -403,7 +403,7 @@ function Edit(props) {
                         'essential-blocks'
                     )}{' '}
                     <ExternalLink
-                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-facebookToken`}
                     >
                         {__('Open settings', 'essential-blocks')}
                     </ExternalLink>
@@ -419,7 +419,7 @@ function Edit(props) {
                         'essential-blocks'
                     )}{' '}
                     <ExternalLink
-                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=options`}
+                        href={`${EssentialBlocksLocalize.eb_admin_url}admin.php?page=essential-blocks&tab=integrations&focus=eb-service-facebookToken`}
                     >
                         {__('Open settings', 'essential-blocks')}
                     </ExternalLink>

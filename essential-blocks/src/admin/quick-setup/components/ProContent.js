@@ -1,4 +1,4 @@
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 
 import eblogo from "../../../assets/images/eb-logo.svg";
 import { ReactComponent as ArrowRight } from "../icons/arrow-right.svg";
@@ -10,6 +10,10 @@ import { ReactComponent as ArrowLeft } from "../icons/arrow-left.svg";
 export default function ProContent({ upgradeLink, proBlocks, handleTabChange, templatelyPlugin }) {
 
     const nextTab = templatelyPlugin?.active ? 'integrations' : 'templately';
+
+    // Headline count follows the tiles below, rounded down to a ten ("20+").
+    const proCount = Object.keys(proBlocks || {}).length;
+    const proCountLabel = proCount >= 10 ? Math.floor(proCount / 10) * 10 : proCount;
 
     return (
         <>
@@ -23,7 +27,14 @@ export default function ProContent({ upgradeLink, proBlocks, handleTabChange, te
                         <div>
                             <h3>
                                 {__("Access", "essential-blocks")}
-                                <span>{__(" 11+ Exclusive ", "essential-blocks")}</span>
+                                <span>
+                                    {" "}
+                                    {sprintf(
+                                        /* translators: %d: number of Pro blocks and features, rounded down (e.g. 20). */
+                                        __("%d+ Exclusive", "essential-blocks"),
+                                        proCountLabel
+                                    )}{" "}
+                                </span>
                                 {__("Blocks & Features", "essential-blocks")}
                             </h3>
                             <p>{__("Enhance your web-building experience with a variety of cool premium blocks, cutting-edge extensions, and powerful integrations.", "essential-blocks")}</p>
@@ -49,7 +60,7 @@ export default function ProContent({ upgradeLink, proBlocks, handleTabChange, te
                                 <span> {__("Pro", "essential-blocks")} </span>
                             </h3>
                             <p>
-                                {__("By upgrading to Essential Blocks PRO, you unlock seamless access to premium and unique blocks, out-of-the-box design presets, enhanced extensions, and much more. Here’s the highlights:",
+                                {__("By upgrading to Essential Blocks PRO, you unlock seamless access to premium and unique blocks, out-of-the-box design presets, enhanced extensions, and much more. Here are the highlights:",
                                     "essential-blocks"
                                 )}
                             </p>
@@ -69,7 +80,7 @@ export default function ProContent({ upgradeLink, proBlocks, handleTabChange, te
                                 </li>
                                 <li>
                                     {__(
-                                        "Interactive Animation extension for dynamic Gsap effects",
+                                        "Interactive Animation extension for dynamic GSAP effects",
                                         "essential-blocks"
                                     )}
                                 </li>
@@ -95,7 +106,13 @@ export default function ProContent({ upgradeLink, proBlocks, handleTabChange, te
                         </div>
                         <div className="eb-pro-blocks-wrap">
                             {Object.keys(proBlocks).map((block, index) => (
-                                <a key={index} href={proBlocks[block].demo} className="eb-pro-block eb-flex-row-center">
+                                <a
+                                    key={index}
+                                    href={proBlocks[block].demo}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="eb-pro-block eb-flex-row-center"
+                                >
                                     <img
                                         src={proBlocks[block].icon}
                                         alt={proBlocks[block].label}

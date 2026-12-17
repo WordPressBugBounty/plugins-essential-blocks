@@ -31,6 +31,15 @@ $eb-selected-icon: ".block-editor-autocompleters__block[aria-selected=true] .blo
         stroke: currentColor;
     }
 
+    // Interactive Circle's darker purple.
+    [fill="#531AF9" i] {
+        fill: currentColor;
+    }
+
+    [stroke="#531AF9" i] {
+        stroke: currentColor;
+    }
+
     // Post Carousel's light-purple accent.
     [fill="#C5B1FF" i] {
         fill: currentColor;

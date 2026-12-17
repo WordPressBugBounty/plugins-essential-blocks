@@ -7,6 +7,7 @@ import classnames from "classnames";
 const VARIANTS = {
     primary: "eb-btn-primary",
     secondary: "eb-btn-border",
+    outline: "eb-btn-border",
     ghost: "eb-btn-ghost",
     link: "eb-btn-link",
     danger: "eb-btn-danger",
@@ -15,12 +16,13 @@ const VARIANTS = {
 const SIZES = {
     sm: "eb-btn-sm",
     md: "eb-btn-md",
+    icon: "eb-btn-icon",
 };
 
 /**
  * @param {Object}  props
- * @param {string=} props.variant  primary | secondary | ghost | link | danger.
- * @param {string=} props.size     sm | md.
+ * @param {string=} props.variant  primary | secondary | outline | ghost | link | danger.
+ * @param {string=} props.size     sm | md | icon (36px square; pass an aria-label).
  * @param {boolean=} props.loading Shows a spinner and sets aria-busy.
  * @param {boolean=} props.disabled
  * @param {string=} props.href     Renders a link instead of a button.

@@ -5,18 +5,17 @@ import {
 } from "@wordpress/components";
 
 import {
-    BackgroundControl, ColorControl
+    BackgroundControl, ColorControl, useBlockAttributes
 } from "@essential-blocks/controls";
 
-export default function singleBoxControl({
+export default function SingleBoxControl({
     heading,
-    resRequiredProps,
     bgControlName,
     dayDgColor,
     dayLbColor,
     dayBdrColor,
 }) {
-    const { attributes } = resRequiredProps;
+    const attributes = useBlockAttributes();
     return (
         <>
             <h3

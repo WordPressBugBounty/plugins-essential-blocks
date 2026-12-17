@@ -15,6 +15,17 @@ import { useEbSettings } from "../context/SettingsContext";
 export { createSerialQueue } from "../api/serialQueue";
 
 /**
+ * A setting as a modal field shows it: unsaved keys arrive as undefined or the
+ * string "undefined", and both read as empty. Compare a field against its
+ * saved value with this, so Save stays off until something changed.
+ *
+ * @param {*} value Saved or typed value.
+ * @return {string} Comparable value.
+ */
+export const settingValue = (value) =>
+    value && "undefined" !== value ? String(value) : "";
+
+/**
  * @return {Object} { setSetting, saveSetting, saveSettings, enqueue, pending }
  *  - setSetting(key, value)   → Promise<boolean>
  *  - saveSetting(key, value)  → Promise<{ok, error, code}>

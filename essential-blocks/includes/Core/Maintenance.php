@@ -36,7 +36,7 @@ class Maintenance
             // Update Related Works
             if ( ESSENTIAL_BLOCKS_WHATSNEW_REDIRECT !== 'none' ) {
                 set_transient( 'essential_block_maybe_whatsnew_redirect', true, MINUTE_IN_SECONDS * 10 );
-            } else if ( EB_SHOW_WHATS_NEW_NOTICE !== 'none' ) {
+            } else if ( self::whats_new_enabled() ) {
                 set_transient( 'essential_block_whats_new_notice', true, MINUTE_IN_SECONDS * 10 );
             }
 
@@ -67,6 +67,18 @@ class Maintenance
                 exit;
             }
         }
+    }
+
+    /**
+     * Whether this release shows the "What's New" popup after an update.
+     * EB_SHOW_WHATS_NEW_NOTICE is 1 to show it; 0 (what release.sh writes
+     * when the notice is disabled) or 'none' turn it off.
+     *
+     * @return bool
+     */
+    public static function whats_new_enabled()
+    {
+        return defined( 'EB_SHOW_WHATS_NEW_NOTICE' ) && EB_SHOW_WHATS_NEW_NOTICE && 'none' !== EB_SHOW_WHATS_NEW_NOTICE;
     }
 
     /**

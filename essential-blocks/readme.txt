@@ -4,7 +4,7 @@ Tags: Gutenberg, Block Editor, Gutenberg Templates, Gutenberg WooCommerce, Gener
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.5.5
+Stable tag: 6.6.0
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -187,6 +187,7 @@ Design without limits in WordPress block editor, using 70+ of the most useful Es
 - **[Flex Container](https://essential-blocks.com/demo/flex-container/)** - Complex, responsive layouts without code
 - **[Animated Wrapper (PRO)](https://essential-blocks.com/demo/animated-wrapper/)** - Containers with dynamic animation effects
 - **[Image Hotspots](https://essential-blocks.com/demo/image-hotspot/)** - Pin interactive items & products on images
+- **[Interactive Circle](https://essential-blocks.com/demo/interactive-circle/)** - Full or semi circle layouts that reveal details on hover or click
 - **[Timeline](https://essential-blocks.com/demo/timeline/)** - Showcase your story, events & roadmaps
 - **[One Page Navigation (PRO)](https://essential-blocks.com/demo/one-page-navigation/)** - Smooth scrolling one-page menus
 
@@ -339,6 +340,17 @@ Essential Blocks marks WordPress core's Interactivity API scripts so that WP Roc
 
 
 == Changelog ==
+= 6.6.0 - 17/12/2026 =
+- Added: New Block | Interactive Circle
+- Revamped: Admin Dashboard | New design with a refined dark mode
+- Improved: Dashboard | Keyboard focus & unsaved changes warnings
+- Improved: Dashboard | API key links open the Integrations settings directly
+- Improved: Security enhancements
+- Fixed: Block Defaults | Save button enabling without any change
+- Fixed: Countdown | Block Defaults crash on Individual Box Styling
+- Few minor bug fixes & improvements
+
+
 = 6.5.5 - 02/12/2026 =
 - Improved: WordPress 7.2 & PHP 8.5 compatibility
 - Fixed: Countdown | Recurring evergreen timer not restarting

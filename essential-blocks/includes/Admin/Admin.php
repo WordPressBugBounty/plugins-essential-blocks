@@ -1134,14 +1134,15 @@ class Admin {
      * @return void
      */
     public function promotion_message_on_admin_screen() {
-        $custom_cursor_url = esc_url( ESSENTIAL_BLOCKS_SITE_URL . 'demo/custom-cursor/' );
+        $interactive_circle_url = esc_url( ESSENTIAL_BLOCKS_SITE_URL . 'demo/interactive-circle/' );
+        $changelog_url          = esc_url( ESSENTIAL_BLOCKS_SITE_URL . 'changelog/' );
 
         $message_template = __(
-            "<p><i>📣</i> <strong>Essential Blocks 6.5.0</strong> and <strong>Essential Blocks PRO 3.3.0</strong> have been released. The latest update introduces the new PRO feature, <strong><a target='_blank' href='%1\$s'>Custom Cursor</a></strong>, to help you design eye-catching, interactive effects on your website.</p>",
+            "<p><i>📣</i> <strong>NEW:</strong> <strong>Essential Blocks 6.6.0</strong> brings the new <strong><a target='_blank' href='%1\$s'>Interactive Circle</a></strong> block and a completely redesigned dashboard for a smoother experience, now with dark mode. Check the full <a target='_blank' href='%2\$s'>Changelog</a> for details.</p>",
             "essential-blocks"
         );
 
-        $message = sprintf( $message_template, $custom_cursor_url );
+        $message = sprintf( $message_template, $interactive_circle_url, $changelog_url );
 
         // The close control is a real button placed after the message
         // (DOM order = visual order).
@@ -1162,6 +1163,12 @@ class Admin {
 
         if ( $this->is_whats_new_pending() ) {
             delete_transient( 'essential_block_whats_new_notice' );
+
+            // Off for this release: a transient left by an earlier update
+            // is cleared without showing the popup.
+            if ( ! \EssentialBlocks\Core\Maintenance::whats_new_enabled() ) {
+                return;
+            }
 
             // The Black Friday offer shows once per page. Where its notice
             // is printed, the popup would repeat it and cover the notice

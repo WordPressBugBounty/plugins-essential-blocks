@@ -214,5 +214,19 @@
 		<gutenberg-block type="essential-blocks/column" translate="1" />
 		<gutenberg-block type="essential-blocks/wrapper" translate="1" />
 		<gutenberg-block type="essential-blocks/flex-container" translate="1" />
+		<gutenberg-block type="essential-blocks/interactive-circle" translate="1">
+			<xpath>//span[contains(@class, "eb-ic-btn-text")]</xpath>
+			<xpath>//*[contains(@class, "eb-ic-content-title")]</xpath>
+			<xpath>//div[contains(@class, "eb-ic-content-text")]</xpath>
+			<xpath type="link">//a[contains(@class, "eb-ic-btn-link")]/@href</xpath>
+			<key name="items">
+				<key name="*">
+					<key name="title" />
+					<key name="contentTitle" />
+					<key name="content" />
+					<key name="link" type="link" />
+				</key>
+			</key>
+		</gutenberg-block>
 	</gutenberg-blocks>
 </wpml-config>

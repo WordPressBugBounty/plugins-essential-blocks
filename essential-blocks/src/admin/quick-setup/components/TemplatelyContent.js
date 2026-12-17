@@ -66,7 +66,7 @@ export default function TemplatelyContent({ handleTabChange, isTemplatelyActive,
                         <div className="eb-templates-intro-content">
                             <h3>
                                 <span>
-                                    {__("2800+", "essential-blocks")}
+                                    {__("3,000+", "essential-blocks")}
                                 </span>
 
                                 {__(

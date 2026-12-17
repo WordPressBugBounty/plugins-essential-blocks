@@ -1,0 +1,908 @@
+// Interactive Circle block
+// Preset visuals and item positions follow the EA Interactive Circle widget.
+// Mobile (stacked list / desktop view) rules live in components/style.js so
+// they respect the user's EB mobile breakpoint.
+
+$eb-ic-anim-duration: 2s;
+
+.eb-interactive-circle-wrapper {
+    display: flex;
+    // Wrap: an editor notice takes its own row above the circle.
+    flex-wrap: wrap;
+    justify-content: center;
+    box-sizing: border-box;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    .eb-ic-notice {
+        width: 100%;
+        margin: 0 0 12px;
+        padding: 12px 16px;
+        border-radius: 4px;
+        background: #f6f3ff;
+        color: #4b4b63;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    // The ring keeps its width but shrinks to fit a narrower container
+    // (tablets, phones, columns); its height follows from aspect-ratio.
+    // Side margins = half an item: items on the ring's edge stick out that far.
+    .eb-ic-info {
+        --eb-ic-oh: calc(var(--eb-ic-btn, 85px) / 2);
+        display: inline-flex;
+        align-items: flex-start;
+        min-width: 0;
+        max-width: calc(100% - 2 * var(--eb-ic-oh));
+        margin-left: var(--eb-ic-oh);
+        margin-right: var(--eb-ic-oh);
+    }
+
+    .eb-ic-inner {
+        position: relative;
+        flex: 0 1 auto;
+        min-width: 0;
+        width: 500px;
+        aspect-ratio: 1;
+        border: 6px solid #f5f3ff;
+        border-radius: 50%;
+    }
+
+    // Markup only (a tablist may own nothing but tabs): no boxes of their own,
+    // so items and panels still position against the ring / info box.
+    .eb-ic-tabs,
+    .eb-ic-panels {
+        display: contents;
+    }
+
+    .eb-ic-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        cursor: pointer;
+        outline: none;
+
+        &:focus-visible {
+            outline: 2px solid var(--eb-global-primary-color, #6c3bff);
+            outline-offset: 3px;
+        }
+    }
+
+    // Linked item: the tab is an <a>.
+    a.eb-ic-btn {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .eb-ic-btn-icon {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        transition: background 0.3s ease;
+    }
+
+    .eb-ic-icon-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        text-align: center;
+        transition: background 0.3s ease;
+
+        i {
+            color: #7f6fcf;
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        svg {
+            width: 30px;
+            height: 30px;
+            fill: #7f6fcf;
+            transition: fill 0.3s ease;
+        }
+
+        img.eb-ic-acf-icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            font-size: 22px;
+            object-fit: contain;
+        }
+    }
+
+    // Short titles: at most two lines in the disc, the rest as an ellipsis
+    // (the full text stays in the DOM for screen readers).
+    .eb-ic-btn-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        max-width: 100%;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+        line-height: 1.5em;
+        transition: color 0.3s ease;
+    }
+
+    .eb-ic-btn-content {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+
+        &.active {
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+
+    // The content panel is a size container: content text scales with the
+    // circle (cqi = 1% of the panel width) so a smaller ring still fits it.
+    // Typography set in the block wins over these defaults.
+    .eb-ic-btn-content {
+        container-type: inline-size;
+    }
+
+    .eb-ic-content {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        span,
+        div {
+            margin: 0;
+        }
+
+        .eb-ic-content-icon {
+            margin-bottom: 10px;
+            line-height: 1;
+
+            i {
+                font-size: 50px;
+            }
+
+            svg,
+            img {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    }
+
+    .eb-ic-extras {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+
+        .eb-ic-extra {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    /* ---------- Continuous rotation ---------- */
+    &.eb-ic-rotate {
+        .eb-ic-info {
+            animation: eb-ic-rotation 50s linear infinite;
+        }
+
+        .eb-ic-btn-icon,
+        .eb-ic-content {
+            animation: eb-ic-rotation-reverse 50s linear infinite;
+        }
+
+        &.eb-ic-pause-rotate:hover {
+            .eb-ic-info,
+            .eb-ic-btn-icon,
+            .eb-ic-content {
+                animation-play-state: paused;
+            }
+        }
+    }
+
+    /* ---------- Preset 1: full circle ---------- */
+    &.eb-ic-preset-1 {
+        .eb-ic-info {
+            margin-top: 45px;
+            margin-bottom: 45px;
+        }
+
+        .eb-ic-btn {
+            width: 85px;
+            height: 85px;
+            overflow: hidden;
+            background: #fff;
+            border: 4px solid #fff;
+            box-shadow: 0 5px 40px rgba(131, 100, 196, 0.2);
+            z-index: 9;
+        }
+
+        .eb-ic-shapes {
+            display: none;
+        }
+
+        .eb-ic-btn-icon {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .eb-ic-icon-inner i {
+            font-size: 22px;
+        }
+
+        .eb-ic-btn-text {
+            color: #3204ff;
+        }
+
+        .eb-ic-btn:hover,
+        .eb-ic-btn.active {
+            .eb-ic-btn-icon {
+                background: #4f31d3;
+            }
+
+            .eb-ic-icon-inner i,
+            .eb-ic-btn-text {
+                color: #fff;
+            }
+
+            .eb-ic-icon-inner svg {
+                fill: #fff;
+            }
+        }
+
+        // The content disc clips itself, so its own radius and shadow work.
+        .eb-ic-btn-content {
+            position: absolute;
+            inset: 0;
+        }
+
+        .eb-ic-content-text {
+            font-size: clamp(10px, 3.2cqi, 16px);
+        }
+
+        .eb-ic-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 15cqi;
+            text-align: center;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+    }
+
+    // EA geometry: on presets 2–4 items and the content panel are positioned
+    // against `.eb-ic-info` (which includes its padding), not the ring.
+    &.eb-ic-preset-2,
+    &.eb-ic-preset-3,
+    &.eb-ic-preset-4 {
+        .eb-ic-inner {
+            position: static;
+        }
+    }
+
+    /* ---------- Preset 2: semi circle ---------- */
+    &.eb-ic-preset-2 {
+        margin-top: 45px;
+
+        .eb-ic-info {
+            --eb-ic-pad: 62.5px;
+            position: relative;
+            padding: var(--eb-ic-pad) var(--eb-ic-pad) 0;
+        }
+
+        .eb-ic-inner {
+            width: 700px;
+            aspect-ratio: 2;
+            border: 5px solid #ffe6dc;
+            border-bottom: none;
+            border-radius: 700px 700px 0 0;
+        }
+
+        .eb-ic-btn {
+            z-index: 99;
+            width: 85px;
+            height: 85px;
+            background: #fff;
+            box-shadow: 0 5px 40px rgba(131, 100, 196, 0.2);
+        }
+
+        .eb-ic-shapes {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            transform-origin: center center;
+        }
+
+        .eb-ic-btn-icon {
+            padding: 10px;
+            background: #fff;
+        }
+
+        .eb-ic-icon-inner {
+            i {
+                font-size: 22px;
+            }
+
+            svg {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        // Darker than EA's #7a5bff / #b977fc: those fail WCAG AA (4.4:1, 2.95:1).
+        .eb-ic-btn-text {
+            color: #6f4ef5;
+        }
+
+        .eb-ic-btn:hover,
+        .eb-ic-btn.active {
+            .eb-ic-btn-icon {
+                background: #9248e0;
+            }
+
+            .eb-ic-icon-inner i,
+            .eb-ic-btn-text {
+                color: #fff;
+            }
+
+            .eb-ic-icon-inner svg {
+                fill: #fff;
+            }
+        }
+
+        // Covers the ring's box, inset by the ring width so the dome sits inside it.
+        .eb-ic-btn-content {
+            position: absolute;
+            top: var(--eb-ic-pad);
+            right: var(--eb-ic-pad);
+            bottom: 0;
+            left: var(--eb-ic-pad);
+            padding: var(--eb-ic-ring, 5px) var(--eb-ic-ring, 5px) 0;
+            text-align: center;
+        }
+
+        .eb-ic-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            height: 100%;
+            padding: 0 8.5%;
+            overflow: hidden;
+            border-top-left-radius: 500px;
+            border-top-right-radius: 500px;
+        }
+
+        .eb-ic-content-text {
+            font-size: clamp(10px, 2.9cqi, 16px);
+            line-height: 1.45;
+        }
+
+        .eb-ic-content-title {
+            font-size: clamp(12px, 3.6cqi, 20px);
+            font-weight: 500;
+            line-height: 2;
+            text-transform: uppercase;
+            color: #202b46;
+        }
+    }
+
+    /* ---------- Preset 3: connectors ---------- */
+    &.eb-ic-preset-3 {
+        margin: 45px 0;
+
+        .eb-ic-info {
+            --eb-ic-btn: 100px;
+            position: relative;
+            padding: 72.5px;
+        }
+
+        .eb-ic-inner {
+            width: 400px;
+        }
+
+        .eb-ic-btn {
+            z-index: 99;
+            width: 100px;
+            height: 100px;
+        }
+
+        .eb-ic-shapes {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            transform-origin: center center;
+
+            .eb-ic-shape-1 {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 72.5px;
+                height: 5px;
+                background: #f5f3ff;
+                transform: translateY(-50%);
+            }
+
+            .eb-ic-shape-2 {
+                position: absolute;
+                top: 50%;
+                left: calc(50% + 72.5px + 3px);
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #f5f3ff;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .eb-ic-item:nth-child(1) .eb-ic-shapes { transform: rotate(45deg); }
+        .eb-ic-item:nth-child(2) .eb-ic-shapes { transform: rotate(135deg); }
+        .eb-ic-item:nth-child(3) .eb-ic-shapes { transform: rotate(-45deg); }
+        .eb-ic-item:nth-child(4) .eb-ic-shapes { transform: rotate(-135deg); }
+        .eb-ic-item:nth-child(6) .eb-ic-shapes { transform: rotate(180deg); }
+        .eb-ic-item:nth-child(7) .eb-ic-shapes { transform: rotate(90deg); }
+        .eb-ic-item:nth-child(8) .eb-ic-shapes { transform: rotate(-90deg); }
+
+        .eb-ic-btn-icon {
+            padding: 10px;
+        }
+
+        .eb-ic-icon-inner {
+            background: #fff;
+
+            img,
+            svg {
+                width: 35px;
+            }
+        }
+
+        .eb-ic-btn.active .eb-ic-icon-inner {
+            background: #f4fff9;
+        }
+
+        .eb-ic-btn-content {
+            position: absolute;
+            inset: 72.5px;
+            padding: 50px;
+        }
+
+        .eb-ic-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 10px;
+            text-align: center;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 5px 40px rgba(131, 100, 196, 0.2);
+        }
+
+        .eb-ic-content-text {
+            font-size: clamp(10px, 4cqi, 16px);
+            line-height: 1.45;
+        }
+
+        .eb-ic-content-title {
+            font-size: clamp(14px, 7.5cqi, 30px);
+            font-weight: 500;
+            line-height: 2;
+            text-transform: uppercase;
+            color: #202b46;
+        }
+
+        .eb-ic-item:nth-child(8n + 1) .eb-ic-btn-icon { background: radial-gradient(81.89% 82.54% at 48.96% 49.88%, #0956c6 3.76%, #07a9f0 55.38%, #93dcfc 100%); }
+        .eb-ic-item:nth-child(8n + 2) .eb-ic-btn-icon { background: radial-gradient(64.96% 65.32% at 52.18% 47.01%, #6f00ff 3.76%, #533fff 55.38%, #b9aaff 100%); }
+        .eb-ic-item:nth-child(8n + 3) .eb-ic-btn-icon { background: radial-gradient(101.16% 101.7% at 47.77% 50.74%, #ff9100 3.76%, #ffb655 56.99%, #fff04a 100%); }
+        .eb-ic-item:nth-child(8n + 4) .eb-ic-btn-icon { background: radial-gradient(65.76% 66.29% at 48.95% 49.57%, #b40042 3.76%, #c50048 48.92%, #ff5e93 100%); }
+        .eb-ic-item:nth-child(8n + 5) .eb-ic-btn-icon,
+        .eb-ic-item:nth-child(8n + 7) .eb-ic-btn-icon { background: radial-gradient(73.69% 72.33% at 51.12% 47.67%, #2b3894 3.76%, #364099 14.18%, #5356a8 32.43%, #8078bf 55.38%, #d2a8d1 100%); }
+        .eb-ic-item:nth-child(8n + 6) .eb-ic-btn-icon,
+        .eb-ic-item:nth-child(8n + 8) .eb-ic-btn-icon { background: radial-gradient(94.25% 92.56% at 48.86% 49.71%, #199a8e 3.76%, #7af4ab 55.38%); }
+    }
+
+    /* ---------- Preset 4: droplets ---------- */
+    &.eb-ic-preset-4 {
+        .eb-ic-info {
+            --eb-ic-btn: 95px;
+            position: relative;
+            margin-top: 45px;
+            margin-bottom: 45px;
+            padding: 74.5px;
+        }
+
+        .eb-ic-inner {
+            width: 400px;
+            border: 3px solid #ddddef;
+        }
+
+        .eb-ic-btn {
+            z-index: 99;
+            width: 95px;
+            height: 95px;
+        }
+
+        .eb-ic-btn-icon {
+            padding: 10px;
+        }
+
+        .eb-ic-icon-inner {
+            background: #fff;
+
+            img,
+            svg {
+                width: 35px;
+            }
+        }
+
+        .eb-ic-shapes {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            transform-origin: center center;
+            border-radius: 50% 50% 0 50%;
+        }
+
+        .eb-ic-btn.active .eb-ic-icon-inner {
+            background: #f4fff9;
+        }
+
+        .eb-ic-btn-content {
+            position: absolute;
+            inset: 80.5px;
+            padding: 15px;
+        }
+
+        .eb-ic-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 30px;
+            text-align: center;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #fafaff;
+        }
+
+        .eb-ic-content-title {
+            font-size: clamp(14px, 7.7cqi, 30px);
+            font-weight: 500;
+            line-height: 1.3;
+            text-transform: uppercase;
+            color: #202b46;
+        }
+
+        .eb-ic-content-text {
+            font-size: clamp(10px, 4.1cqi, 16px);
+            line-height: 1.45;
+            color: #737373;
+        }
+
+        .eb-ic-item:nth-child(8n + 1) .eb-ic-shapes { transform: rotate(-45deg); background: radial-gradient(94.25% 92.56% at 48.86% 49.71%, #199a8e 3.76%, #7af4ab 55.38%); }
+        .eb-ic-item:nth-child(8n + 2) .eb-ic-shapes { transform: rotate(-90deg); background: linear-gradient(144.3deg, #476df8 15.07%, #6a8aff 97.18%); }
+        .eb-ic-item:nth-child(8n + 3) .eb-ic-shapes { transform: rotate(-135deg); background: radial-gradient(64.96% 65.32% at 52.18% 47.01%, #6f00ff 3.76%, #533fff 55.38%, #b9aaff 100%); }
+        .eb-ic-item:nth-child(8n + 4) .eb-ic-shapes { transform: rotate(-180deg); background: radial-gradient(101.16% 101.7% at 47.77% 50.74%, #ff9100 3.76%, #ffb655 56.99%, #fff04a 100%); }
+        .eb-ic-item:nth-child(8n + 5) .eb-ic-shapes { transform: rotate(135deg); background: radial-gradient(65.76% 66.29% at 48.95% 49.57%, #b40042 3.76%, #c50048 48.92%, #ff5e93 100%); }
+        .eb-ic-item:nth-child(8n + 6) .eb-ic-shapes { transform: rotate(90deg); background: radial-gradient(73.69% 72.33% at 51.12% 47.67%, #2b3894 3.76%, #364099 14.18%, #5356a8 32.43%, #8078bf 55.38%, #d2a8d1 100%); }
+        .eb-ic-item:nth-child(8n + 7) .eb-ic-shapes { transform: rotate(45deg); background: radial-gradient(94.25% 92.56% at 48.86% 49.71%, #199a8e 3.76%, #7af4ab 55.38%); }
+        .eb-ic-item:nth-child(8n + 8) .eb-ic-shapes { background: radial-gradient(73.69% 72.33% at 51.12% 47.67%, #2b3894 3.76%, #364099 14.18%, #5356a8 32.43%, #8078bf 55.38%, #d2a8d1 100%); }
+
+        .eb-ic-item:nth-child(8n + 1) .eb-ic-icon-inner svg,
+        .eb-ic-item:nth-child(8n + 7) .eb-ic-icon-inner svg { fill: #199a8e; }
+        .eb-ic-item:nth-child(8n + 2) .eb-ic-icon-inner svg { fill: #07a9f0; }
+        .eb-ic-item:nth-child(8n + 3) .eb-ic-icon-inner svg { fill: #715eff; }
+        .eb-ic-item:nth-child(8n + 4) .eb-ic-icon-inner svg { fill: #ffae42; }
+        .eb-ic-item:nth-child(8n + 5) .eb-ic-icon-inner svg { fill: #b40042; }
+        .eb-ic-item:nth-child(8n + 6) .eb-ic-icon-inner svg,
+        .eb-ic-item:nth-child(8n + 8) .eb-ic-icon-inner svg { fill: #2b3894; }
+    }
+
+    /* ---------- Item positions ---------- */
+    // preset-1: per-count positions (EA parity)
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="1"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="2"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="2"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 100%; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 75%; left: 93%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 75%; left: 7%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 14.65%; left: 14.65%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 14.65%; left: 85.35%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 85.35%; left: 85.35%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 85.35%; left: 14.65%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 39%; left: 99%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 90%; left: 80%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 90%; left: 20%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 39%; left: 1%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 25%; left: 93%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 75%; left: 93%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 100%; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 75%; left: 7%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 25%; left: 7%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 20%; left: 92%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 61%; left: 99%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 95%; left: 72%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 95%; left: 28%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 61%; left: 1%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(7) .eb-ic-btn { top: 20%; left: 8%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 14.65%; left: 85.35%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 50%; left: 100%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 85.35%; left: 85.35%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 100%; left: 50%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 85.35%; left: 14.65%; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(7) .eb-ic-btn { top: 50%; left: 0; }
+    &.eb-ic-preset-1 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(8) .eb-ic-btn { top: 14.65%; left: 14.65%; }
+    // preset-2: per-count positions (EA parity)
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="1"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="2"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 40%; left: 10%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="2"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 40%; left: 90%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="3"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 72%; left: 98%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 10.6%; left: 27.6%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 10.6%; left: 72.4%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="4"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 72%; left: 98%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 20%; left: 20%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 20%; left: 80%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="5"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 72%; left: 98%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 28.4%; left: 15%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 3.6%; left: 36.6%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 3.6%; left: 63.4%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 28.4%; left: 85%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="6"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 72%; left: 98%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 37.5%; left: 11%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 10.9%; left: 27.3%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 10.9%; left: 72.7%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 37.5%; left: 89%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="7"] .eb-ic-item:nth-child(7) .eb-ic-btn { top: 72%; left: 98%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(1) .eb-ic-btn { top: 72%; left: 2%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(2) .eb-ic-btn { top: 40%; left: 10%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(3) .eb-ic-btn { top: 16%; left: 22.9%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(4) .eb-ic-btn { top: 1.9%; left: 40.6%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(5) .eb-ic-btn { top: 1.9%; left: 59.4%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(6) .eb-ic-btn { top: 16%; left: 77.1%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(7) .eb-ic-btn { top: 40%; left: 90%; }
+    &.eb-ic-preset-2 .eb-ic-inner[data-items="8"] .eb-ic-item:nth-child(8) .eb-ic-btn { top: 72%; left: 98%; }
+    // preset-3: fixed slots (EA parity)
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(1) .eb-ic-btn { top: 14.6%; left: 14.6%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(2) .eb-ic-btn { top: 14.6%; left: 85.4%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(3) .eb-ic-btn { top: 85.4%; left: 14.6%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(4) .eb-ic-btn { top: 85.4%; left: 85.4%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(5) .eb-ic-btn { top: 50%; left: 0; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(6) .eb-ic-btn { top: 50%; left: 100%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(7) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-3 .eb-ic-item:nth-child(8) .eb-ic-btn { top: 100%; left: 50%; }
+    // preset-4: fixed slots (EA parity)
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(1) .eb-ic-btn { top: 50%; left: 0; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(2) .eb-ic-btn { top: 85.4%; left: 14.6%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(3) .eb-ic-btn { top: 100%; left: 50%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(4) .eb-ic-btn { top: 85.4%; left: 85.4%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(5) .eb-ic-btn { top: 50%; left: 100%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(6) .eb-ic-btn { top: 14.6%; left: 85.4%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(7) .eb-ic-btn { top: 0; left: 50%; }
+    &.eb-ic-preset-4 .eb-ic-item:nth-child(8) .eb-ic-btn { top: 14.6%; left: 14.6%; }
+
+    /* ---------- Entry animations (added by frontend.js when in view) ---------- */
+    // 1: Bounce In — every item flies out from the center to its slot.
+    &.eb-ic-animation-1 {
+        .eb-ic-btn {
+            animation: eb-ic-fly $eb-ic-anim-duration;
+        }
+
+        &.eb-ic-preset-3 {
+            .eb-ic-shape-1 {
+                animation: eb-ic-shape-grow $eb-ic-anim-duration;
+            }
+
+            .eb-ic-shape-2 {
+                animation: eb-ic-shape-slide $eb-ic-anim-duration;
+            }
+        }
+    }
+
+    // 2: Rotate
+    &.eb-ic-animation-2 {
+        &.eb-ic-preset-1 .eb-ic-inner {
+            animation: eb-ic-grow-spin $eb-ic-anim-duration;
+        }
+
+        &.eb-ic-preset-2 {
+            .eb-ic-btn {
+                animation: eb-ic-fly-spin $eb-ic-anim-duration;
+            }
+
+            .eb-ic-content {
+                animation: eb-ic-scale-in $eb-ic-anim-duration;
+            }
+        }
+
+        &.eb-ic-preset-3 {
+            .eb-ic-inner {
+                animation: eb-ic-spin-reverse $eb-ic-anim-duration;
+            }
+
+            .eb-ic-content {
+                animation: eb-ic-spin $eb-ic-anim-duration;
+            }
+        }
+
+        &.eb-ic-preset-4 .eb-ic-btn {
+            animation: eb-ic-collapse-turn $eb-ic-anim-duration;
+        }
+    }
+
+    // 3: Spinning
+    &.eb-ic-animation-3 {
+        &.eb-ic-preset-1 {
+            .eb-ic-inner {
+                animation: eb-ic-spin-reverse $eb-ic-anim-duration;
+            }
+
+            .eb-ic-content {
+                animation: eb-ic-spin $eb-ic-anim-duration;
+            }
+        }
+
+        &.eb-ic-preset-2 .eb-ic-btn {
+            animation: eb-ic-rise-fly $eb-ic-anim-duration;
+        }
+
+        &.eb-ic-preset-3 .eb-ic-btn {
+            animation: eb-ic-gather-spin $eb-ic-anim-duration;
+        }
+
+        &.eb-ic-preset-4 {
+            .eb-ic-inner {
+                animation: eb-ic-spin-reverse $eb-ic-anim-duration;
+            }
+
+            .eb-ic-btn {
+                animation: eb-ic-fly $eb-ic-anim-duration;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        * {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+// Missing keyframe stops fall back to the element's own computed value,
+// so one keyframe serves every slot and item count.
+@keyframes eb-ic-fly {
+    from {
+        top: 50%;
+        left: 50%;
+    }
+}
+
+@keyframes eb-ic-fly-spin {
+    from {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-700deg);
+    }
+}
+
+@keyframes eb-ic-rise-fly {
+    0% {
+        top: 50%;
+        left: 50%;
+    }
+
+    20% {
+        top: 30%;
+        left: 50%;
+    }
+}
+
+@keyframes eb-ic-gather-spin {
+    0% {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    30% {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(180deg);
+    }
+}
+
+@keyframes eb-ic-collapse-turn {
+    40% {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(180deg);
+    }
+}
+
+@keyframes eb-ic-grow-spin {
+    from {
+        transform: scale(0) rotate(-360deg);
+    }
+}
+
+@keyframes eb-ic-spin-reverse {
+    from {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes eb-ic-spin {
+    from {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes eb-ic-scale-in {
+    from {
+        transform: scale(0);
+    }
+}
+
+@keyframes eb-ic-shape-grow {
+    from {
+        width: 0;
+    }
+}
+
+@keyframes eb-ic-shape-slide {
+    from {
+        left: 50%;
+    }
+}
+
+@keyframes eb-ic-rotation {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes eb-ic-rotation-reverse {
+    from {
+        transform: rotate(360deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}

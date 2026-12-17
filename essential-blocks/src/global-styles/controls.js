@@ -36,6 +36,7 @@ import {
 } from "../store/constant"
 
 import { blockComponentObject } from './blockObject'
+import { isBlockDefaultChanged, mergeBlockDefault, writeModeForEvent } from './blockDefaultsState'
 
 import "./style.scss";
 
@@ -74,6 +75,11 @@ function EBGlobalControls(props) {
     const [clickedBlock, setClickedBlock] = useState("");
     const [isVisible, setIsVisible] = useState(false);
     const [isChanged, setIsChanged] = useState(false);
+    // Values the open block's controls wrote on their own while mounting.
+    // They are part of the baseline, so only a user edit turns Save on.
+    const [mountedDefaults, setMountedDefaults] = useState({});
+    // "mount" from opening the popup or a panel until the user edits a control.
+    const writeMode = useRef("mount");
 
     //Get Device type from context
     const deviceType = useDeviceType()
@@ -220,9 +226,35 @@ function EBGlobalControls(props) {
      * @param {*} block
      */
     const toggleVisible = (block) => {
+        // Clicking a block while the popup is open closes it, unsaved.
+        if (isVisible) {
+            handleCloseWithoutSave();
+            return;
+        }
+        writeMode.current = "mount";
+        setMountedDefaults({});
         setClickedBlock(block);
-        setIsVisible((state) => !state);
+        setIsVisible(true);
     };
+
+    // Track who writes next: opening a panel, dropdown or tab means controls
+    // are mounting; any other press, key or input is the user editing.
+    // Capture handlers on the controls wrapper see portalled popovers too.
+    const trackWriteMode = (event) => {
+        const mode = writeModeForEvent(event);
+        if (mode) {
+            writeMode.current = mode;
+        }
+    };
+
+    // Save stays off until the open block differs from what is saved.
+    const blockDefaultChanged = isVisible && isBlockDefaultChanged(
+        blockDefaults,
+        getBlockDefaults,
+        blockItemDefaults,
+        clickedBlock,
+        mountedDefaults
+    );
 
     //Set blockDefaults when Store "getBlockDefaults" is changed
     useEffect(() => {
@@ -243,7 +275,12 @@ function EBGlobalControls(props) {
      * @param {*} block
      */
     const handleSaveBlockDefault = () => {
-        setIsVisible((state) => !state);
+        if (!blockDefaultChanged) {
+            return;
+        }
+        setIsVisible(false);
+        setBlockItemDefaults({});
+        setMountedDefaults({});
 
         //Save Block Default
         if (Object.keys(blockDefaults).length > 0) {
@@ -257,10 +294,13 @@ function EBGlobalControls(props) {
      * @param {*} block
      */
     const handleSaveInsert = (clickedBlock) => {
-        setIsVisible((state) => !state);
+        const changed = blockDefaultChanged;
+        setIsVisible(false);
+        setBlockItemDefaults({});
+        setMountedDefaults({});
 
-        //Save Block Default
-        if (Object.keys(blockDefaults).length > 0) {
+        //Save Block Default, only when something changed; insert either way.
+        if (changed && Object.keys(blockDefaults).length > 0) {
             dispatch("essential-blocks").setBlockDefault(blockDefaults);
             dispatch("essential-blocks").saveBlockDefault(blockDefaults);
         }
@@ -300,6 +340,8 @@ function EBGlobalControls(props) {
 
         //save updated blockDefault object after deleted selected
         setBlockItemDefaults({});
+        setMountedDefaults({});
+        writeMode.current = "mount";
         setBlockDefaults(defaults);
 
         //Reload popup
@@ -313,8 +355,12 @@ function EBGlobalControls(props) {
      * Handle Close without save
      * @param {*} selected
      */
-    const handleCloseWithoutSave = (selected) => {
+    const handleCloseWithoutSave = () => {
+        // Drop unsaved edits: the local copy goes back to what is saved, so a
+        // later Save of any block cannot store them.
         setBlockItemDefaults({});
+        setMountedDefaults({});
+        setBlockDefaults(getBlockDefaults || {});
         setIsVisible(false);
     };
 
@@ -323,13 +369,12 @@ function EBGlobalControls(props) {
      * @param {*} obj
      */
     const handleBlockDefault = useCallback((obj) => {
-        let values = { ...blockDefaults[clickedBlock] };
-
-        Object.keys(obj).map((item) => {
-            values[item] = obj[item];
-        });
-        setBlockDefaults({ ...blockDefaults, [clickedBlock]: values });
-    }, [blockDefaults, clickedBlock]);
+        // Updater form: controls mounting together all keep their value.
+        setBlockDefaults((current) => mergeBlockDefault(current, clickedBlock, obj));
+        if (writeMode.current === "mount") {
+            setMountedDefaults((current) => mergeBlockDefault(current, clickedBlock, obj));
+        }
+    }, [clickedBlock]);
 
     /**
      * Setup Popup
@@ -711,7 +756,7 @@ function EBGlobalControls(props) {
                 >
                     <Button
                         className="btn-block-default btn-block-default-close"
-                        onClick={() => handleCloseWithoutSave(clickedBlock)}
+                        onClick={() => handleCloseWithoutSave()}
                     >
                         <Dashicon icon={"no"} />
                     </Button>
@@ -785,13 +830,20 @@ function EBGlobalControls(props) {
 
                                     <Button
                                         className="btn-block-default-save"
+                                        disabled={!blockDefaultChanged}
                                         onClick={() => handleSaveBlockDefault()}
                                     >
                                         Save
                                     </Button>
                                 </div>
                             </div>
-                            <div className="eb-block-default">
+                            <div
+                                className="eb-block-default"
+                                onPointerDownCapture={trackWriteMode}
+                                onKeyDownCapture={trackWriteMode}
+                                onInputCapture={trackWriteMode}
+                                onChangeCapture={trackWriteMode}
+                            >
                                 <ClickedComponent
                                     blockDefaults={blockDefaults[clickedBlock] || {}}
                                     setBlockDefaults={setBlockItemDefaults}

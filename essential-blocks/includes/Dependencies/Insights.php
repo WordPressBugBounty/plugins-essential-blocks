@@ -132,6 +132,10 @@ class Insights
          */
         $allow_tracking = $this->is_tracking_allowed();
         if (! $allow_tracking) {
+            // No opt-in: nothing is sent, not even the answer submitted in
+            // the deactivation form. Drop the stored answer.
+            delete_option('wpins_deactivation_reason_' . $this->plugin_name);
+            delete_option('wpins_deactivation_details_' . $this->plugin_name);
             return;
         }
         $body                     = $this->get_data();
@@ -819,9 +823,9 @@ class Insights
      */
     public function deactivate_action_links($links)
     {
-        /**
-         * Check is tracking allowed or not.
-         */
+        // Only for sites that opted in to tracking: without opt-in the
+        // answer could not be sent (deactivate_this_plugin() drops it), so
+        // asking for it would be pointless.
         if (! $this->is_tracking_allowed()) {
             return $links;
         }
@@ -844,8 +848,9 @@ class Insights
     public function deactivation_reasons()
     {
         $form            = [];
-        $form['heading'] = __('Sorry to see you go &#128542;', 'essential-blocks');
-        $form['body']    = __('If you have a moment, please share why you are deactivating this plugin. All submissions are anonymous and we only use this feedback to improve Essential Blocks for Gutenberg.', 'essential-blocks');
+        $form['heading']  = __('Sorry to see you go', 'essential-blocks');
+        $form['body']     = __('If you have a moment, please share why you are deactivating this plugin. All submissions are anonymous and we only use this feedback to improve Essential Blocks for Gutenberg.', 'essential-blocks');
+        $form['question'] = __('Why are you deactivating Essential Blocks?', 'essential-blocks');
 
         $form['options'] = [
             __('I no longer need the plugin', 'essential-blocks'),
@@ -907,57 +912,102 @@ class Insights
 
             .wpinsights-form-active-essential-blocks .wpinsights-goodbye-form {
                 position: relative !important;
-                width: 550px;
-                max-width: 80%;
+                box-sizing: border-box;
+                width: 664px;
+                max-width: calc(100% - 32px);
+                max-height: calc(100vh - 64px);
+                overflow-y: auto;
                 background: #fff;
-                box-shadow: 2px 8px 23px 3px rgba(0, 0, 0, .2);
-                border-radius: 3px;
+                box-shadow: 0 24px 48px -12px rgba(16, 24, 40, .18);
+                border-radius: 16px;
                 white-space: normal;
-                overflow: hidden;
                 display: block;
                 z-index: 999999;
+                color: #1d2939;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-head {
-                background: #fff;
-                color: #495157;
-                padding: 18px;
-                box-shadow: 0 0 8px rgba(0, 0, 0, .1);
-                font-size: 15px;
+                display: flex;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 24px 24px 20px;
+                border-bottom: 1px solid #eaecf0;
             }
 
-            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-head img.emoji {
-                float: none;
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-head-text {
+                flex: 1 1 auto;
+                min-width: 0;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form .wpinsights-goodbye-form-head strong {
-                font-size: 15px;
-                text-transform: uppercase;
+                display: block;
+                font-size: 20px;
+                font-weight: 600;
+                line-height: 1.4;
+                color: #1d2939;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-caption {
+                margin: 4px 0 0;
+                font-size: 14px;
+                line-height: 1.5;
+                color: #475467;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-close {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                margin: -4px -4px 0 0;
+                padding: 0;
+                border: 0;
+                border-radius: 8px;
+                background: none;
+                color: #667085;
+                font-size: 24px;
+                line-height: 1;
+                cursor: pointer;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-close:hover {
+                background: #f2f4f7;
+                color: #1d2939;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-close:focus-visible,
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer a:focus-visible {
+                outline: 2px solid #6c3bff;
+                outline-offset: 2px;
+                box-shadow: none;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body {
-                padding: 8px 18px;
-                color: #333;
+                padding: 20px 24px 8px;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-question {
+                margin: 0 0 12px;
+                font-size: 16px;
+                font-weight: 600;
+                line-height: 1.5;
+                color: #1d2939;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body label {
-                padding-left: 5px;
-                color: #6d7882;
+                padding-left: 4px;
+                font-size: 14px;
+                color: #344054;
             }
 
-            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body .wpinsights-goodbye-form-caption {
-                font-weight: 400;
-                font-size: 15px;
-                color: #495157;
-                line-height: 1.4;
-            }
-
-            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options {
-                padding-top: 5px;
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options ul {
+                margin: 0;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options ul>li {
-                margin-bottom: 15px;
+                margin-bottom: 12px;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options ul>li>div {
@@ -967,59 +1017,67 @@ class Insights
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options ul>li>div>input,
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-body #wpinsights-goodbye-options ul>li>div>textarea {
-                margin: 10px 18px;
-                padding: 8px;
-                width: 80%;
+                box-sizing: border-box;
+                margin: 8px 0 0 24px;
+                padding: 8px 12px;
+                width: calc(100% - 24px);
+                border: 1px solid #d0d5dd;
+                border-radius: 8px;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .deactivating-spinner {
                 display: none;
-                padding-bottom: 20px !important;
+                padding: 0 24px 20px !important;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .deactivating-spinner .spinner {
                 float: none;
-                margin: 4px 4px 0 18px;
+                margin: 4px 4px 0 0;
                 vertical-align: bottom;
                 visibility: visible;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer {
-                padding: 8px 18px;
-                margin-bottom: 15px;
+                padding: 16px 24px;
+                border-top: 1px solid #eaecf0;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer>.wpinsights-goodbye-form-buttons {
                 display: flex;
+                flex-wrap: wrap;
                 align-items: center;
-                justify-content: space-between;
+                justify-content: flex-end;
+                gap: 16px;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer .wpinsights-submit-btn {
-                background-color: #a022ff;
-                -webkit-border-radius: 3px;
-                border-radius: 3px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 10px 16px;
+                border-radius: 8px;
+                background-color: #6c3bff;
                 color: #fff;
-                line-height: 1;
-                padding: 15px 20px;
-                font-size: 13px;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 1.4;
+                text-decoration: none;
+            }
+
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer .wpinsights-submit-btn:hover {
+                background-color: #5a2ee6;
+                color: #fff;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer .wpsp-put-deactivate-btn {
-                color: #a022ff;
-                line-height: 1;
-                padding-right: 10px;
-                font-size: 13px;
+                color: #475467;
+                font-size: 14px;
+                line-height: 1.4;
+                text-decoration: underline;
             }
 
-            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer .wpinsights-deactivate-btn {
-                font-size: 13px;
-                color: #a4afb7;
-                background: none;
-                float: right;
-                padding-right: 10px;
-                width: auto;
-                text-decoration: underline;
+            .wpinsights-goodbye-form-wrapper-essential-blocks .wpinsights-goodbye-form-footer .wpsp-put-deactivate-btn:hover {
+                color: #1d2939;
             }
 
             .wpinsights-goodbye-form-wrapper-essential-blocks .hide {
@@ -1040,8 +1098,13 @@ class Insights
     {
         $form = $this->deactivation_reasons();
 
-        $html = '<div class="wpinsights-goodbye-form-head"><strong>' . esc_html($form['heading']) . '</strong></div>';
-        $html .= '<div class="wpinsights-goodbye-form-body"><p class="wpinsights-goodbye-form-caption">' . esc_html($form['body']) . '</p>';
+        $html = '<div class="wpinsights-goodbye-form-head"><div class="wpinsights-goodbye-form-head-text"><strong id="wpinsights-goodbye-title-' . esc_attr($this->plugin_name) . '">' . esc_html($form['heading']) . '</strong>';
+        $html .= '<p class="wpinsights-goodbye-form-caption">' . esc_html($form['body']) . '</p></div>';
+        $html .= '<button type="button" class="wpinsights-goodbye-close" aria-label="' . esc_attr__('Close', 'essential-blocks') . '"><span aria-hidden="true">&times;</span></button></div>';
+        $html .= '<div class="wpinsights-goodbye-form-body">';
+        if (! empty($form['question'])) {
+            $html .= '<p class="wpinsights-goodbye-form-question">' . esc_html($form['question']) . '</p>';
+        }
         if (is_array($form['options'])) {
             $html .= '<div id="wpinsights-goodbye-options" class="wpinsights-goodbye-options"><ul>';
             foreach ($form['options'] as $option) {
@@ -1108,7 +1171,13 @@ class Insights
                 'id'    => []
             ],
             'span'     => [
-                'class' => []
+                'class'       => [],
+                'aria-hidden' => []
+            ],
+            'button'   => [
+                'type'       => [],
+                'class'      => [],
+                'aria-label' => []
             ]
         ]);
     ?>
@@ -1118,23 +1187,23 @@ class Insights
                     // We'll send the user to this deactivation link when they've completed or dismissed the form
                     var url = document.getElementById(
                         "wpinsights-goodbye-link-<?php echo esc_attr($this->plugin_name); ?>");
-                    $('body').toggleClass('wpinsights-form-active-<?php echo esc_attr($this->plugin_name); ?>');
+                    $('body').addClass('wpinsights-form-active-<?php echo esc_attr($this->plugin_name); ?>');
                     $(".wpinsights-goodbye-form-wrapper-<?php echo esc_attr($this->plugin_name); ?> #wpinsights-goodbye-form")
                         .fadeIn();
                     $(".wpinsights-goodbye-form-wrapper-<?php echo esc_attr($this->plugin_name); ?> #wpinsights-goodbye-form")
                         .html('<?php echo wp_kses($html, $allowed_html); ?>' +
-                            '<div class="wpinsights-goodbye-form-footer"><div class="wpinsights-goodbye-form-buttons"><a id="wpinsights-submit-form-<?php echo esc_attr($this->plugin_name); ?>" class="wpinsights-submit-btn" href="#"><?php esc_html_e('Submit and Deactivate', 'essential-blocks'); ?></a>&nbsp;<a class="wpsp-put-deactivate-btn" href="' +
-                            url + '"><?php esc_html_e('Skip & Deactivate', 'essential-blocks'); ?></a></div></div>'
+                            '<div class="wpinsights-goodbye-form-footer"><div class="wpinsights-goodbye-form-buttons"><a class="wpsp-put-deactivate-btn" href="' +
+                            url + '"><?php esc_html_e('Just Deactivate', 'essential-blocks'); ?></a><a id="wpinsights-submit-form-<?php echo esc_attr($this->plugin_name); ?>" class="wpinsights-submit-btn" href="#"><?php esc_html_e('Submit & Deactivate', 'essential-blocks'); ?> <span aria-hidden="true">&rarr;</span></a></div></div>'
                         );
                     $('#wpinsights-submit-form-<?php echo esc_attr($this->plugin_name); ?>').on('click', function(
                         e) {
                         // As soon as we click, the body of the form should disappear
-                        $("#wpinsights-goodbye-form-<?php echo esc_attr($this->plugin_name); ?> .wpinsights-goodbye-form-body")
+                        $form.find(".wpinsights-goodbye-form-body")
                             .fadeOut();
-                        $("#wpinsights-goodbye-form-<?php echo esc_attr($this->plugin_name); ?> .wpinsights-goodbye-form-footer")
+                        $form.find(".wpinsights-goodbye-form-footer")
                             .fadeOut();
                         // Fade in spinner
-                        $("#wpinsights-goodbye-form-<?php echo esc_attr($this->plugin_name); ?> .deactivating-spinner")
+                        $form.find(".deactivating-spinner")
                             .fadeIn();
                         e.preventDefault();
                         var checkedInput = $(
@@ -1176,11 +1245,26 @@ class Insights
                         parent.siblings().find('label').next('input, textarea').css('display', 'none');
                         parent.find('label').next('input, textarea').css('display', 'block');
                     });
-                    // If we click outside the form, the form will close
-                    $('.wpinsights-goodbye-form-bg').on('click', function() {
-                        $("#wpinsights-goodbye-form").fadeOut();
+                    var $wrapper = $(".wpinsights-goodbye-form-wrapper-<?php echo esc_attr($this->plugin_name); ?>");
+                    var $form = $wrapper.find("#wpinsights-goodbye-form");
+                    $form.attr({
+                        role: 'dialog',
+                        'aria-modal': 'true',
+                        'aria-labelledby': 'wpinsights-goodbye-title-<?php echo esc_attr($this->plugin_name); ?>'
+                    });
+                    // Outside click, the close button and Escape all close the form.
+                    var closeForm = function() {
+                        $form.fadeOut();
                         $('body').removeClass(
                             'wpinsights-form-active-<?php echo esc_attr($this->plugin_name); ?>');
+                        $(document).off('keydown.wpinsights-<?php echo esc_attr($this->plugin_name); ?>');
+                    };
+                    $wrapper.find('.wpinsights-goodbye-form-bg').off('click').on('click', closeForm);
+                    $form.find('.wpinsights-goodbye-close').on('click', closeForm).trigger('focus');
+                    $(document).on('keydown.wpinsights-<?php echo esc_attr($this->plugin_name); ?>', function(e) {
+                        if (e.key === 'Escape') {
+                            closeForm();
+                        }
                     });
                 });
             });
