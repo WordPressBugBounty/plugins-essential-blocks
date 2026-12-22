@@ -4,6 +4,7 @@ import {
     BlockProps,
     EBDisplayIconSave
 } from "@essential-blocks/controls";
+import { DEFAULT_IMAGE } from "./play-icon";
 const save = ({ attributes }) => {
     // const { blockId, showAfterDismiss, title, text } = attributes;
 
@@ -70,13 +71,19 @@ const save = ({ attributes }) => {
                             <div
                                 id={`myBtn-${blockId}`}
                                 className="player-placeholder"
-                                style={{
-                                    backgroundImage: "url( " + placeholderImage + ")",
-                                }}
+                                // The default image is added on render
+                                // (AdvancedVideo::resolve_default_images()), so
+                                // no plugin URL is saved here.
+                                style={
+                                    placeholderImage === DEFAULT_IMAGE
+                                        ? undefined
+                                        : { backgroundImage: "url( " + placeholderImage + ")" }
+                                }
                             >
                                 {lightboxPlayIcon && (
                                     <>
                                         {lightboxPlayIconType == "icon" && <EBDisplayIconSave icon={lightboxPlayIconlib} />}
+                                        {/* No URL: the default icon is added on render. */}
                                         {lightboxPlayIconType == "image" && placeholderPlayIconURL && (
                                             <img src={placeholderPlayIconURL} alt="" />
                                         )}

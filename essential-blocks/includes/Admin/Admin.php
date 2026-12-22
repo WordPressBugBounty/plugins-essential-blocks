@@ -39,6 +39,37 @@ class Admin {
     }
 
     /**
+     * First and last moment of the Holiday 2026 campaign (site time).
+     */
+    const HOLIDAY_CAMPAIGN2026_START = '12:00:00am 20th December, 2026';
+    const HOLIDAY_CAMPAIGN2026_END   = '11:59:59pm 14th January, 2027';
+
+    /**
+     * Whether the Holiday 2026 campaign is running.
+     *
+     * @param int|null $now Site-time timestamp to check; the current site time by default.
+     * @return bool
+     */
+    public static function holiday_campaign2026_running( $now = null ) {
+        $now = null === $now ? intval( current_time( 'timestamp' ) ) : intval( $now );
+
+        return $now >= strtotime( self::HOLIDAY_CAMPAIGN2026_START ) && $now <= strtotime( self::HOLIDAY_CAMPAIGN2026_END );
+    }
+
+    /**
+     * Content of the Holiday 2026 notice: the offer, both upgrade links
+     * and the button that declines it. Styled in assets/css/notices.css.
+     *
+     * @return string
+     */
+    public static function holiday_campaign2026_message() {
+        return '<p class="eb_notice_content">' . esc_html__( 'Get 70+ blocks, features and built-in AI to design without limits on Gutenberg in 2027 –', 'essential-blocks' ) . ' <strong>' . esc_html__( 'now up to 30% OFF!', 'essential-blocks' ) . '</strong></p>
+        <a class="button button-primary" href="https://essential-blocks.com/holiday2026/admin-notice" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Upgrade To Pro Now', 'essential-blocks' ) . '</a>
+        <a class="button button-secondary" href="https://essential-blocks.com/holiday2026/admin-notice-ltd" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Give Me Lifetime Access', 'essential-blocks' ) . '</a>
+        <button type="button" data-dismiss="true" class="dismiss-btn button button-link">' . esc_html__( 'I’ll Grab It Later', 'essential-blocks' ) . '</button>';
+    }
+
+    /**
      * Plugin Usage Insight
      *
      * @var Insights|null
@@ -246,25 +277,31 @@ class Admin {
             array(
                 'opt_in' => true,
                 'goodbye_form' => true,
+                'email_marketing' => false,
                 'item_id' => 'fa45e4a52a650579e98c'
             )
         );
 
         add_action( 'admin_init', function () {
-            $this->insights->set_notice_options(
-                array(
-                    'notice' => __( 'Congratulations, you’ve successfully installed <strong>Essential Blocks for Gutenberg</strong>. We got <strong>2500+ FREE Gutenberg ready Templates</strong> waiting for you <span class="gift-icon">&#127873;</span>', 'essential-blocks' ),
-                    'extra_notice' => __(
-                        'We collect non-sensitive diagnostic data and plugin usage information: your site URL, WordPress & PHP version, plugins & themes and the admin email address. This data lets us make sure this plugin always stays compatible with the most popular plugins and themes. Nothing is sent unless you opt in, and you can opt out any time by deactivating the plugin.',
-                        'essential-blocks'
-                    ),
-                    'yes' => __( 'Send me FREE Templates', 'essential-blocks' ),
-                    'no' => __( 'I don\'t want FREE Templates', 'essential-blocks' )
-                )
-            );
+            $this->insights->set_notice_options( $this->get_optin_notice_options() );
         } );
 
         $this->insights->init();
+    }
+
+    /**
+     * Text of the usage-data opt-in notice: what is shared, with whom and why.
+     *
+     * @return array
+     */
+    public function get_optin_notice_options() {
+        return array(
+            'notice' => __( '<strong>Share usage data with Essential Blocks?</strong> If you allow it, we send your site URL and name, WordPress and PHP versions, site language, server software, active and inactive plugins and theme, Essential Blocks block usage counts, and your email address to WPDeveloper, the makers of Essential Blocks. We use it to keep Essential Blocks compatible with the plugins and themes people use.', 'essential-blocks' ),
+            'extra_notice' => __( 'The data is sent once when you click Allow, and again if you deactivate the plugin. Nothing is sent if you choose No thanks.', 'essential-blocks' ),
+            'consent_button_text' => __( 'When is it sent?', 'essential-blocks' ),
+            'yes' => __( 'Allow', 'essential-blocks' ),
+            'no' => __( 'No thanks', 'essential-blocks' )
+        );
     }
 
     /**
@@ -343,6 +380,39 @@ class Admin {
         );
 
         /**
+         * Holiday Campaign 2026 Notice
+         *
+         * Like the Black Friday one, it is the only notice registered
+         * while its campaign runs, and it is not registered outside it.
+         */
+        $holiday_campaign2026_running = self::holiday_campaign2026_running();
+
+        if ( $holiday_campaign2026_running ) {
+            $notices->add(
+                'holiday_campaign2026',
+                array(
+                    'thumbnail' => ESSENTIAL_BLOCKS_URL . 'assets/images/eb-logo-full.svg',
+                    'html' => self::holiday_campaign2026_message()
+                ),
+                array(
+                    // A minute in the past, not "now": see the Black Friday notice.
+                    'start' => $notices->time() - MINUTE_IN_SECONDS,
+                    'expire' => strtotime( self::HOLIDAY_CAMPAIGN2026_END ),
+                    'classes' => 'eb-notice put-dismiss-notice',
+                    'dismissible' => true,
+                    'refresh' => self::UPSELL_NOTICE_REFRESH,
+                    'screens' => $upsell_screens,
+                    'capability' => 'manage_options',
+                    'do_action' => 'eb_holiday2026_campaign',
+                    'display_if' => ! ESSENTIAL_BLOCKS_IS_PRO_ACTIVE
+                )
+            );
+        }
+
+        // The other notices wait while either campaign runs.
+        $campaign_running = $bf_campaign2026_running || $holiday_campaign2026_running;
+
+        /**
          * Early bird specials
          */
         $early_bird_message = '<p class="eb_notice_content" style="margin-top: 0; margin-bottom: 10px;">🔥 Essential Blocks PRO: Get access to premium Gutenberg blocks, features & website templates</p>
@@ -354,7 +424,7 @@ class Admin {
         );
 
         //Early bird Notice Add
-        if ( ! $bf_campaign2026_running ) {
+        if ( ! $campaign_running ) {
             $notices->add(
                 'early_bird',
                 $early_bird_notice,
@@ -431,7 +501,7 @@ class Admin {
         );
 
         // Review Notice Add
-        if ( ! $bf_campaign2026_running ) {
+        if ( ! $campaign_running ) {
             $notices->add(
                 'review',
                 $_review_notice,
@@ -459,7 +529,7 @@ class Admin {
         /**
          * Opt-In Notice
          */
-        if ( null != $this->insights && ! $bf_campaign2026_running ) {
+        if ( null != $this->insights && ! $campaign_running ) {
             $notices->add(
                 'opt_in',
                 array( $this->insights, 'notice' ),

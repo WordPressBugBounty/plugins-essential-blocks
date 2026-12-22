@@ -5,7 +5,6 @@ import { __ } from "@wordpress/i18n";
 import {
     ToggleControl,
     BaseControl,
-    __experimentalDivider as Divider,
     SelectControl,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
@@ -43,6 +42,7 @@ import {
 } from "./constants";
 
 import {
+    Divider,
     InspectorPanel,
     ResponsiveAlignControl,
     ResponsiveRangeController,

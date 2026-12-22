@@ -1,8 +1,71 @@
+/**
+ * WordPress dependencies
+ */
 import domReady from '@wordpress/dom-ready';
+
+/**
+ * Internal dependencies
+ */
+import {
+    createEvergreenTimer,
+    formatDigit,
+    getSafeRedirectUrl,
+    getSecondsLeft,
+    splitTime,
+} from './helpers/countdown';
 
 domReady(function () {
     ebRunCountDown();
 });
+
+// Runs the block's "On Expire" action once the countdown has ended for good.
+// Blocks saved without an action have no data-expire-action and keep
+// showing 00.
+function runExpireAction(element) {
+    const action = element.getAttribute("data-expire-action");
+
+    if ("message" === action) {
+        const message = element.parentElement
+            ? element.parentElement.querySelector(".eb-cd-expire-message")
+            : null;
+        if (message) {
+            element.style.display = "none";
+            message.hidden = false;
+        }
+    } else if ("hide" === action) {
+        const block =
+            element.closest(".wp-block-essential-blocks-countdown") ||
+            element.closest(".eb-parent-wrapper");
+        if (block) {
+            block.style.display = "none";
+        }
+    } else if ("redirect" === action) {
+        const current = window.location.href;
+        const url = getSafeRedirectUrl(
+            element.getAttribute("data-expire-redirect"),
+            current
+        );
+        // Never reload the same page: it would expire and redirect again.
+        if (url && url.split("#")[0] !== current.split("#")[0]) {
+            window.location.assign(url);
+        }
+    }
+}
+
+// Calls `tick` now and every second while it returns true, then runs the
+// expire action.
+function runTimer(element, tick) {
+    if (!tick()) {
+        runExpireAction(element);
+        return;
+    }
+    const intervalId = setInterval(() => {
+        if (!tick()) {
+            clearInterval(intervalId);
+            runExpireAction(element);
+        }
+    }, 1000);
+}
 
 function ebRunCountDown() {
     const countdowns = document.querySelectorAll(".eb-cd-wrapper > .eb-cd-inner");
@@ -24,125 +87,63 @@ function ebRunCountDown() {
         const secondSpan =
             element.querySelector(".cd-box-second > .eb-cd-digit") || fakeElement;
 
-        const MINUTE_IN_SECONDS = 60;
-        const HOUR_IN_SECONDS = 60 * MINUTE_IN_SECONDS;
-        const DAY_IN_SECONDS = 24 * HOUR_IN_SECONDS;
-        const WEEK_IN_SECONDS = 7 * DAY_IN_SECONDS;
-        const MONTH_IN_SECONDS = 30 * DAY_IN_SECONDS;
-        const YEAR_IN_SECONDS = 365 * DAY_IN_SECONDS;
-        const HOUR_IN_MILISECONDS = 60 * 60 * 1000;
+        // Hidden boxes are not in the markup; their time goes to the next
+        // visible unit.
+        const visible = {
+            showDays: daySpan !== fakeElement,
+            showHours: hourSpan !== fakeElement,
+            showMinutes: minuteSpan !== fakeElement,
+        };
 
         const blockId = element.getAttribute("blockId");
         const evergreenTimer = element.getAttribute("data-is-evergreen-time");
-        const evergreenTimerHours = element.getAttribute(
-            "data-evergreen-time-hours"
-        );
-
-        const evergreenTimerMinutes = element.getAttribute(
-            "data-evergreen-time-minutes"
-        );
-        const evergreenTimerRecurring = element.getAttribute(
-            "data-evergreen-recurring"
-        );
-        const evergreenTimerRestartTime = element.getAttribute(
-            "data-evergreen-restart-time"
-        );
-        const evergreenTimerDeadlineTime = element.getAttribute(
-            "data-evergreen-deadline-time"
-        );
 
         // Renders the time left; returns false (and shows 00) once it has ended.
         const showTime = (deadlineTimeStamp) => {
-            const now = Date.now();
+            const secondsLeft = getSecondsLeft(deadlineTimeStamp, Date.now());
+            const { days, hours, minutes, seconds } = splitTime(
+                secondsLeft,
+                visible
+            );
 
-            const secondsLeft = Math.round((deadlineTimeStamp - now) / 1000);
-            const seconds = secondsLeft % 60;
-            const minutes = Math.floor(secondsLeft / 60) % 60;
-            const hours = Math.floor(secondsLeft / 3600) % 24;
-            const days = Math.floor(secondsLeft / 86400);
+            daySpan.textContent = formatDigit(days);
+            hourSpan.textContent = formatDigit(hours);
+            minuteSpan.textContent = formatDigit(minutes);
+            secondSpan.textContent = formatDigit(seconds);
 
-            if (secondsLeft < 0) {
-                daySpan.textContent = String(0).padStart(2, '0');
-                hourSpan.textContent = String(0).padStart(2, '0');
-                minuteSpan.textContent = String(0).padStart(2, '0');
-                secondSpan.textContent = String(0).padStart(2, '0');
-                return false;
-            }
-
-            daySpan.textContent = String(days).padStart(2, '0');
-            hourSpan.textContent = String(hours).padStart(2, '0');
-            minuteSpan.textContent = String(minutes).padStart(2, '0');
-            secondSpan.textContent = String(seconds).padStart(2, '0');
-            return true;
-        };
-
-        const timeLeft = (deadlineTimeStamp, intervalId = null) => {
-            if (!showTime(deadlineTimeStamp)) {
-                clearInterval(intervalId);
-            }
+            return secondsLeft >= 0;
         };
 
         if ("true" === evergreenTimer) {
-            let evergreenInterval = blockId + "_evergreen_interval",
-                evergreenTimeKey = blockId + "_evergreen_time",
-                interval = localStorage.getItem(evergreenInterval),
-                date = localStorage.getItem(evergreenTimeKey),
-                hours = parseInt(evergreenTimerHours || 0) * HOUR_IN_SECONDS,
-                minutes = parseInt(evergreenTimerMinutes || 0) * MINUTE_IN_SECONDS,
-                evergreenTime = parseInt(hours + minutes);
+            const timer = createEvergreenTimer({
+                storage: window.localStorage,
+                keyPrefix: blockId,
+                hours: element.getAttribute("data-evergreen-time-hours"),
+                minutes: element.getAttribute("data-evergreen-time-minutes"),
+                isRecurring:
+                    "false" !== element.getAttribute("data-evergreen-recurring"),
+                restartAfter: element.getAttribute(
+                    "data-evergreen-restart-time"
+                ),
+                // 0 / empty means no final deadline was set.
+                hardDeadline: element.getAttribute(
+                    "data-evergreen-deadline-time"
+                ),
+            });
 
-            if (date === null || interval === null || interval != evergreenTime) {
-                date = Date.now() + parseInt(evergreenTime) * 1000;
-                localStorage.setItem(evergreenInterval, evergreenTime);
-                localStorage.setItem(evergreenTimeKey, date);
-            }
-
-            const isRecurring = "false" !== evergreenTimerRecurring;
-            const recurringAfter =
-                (parseFloat(evergreenTimerRestartTime) || 0) * HOUR_IN_MILISECONDS;
-            // 0 / empty means no final deadline was set.
-            const hardDeadline = parseInt(evergreenTimerDeadlineTime, 10) || 0;
-            let end = parseInt(date, 10) || 0;
-
-            // Start a new round once the restart delay after the last end has
-            // passed. Runs on load and on every tick, so the timer restarts
-            // without a page reload.
-            const restartIfDue = () => {
-                const now = Date.now();
-                if (
-                    isRecurring &&
-                    end + recurringAfter <= now &&
-                    (!hardDeadline || now < hardDeadline)
-                ) {
-                    end = now + evergreenTime * 1000;
-                    localStorage.setItem(evergreenTimeKey, end);
-                }
-            };
-
-            const currentEnd = () =>
-                isRecurring && hardDeadline && hardDeadline < end ? hardDeadline : end;
-
-            restartIfDue();
-            showTime(currentEnd());
-            const intervalIdEver = setInterval(() => {
-                restartIfDue();
-                const running = showTime(currentEnd());
-                const finished =
-                    !isRecurring || (hardDeadline && Date.now() >= hardDeadline);
-                if (!running && finished) {
-                    clearInterval(intervalIdEver);
-                }
-            }, 1000);
+            // getEnd() restarts a recurring round when due, on load and on
+            // every tick, so the timer restarts without a page reload. A
+            // recurring timer only ends after its final end date.
+            runTimer(
+                element,
+                () => showTime(timer.getEnd()) || !timer.isFinished()
+            );
         }
         if (null == evergreenTimer || "false" == evergreenTimer) {
-            let deadlineTimeStamp = parseInt(
-                element.getAttribute("data-deadline-time")
-            );
-            timeLeft(deadlineTimeStamp || 0);
+            const deadlineTimeStamp =
+                parseInt(element.getAttribute("data-deadline-time"), 10) || 0;
 
-            const intervalId = setInterval(() => {
-                timeLeft(deadlineTimeStamp || 0, intervalId);
-            }, 1000);
+            runTimer(element, () => showTime(deadlineTimeStamp));
         }
     }
 }

@@ -99,7 +99,7 @@ class FacebookFeed extends Block
 
     protected $frontend_scripts = [
         'essential-blocks-isotope',
-        'essential-blocks-image-loaded',
+        'imagesloaded',
         'essential-blocks-facebook-feed-frontend',
     ];
 
@@ -166,7 +166,7 @@ class FacebookFeed extends Block
         $this->assets_manager->register(
             'facebook-feed-frontend',
             $this->path() . '/frontend.js',
-            [ 'essential-blocks-isotope', 'essential-blocks-image-loaded' ]
+            [ 'essential-blocks-isotope', 'imagesloaded' ]
         );
     }
 

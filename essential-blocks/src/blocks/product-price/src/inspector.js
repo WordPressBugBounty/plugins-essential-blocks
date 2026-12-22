@@ -7,7 +7,6 @@ import {
     SelectControl,
     ToggleControl,
     RangeControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -34,6 +33,7 @@ import {
     SUFFIX_TYPO,
 } from "./constants/typographyPrefixConstants";
 import {
+    Divider,
     ResponsiveRangeController,
     TypographyDropdown,
     DynamicInputControl,

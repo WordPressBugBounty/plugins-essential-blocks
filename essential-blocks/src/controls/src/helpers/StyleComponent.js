@@ -9,14 +9,21 @@ import { useBlockEditContext } from "@wordpress/block-editor";
 import { softMinifyCssStrings } from "../helpers/miniHelperFuncs"
 import { queueGeneratedStyles, hasQueuedGeneratedStyles } from "./generatedStylesSync";
 
-/**
- * Sanitize CSS strings by removing any literal 'undefined' values
- * that can leak through when block attributes are unresolved during save.
+/*
+ * NOTE: a `sanitizeCssUndefined` helper used to run `.replace(/undefined/g, '')` over the CSS
+ * on its way into `blockMeta`. It ran on the persisted styles only, never on the <style> tag
+ * rendered below, so the editor and the frontend ended up with different CSS.
+ *
+ * A block whose id legitimately contained that substring — e.g. "undefined-zrnk5", produced by
+ * a `duplicateBlockIdFix` call passing the pre-rename `BLOCK_PREFIX` key — had its *selectors*
+ * rewritten to ".-zrnk5" on save while the markup still carried class="undefined-zrnk5". Every
+ * configured style silently stopped applying on the frontend while still looking correct in the
+ * editor.
+ *
+ * Stray `undefined` tokens in property *values* are already dropped by
+ * `removeEmptyCSSProperties` inside `softMinifyCssStrings`, which runs on both paths. Persisted
+ * CSS must stay byte-identical to what the editor renders.
  */
-const sanitizeCssUndefined = (cssString) => {
-    if (!cssString || typeof cssString !== 'string') return '';
-    return cssString.replace(/undefined/g, '');
-};
 
 export const StyleComponent = (props) => {
     const {
@@ -69,9 +76,9 @@ export const StyleComponent = (props) => {
     useEffect(() => {
         if (styleObject) {
             const dbStyles = {
-                desktop: sanitizeCssUndefined(softMinifyCssStrings(styleObject.desktop)),
-                tab: sanitizeCssUndefined(softMinifyCssStrings(styleObject.tab)),
-                mobile: sanitizeCssUndefined(softMinifyCssStrings(styleObject.mobile))
+                desktop: softMinifyCssStrings(styleObject.desktop),
+                tab: softMinifyCssStrings(styleObject.tab),
+                mobile: softMinifyCssStrings(styleObject.mobile)
             }
             if (JSON.stringify(blockMeta) !== JSON.stringify(dbStyles)) {
                 if (isMountSync.current || hasQueuedGeneratedStyles(registry, clientId)) {

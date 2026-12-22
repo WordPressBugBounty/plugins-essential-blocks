@@ -1,11 +1,12 @@
 /**
  * Slider — legacy (v1) frontend runtime.
  *
- * Sliders saved before the v2 markup (no `data-version`, or "v1") are
- * rendered by React with react-slick. Only those pages need React, ReactDOM
- * and the vendor bundle, so this lives in its own entry, enqueued by
- * Slider::render_callback() only when the saved markup is v1. v2+ sliders use
- * the jQuery slick runtime in frontend.js.
+ * Sliders saved before the v2 markup (no `data-version`, slides stored in
+ * `data-images`) are rendered by React with react-slick. Only those pages
+ * need React, ReactDOM and the vendor bundle, so this lives in its own entry,
+ * enqueued by Slider::render_callback() only when the saved markup is v1.
+ * v2+ sliders (any `data-version`) use the jQuery slick runtime in
+ * frontend.js and are left alone here.
  */
 import { createRoot, createRef } from "@wordpress/element";
 import domReady from "@wordpress/dom-ready";
@@ -13,6 +14,21 @@ import domReady from "@wordpress/dom-ready";
  * External dependencies
  */
 import Slider from "react-slick";
+
+/**
+ * Internal dependencies
+ */
+import { getSafeLinkUrl, sanitizeSlideHTML } from "./safe-output";
+
+// Keep the saved link as written when it is allowed, "#" otherwise.
+const linkOrHash = (url) => (getSafeLinkUrl(url) ? url : "#");
+
+// Title/content tags the editor offers; anything else uses the default.
+const TEXT_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "span"];
+const textTag = (tag, fallback) => {
+    const value = (tag || "").toLowerCase();
+    return TEXT_TAGS.includes(value) ? value : fallback;
+};
 
 const ebFrontend = window.eb_frontend || {};
 const EBRenderIconWithSVG = ebFrontend.EBRenderIconWithSVG || (() => "");
@@ -22,9 +38,12 @@ domReady(function () {
     const wrappers = document.getElementsByClassName("eb-slider-wrapper");
 
     for (let wrapper of wrappers) {
-        let version = wrapper.getAttribute("data-version");
-
-        if (version == null || version === "v1") {
+        // v1 markup never had data-version and always stored its slides
+        // in data-images; any other wrapper belongs to frontend.js.
+        if (
+            !wrapper.hasAttribute("data-version") &&
+            wrapper.hasAttribute("data-images")
+        ) {
             let settings = JSON.parse(wrapper.getAttribute("data-settings"));
             let images = JSON.parse(wrapper.getAttribute("data-images"));
             let sliderContentType = wrapper.getAttribute(
@@ -34,8 +53,8 @@ domReady(function () {
             let textAlign = wrapper.getAttribute("data-textAlign");
             let arrowNextIcon = wrapper.getAttribute("data-arrowNextIcon");
             let arrowPrevIcon = wrapper.getAttribute("data-arrowPrevIcon");
-            let TitleTag = wrapper.getAttribute("data-titleTag") || "h2";
-            let ContentTag = wrapper.getAttribute("data-contentTag") || "p";
+            let TitleTag = textTag(wrapper.getAttribute("data-titleTag"), "h2");
+            let ContentTag = textTag(wrapper.getAttribute("data-contentTag"), "p");
 
             const slider = createRef();
 
@@ -94,7 +113,7 @@ domReady(function () {
                                             href={
                                                 image.buttonUrl &&
                                                     image.isValidUrl
-                                                    ? image.buttonUrl
+                                                    ? linkOrHash(image.buttonUrl)
                                                     : "#"
                                             }
                                             target={
@@ -138,7 +157,7 @@ domReady(function () {
                                     />
                                     <div
                                         className={`eb-slider-content align-${textAlign} ${sliderContentType === "content-1" && image.enableContentLink && image.contentLink && image.contentLink.length > 0 && image.isContentUrlValid ? 'has-content-link' : ''}`}
-                                        data-content-link={sliderContentType === "content-1" && image.enableContentLink && image.contentLink && image.contentLink.length > 0 && image.isContentUrlValid ? image.contentLink : ''}
+                                        data-content-link={sliderContentType === "content-1" && image.enableContentLink && image.contentLink && image.contentLink.length > 0 && image.isContentUrlValid && getSafeLinkUrl(image.contentLink) ? image.contentLink : ''}
                                         data-content-target={sliderContentType === "content-1" && image.contentOpenNewTab ? '_blank' : '_self'}
                                     >
                                         {image.title &&
@@ -147,7 +166,7 @@ domReady(function () {
                                                     <TitleTag
                                                         className="eb-slider-title"
                                                         dangerouslySetInnerHTML={{
-                                                            __html: image.title,
+                                                            __html: sanitizeSlideHTML(image.title),
                                                         }}
                                                     ></TitleTag>
                                                 </>
@@ -157,7 +176,7 @@ domReady(function () {
                                                 <ContentTag
                                                     className="eb-slider-subtitle"
                                                     dangerouslySetInnerHTML={{
-                                                        __html: image.subtitle,
+                                                        __html: sanitizeSlideHTML(image.subtitle),
                                                     }}
                                                 ></ContentTag>
                                             )}
@@ -169,7 +188,7 @@ domReady(function () {
                                                         href={
                                                             image.buttonUrl &&
                                                                 image.isValidUrl
-                                                                ? image.buttonUrl
+                                                                ? linkOrHash(image.buttonUrl)
                                                                 : "#"
                                                         }
                                                         className="eb-slider-button"
@@ -180,7 +199,7 @@ domReady(function () {
                                                         }
                                                         rel="noopener"
                                                         dangerouslySetInnerHTML={{
-                                                            __html: image.buttonText,
+                                                            __html: sanitizeSlideHTML(image.buttonText),
                                                         }}
                                                     ></a>
                                                 )}
@@ -193,7 +212,7 @@ domReady(function () {
                                                         href={
                                                             image.secondButtonUrl &&
                                                                 image.isValidUrl
-                                                                ? image.secondButtonUrl
+                                                                ? linkOrHash(image.secondButtonUrl)
                                                                 : "#"
                                                         }
                                                         className="eb-slider-second-button"
@@ -204,7 +223,7 @@ domReady(function () {
                                                         }
                                                         rel="noopener"
                                                         dangerouslySetInnerHTML={{
-                                                            __html: image.secondButtonText,
+                                                            __html: sanitizeSlideHTML(image.secondButtonText),
                                                         }}
                                                     ></a>
                                                 )}
@@ -217,8 +236,9 @@ domReady(function () {
                 </Slider>
             );
 
-            const rootElement =
-                document.getElementsByClassName("eb-slider-wrapper")[0];
+            // Render into this slider's own wrapper (not the first one on
+            // the page, which may be a different slider).
+            const rootElement = wrapper;
             if (rootElement) {
                 const root = createRoot(rootElement);
                 root.render(<SliderComponent />);

@@ -7,7 +7,6 @@ import {
     SelectControl,
     TextControl,
     BaseControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -59,6 +58,7 @@ import {
 import objAttributes from "./attributes";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

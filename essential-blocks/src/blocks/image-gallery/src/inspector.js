@@ -8,7 +8,6 @@ import {
     TextControl,
     PanelRow,
     RangeControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -71,6 +70,7 @@ import { FILTER_TYPOGRAPHY, LOADMORE_TYPOGRAPHY, CAPTION_TYPOGRAPHY, DESCRIPTION
 import { handleCustomURL, handleOpenNewTab, handleImageData, handleImage } from "./helpers";
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     TypographyDropdown,
     BorderShadowControl,

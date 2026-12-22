@@ -369,7 +369,7 @@ class TableOfContents extends Block
         $enableCopyLink     = $attributes[ 'enableCopyLink' ] ? 'true' : 'false';
         $displayTitle       = $attributes[ 'displayTitle' ] ? 'true' : 'false';
         $title              = $attributes[ 'title' ];
-        $titleTag           = $attributes[ 'titleTag' ];
+        $titleTag           = in_array( $attributes[ 'titleTag' ], [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ], true ) ? $attributes[ 'titleTag' ] : 'h2';
         $isSmooth           = $attributes[ 'isSmooth' ] ? 'true' : 'false';
         $itemCollapsed      = $attributes[ 'itemCollapsed' ] ? 'true' : 'false';
         $topOffset          = $attributes[ 'topOffset' ];
@@ -408,16 +408,16 @@ class TableOfContents extends Block
 
         $output = "";
         $output .= '<div ' . wp_kses_data( $wrapper_attributes ) . '>';
-        $output .= '<div class="eb-parent-wrapper eb-parent-' . $blockId . ' ' . $classHook . '">';
-        $output .= '<div class="' . implode( " ", $container_class ) . '"
+        $output .= '<div class="eb-parent-wrapper eb-parent-' . $blockId . ' ' . esc_attr( $classHook ) . '">';
+        $output .= '<div class="' . esc_attr( implode( " ", $container_class ) ) . '"
                 data-scroll-top="' . $scrollToTop . '"
-                data-scroll-top-icon="' . $scrollToTopIcon . '"
+                data-scroll-top-icon="' . esc_attr( $scrollToTopIcon ) . '"
                 data-collapsible="' . $collapsible . '"
                 data-sticky-hide-mobile="' . $stickyHideOnMobile . '"
                 data-sticky="' . $isSticky . '"
-                data-scroll-target="' . $scrollTarget . '"
+                data-scroll-target="' . esc_attr( $scrollTarget ) . '"
                 data-copy-link="' . $enableCopyLink . '"
-                data-editor-type="' . $this->get_editor_type() . '"
+                data-editor-type="' . esc_attr( $this->get_editor_type() ) . '"
                 data-hide-desktop="' . $hideOnDesktop . '"
                 data-hide-tab="' . $hideOnTab . '"
                 data-hide-mobile="' . $hideOnMobile . '"
@@ -426,7 +426,7 @@ class TableOfContents extends Block
                 >';
         $output .= '<div class="eb-toc-header">';
         if ( $isSticky == 'true' ) {
-            $output .= '<span class="eb-toc-close eb-toc-sticky-' . $stickyPosition . '">';
+            $output .= '<span class="eb-toc-close eb-toc-sticky-' . esc_attr( $stickyPosition ) . '">';
             $output .= '</span>';
         }
         if ( $displayTitle == 'true' ) {
@@ -439,7 +439,7 @@ class TableOfContents extends Block
         data-visible="' . wp_json_encode( $visibleHeaders ) . '"
         data-delete-headers="' . htmlspecialchars( wp_json_encode( $deleteHeaderList ), ENT_QUOTES, 'UTF-8' ) . '"
         data-smooth="' . $isSmooth . '"
-        data-top-offset="' . $topOffset . '"
+        data-top-offset="' . esc_attr( $topOffset ) . '"
         >';
 
         if ( $visibleHeaders && count( $headers ) > 0 && count( array_filter( $headers, function ( $header ) use ( $visibleHeaders ) {
@@ -467,7 +467,7 @@ class TableOfContents extends Block
         $output .= '</div>'; // wrapper
         $stickyPositionClass = $isSticky ? " eb-toc-button-$stickyPosition" : '';
         if ( 'false' !== $isSticky ) {
-            $output .= '<button class="eb-toc-button ' . $stickyPositionClass . '">';
+            $output .= '<button class="eb-toc-button ' . esc_attr( $stickyPositionClass ) . '">';
             if ( $displayTitle ) {
                 $output .= '<div>' . $title . '</div>';
             }

@@ -1,34 +1,53 @@
 import { useEffect, useState } from "@wordpress/element";
+import { useInstanceId } from "@wordpress/compose";
 
-const ToggleButton = ({ options, onChange, defaultSelected }) => {
-	const [selected, setSelected] = useState(defaultSelected || options[0]);
-
-	useEffect(() => {
-		onChange(selected.value);
-	}, [selected]);
+/**
+ * Two-option radio switch.
+ *
+ * Pass `value` to control it from saved data, or `defaultSelected` (an
+ * option object) to let it keep its own selection. `onChange` fires only
+ * when the user picks an option, never on mount.
+ */
+const ToggleButton = ({ options, onChange, defaultSelected, value }) => {
+	const isControlled = value !== undefined;
+	const [ownValue, setOwnValue] = useState(
+		(defaultSelected || options[0])?.value
+	);
+	const defaultValue = defaultSelected?.value;
 
 	useEffect(() => {
 		if (defaultSelected) {
-			setSelected(defaultSelected);
+			setOwnValue(defaultValue);
 		}
-	}, [defaultSelected]);
+	}, [defaultValue]);
+
+	const name = useInstanceId(ToggleButton, "eb-toggle-button");
+	const current = isControlled ? value : ownValue;
+
+	const select = (option) => {
+		setOwnValue(option.value);
+		if (option.value !== current) {
+			onChange(option.value);
+		}
+	};
 
 	return (
-		<div id="switch" className="eb-switch-control">
+		<div className="eb-switch-control">
 			{options.map((option, index) => (
 				<label
 					key={index}
 				>
 					<input
 						type="radio"
-						name="gh"
-						placeholder="name"
-						onChange={() => setSelected(option)}
+						name={name}
+						value={String(option.value)}
+						checked={current === option.value}
+						onChange={() => select(option)}
 					/>
 					<span
 						style={{
 							color:
-								selected.value === option.value
+								current === option.value
 									? "white"
 									: "black",
 						}}>
@@ -41,7 +60,7 @@ const ToggleButton = ({ options, onChange, defaultSelected }) => {
 				style={{
 					backgroundColor: "#551ef7",
 					transform:
-						selected == options[0]
+						current === options[0]?.value
 							? "translateX(0)"
 							: "translateX(100%)",
 				}}

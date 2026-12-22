@@ -124,6 +124,36 @@ abstract class Block
     }
 
     /**
+     * Whether a URL points inside this site's uploads directory (same host and
+     * port, path under the uploads base path, no "." or ".." segments).
+     *
+     * @param string $url
+     * @return bool
+     */
+    private static function is_own_upload_url($url)
+    {
+        $uploads = wp_get_upload_dir();
+        if (empty($uploads['baseurl'])) {
+            return false;
+        }
+        $base = wp_parse_url($uploads['baseurl']);
+        $file = wp_parse_url($url);
+        if (empty($base['host']) || empty($file['host']) || empty($file['path'])) {
+            return false;
+        }
+        if (strtolower($base['host']) !== strtolower($file['host'])
+            || (isset($base['port']) ? (int) $base['port'] : 0) !== (isset($file['port']) ? (int) $file['port'] : 0)) {
+            return false;
+        }
+        $path = rawurldecode($file['path']);
+        if (preg_match('#(^|/)\.{1,2}(/|$)#', $path)) {
+            return false;
+        }
+        $base_path = rtrim(isset($base['path']) ? $base['path'] : '', '/') . '/';
+        return 0 === strpos($path, $base_path);
+    }
+
+    /**
      * Replace EBDisplayIconSave placeholders (eb-display-icon-svg) with sanitized inline SVG via regex.
      * This runs only on frontend (not in admin).
      */
@@ -149,7 +179,8 @@ abstract class Block
                 return $m[0];
             }
 
-            $cache_key = 'eb_svg_' . md5($url);
+            // v3: markup cached by earlier sanitizer versions is not reused.
+            $cache_key = 'eb_svg_v3_' . md5($url);
             $svg = get_transient($cache_key);
 
             if ($svg === false) {
@@ -165,7 +196,8 @@ abstract class Block
                     if (preg_match('/<svg[\s\S]*?<\/svg>/i', $raw, $mm)) {
                         $raw = $mm[0];
                     }
-                    $sanitized = \EssentialBlocks\Utils\SvgSanitizer::get_instance()->sanitize($raw);
+                    // <style> is kept only for SVGs from this site's uploads.
+                    $sanitized = \EssentialBlocks\Utils\SvgSanitizer::get_instance()->sanitize($raw, self::is_own_upload_url($url));
                     if (! empty($sanitized)) {
                         $svg = $sanitized;
                     }

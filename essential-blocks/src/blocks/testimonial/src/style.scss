@@ -27,6 +27,12 @@
 	box-sizing: border-box;
 }
 
+// The avatar is an <img> inside .eb-avatar-style. Round Avatar / Border
+// Radius is set on the wrapper; the image has to follow it.
+.eb-testimonial-wrapper .eb-avatar-style img {
+	border-radius: inherit;
+}
+
 .eb-testimonial-quote-style {
 	background-position: "left";
 	background-repeat: "no-repeat";
@@ -46,6 +52,68 @@
 }
 .eb-testimonial-wrapper .eb-userinfo-container > * {
 	margin: 0 0 5px 0;
+}
+
+// Optional user name / company links.
+.eb-testimonial-wrapper .eb-userinfo-container > a {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+
+	> p {
+		margin: 0;
+	}
+}
+
+// Optional <cite> user name: look like the paragraph version. :where() keeps
+// the specificity low so the block's Typography settings still apply.
+.eb-testimonial-wrapper :where(cite.eb-testimonial-username) {
+	display: block;
+	font-style: normal;
+	font-size: inherit;
+}
+
+// Optional <blockquote> around the description paragraph: drop theme
+// blockquote decoration so it looks the same as the paragraph version. The
+// <p> inside keeps its own margins and the block's typography. The 20px right
+// padding the generated CSS gives the <p> moves to the <blockquote>, the flex
+// item, so the description container shares its width as it does for the
+// paragraph version.
+.eb-testimonial-wrapper blockquote.eb-testimonial-blockquote {
+	margin: 0;
+	padding: 0 20px 0 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	quotes: none;
+
+	&::before,
+	&::after {
+		content: none;
+	}
+
+	> p.eb-testimonial-description {
+		padding-right: 0;
+	}
+}
+
+// Blocks saved before the paragraph moved inside, where the <blockquote>
+// itself was the description, until they are saved again.
+.eb-testimonial-wrapper blockquote.eb-testimonial-description {
+	margin: 0;
+	// padding-right comes from the block's generated CSS, as for the <p>.
+	padding-top: 0;
+	padding-bottom: 0;
+	padding-left: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	quotes: none;
+
+	&::before,
+	&::after {
+		content: none;
+	}
 }
 
 .eb-img-placeholder {

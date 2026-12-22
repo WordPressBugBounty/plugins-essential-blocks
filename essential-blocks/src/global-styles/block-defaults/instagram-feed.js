@@ -11,7 +11,6 @@ import {
     RangeControl,
     BaseControl,
     Button,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 import { MediaUpload } from "@wordpress/block-editor";
 
@@ -20,6 +19,7 @@ import { MediaUpload } from "@wordpress/block-editor";
  */
 
 import {
+    Divider,
     ColorControl,
     ImageAvatar,
     ResponsiveRangeController,

@@ -9,7 +9,6 @@ import {
     ToggleControl,
     RangeControl,
     BaseControl,
-    __experimentalDivider as Divider,
     PanelRow,
 } from "@wordpress/components";
 
@@ -17,6 +16,7 @@ import {
  * Internal dependencies
  */
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

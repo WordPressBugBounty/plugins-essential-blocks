@@ -10,7 +10,6 @@ import {
     BaseControl,
     TextControl,
     PanelRow,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -21,6 +20,7 @@ import { applyFilters } from "@wordpress/hooks";
  */
 import { addTab, deleteTab } from "./helpers";
 import {
+    Divider,
     BackgroundControl,
     BorderShadowControl,
     ColorControl,

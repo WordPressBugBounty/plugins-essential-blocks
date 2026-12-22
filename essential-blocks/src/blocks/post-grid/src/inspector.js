@@ -12,7 +12,6 @@ import {
     ButtonGroup,
     BaseControl,
     RangeControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -108,6 +107,7 @@ import defaultAttributes from "./attributes";
 import { parseJsonList, parseJsonObject, normalizeSource } from "./helpers";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveDimensionsControl,
     TypographyDropdown,
@@ -562,9 +562,9 @@ function Inspector(props) {
                             baseLabel={__("Column Gap", "essential-blocks")}
                             controlName={COLUMN_GAP}
                             units={UNIT_TYPES}
-                            min={1}
+                            min={0}
                             max={100}
-                            step={0}
+                            step={1}
                         />
 
                         {["style-5", "pro-style-6"].includes(preset) === false && (

@@ -1,6 +1,15 @@
+import { RichText } from "@wordpress/block-editor";
 import {
 BlockProps
 } from "@essential-blocks/controls";
+
+import { EXPIRE_ACTIONS_WITH_EFFECT } from "./constants/expire";
+
+// An emptied Hours / Minutes field means 0, as in the editor preview; only
+// an unset value falls back to the default.
+const evergreenValue = (value, fallback) =>
+    "" === value ? "0" : value || fallback;
+
 export default function Save({ attributes }) {
     const {
         blockId,
@@ -21,12 +30,19 @@ export default function Save({ attributes }) {
         restartTime,
         recurringCountdownEnd,
         preset,
-        showBlockContent
+        showBlockContent,
+        expireAction,
+        expireTitle,
+        expireMessage,
+        expireRedirectUrl,
     } = attributes;
 
     if (!showBlockContent) {
         return
     }
+
+    // Blocks without an action keep the markup they had before.
+    const hasExpireAction = EXPIRE_ACTIONS_WITH_EFFECT.includes(expireAction);
 
     return (
         <BlockProps.Save
@@ -41,14 +57,26 @@ export default function Save({ attributes }) {
                         blockId={blockId}
                         data-deadline-time={`${endTimeStamp || 0}`}
                         data-is-evergreen-time={isEvergreenTimer || false}
-                        data-evergreen-time-hours={evergreenTimerHours || "11"}
-                        data-evergreen-time-minutes={
-                            evergreenTimerMinutes || "59"
-                        }
+                        data-evergreen-time-hours={evergreenValue(
+                            evergreenTimerHours,
+                            "11"
+                        )}
+                        data-evergreen-time-minutes={evergreenValue(
+                            evergreenTimerMinutes,
+                            "59"
+                        )}
                         data-evergreen-recurring={recurringCountdown || false}
                         data-evergreen-restart-time={restartTime || "0"}
                         data-evergreen-deadline-time={`${recurringCountdownEnd || 0
                             }`}
+                        data-expire-action={
+                            hasExpireAction ? expireAction : undefined
+                        }
+                        data-expire-redirect={
+                            "redirect" === expireAction && expireRedirectUrl
+                                ? expireRedirectUrl
+                                : undefined
+                        }
                     >
                         {showDays ? (
                             <div className="box cd-box-day">
@@ -94,6 +122,25 @@ export default function Save({ attributes }) {
                             </div>
                         ) : null}
                     </div>
+                    {"message" === expireAction && (
+                        <div className="eb-cd-expire-message" hidden>
+                            {/* Rich text: bold, italic and links (edit.js). */}
+                            {expireTitle ? (
+                                <RichText.Content
+                                    tagName="div"
+                                    className="eb-cd-expire-title"
+                                    value={expireTitle}
+                                />
+                            ) : null}
+                            {expireMessage ? (
+                                <RichText.Content
+                                    tagName="div"
+                                    className="eb-cd-expire-text"
+                                    value={expireMessage}
+                                />
+                            ) : null}
+                        </div>
+                    )}
                 </div>
             </div>
         </BlockProps.Save>

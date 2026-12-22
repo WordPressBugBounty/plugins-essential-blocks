@@ -9,9 +9,16 @@ class Maintenance
 {
     use HasSingletone;
 
+    /**
+     * Transient holding the ID of the user who just activated the plugin for
+     * the first time; read once to send that user to the Quick Setup page.
+     */
+    const QUICK_SETUP_REDIRECT = 'essential_blocks_quick_setup_redirect';
+
     public function __construct()
     {
         add_action( 'admin_init', [ $this, 'update_actions' ], 5 );
+        add_action( 'admin_init', [ $this, 'maybe_redirect_to_quick_setup' ], 6 );
 
         $this->init( ESSENTIAL_BLOCKS_PLUGIN_BASENAME );
     }
@@ -54,18 +61,6 @@ class Maintenance
             // marked stale and rewritten lazily on its next render; files are
             // kept so page-cached HTML never links a missing stylesheet.
             StyleHandler::init()->regenerate_all_assets();
-
-            // Redirect to the quick setup page last. The version is already
-            // saved, so this request is the only one that runs the update
-            // work above; redirecting before it skipped the table, block
-            // options and asset regeneration for good on free-only sites
-            // that never finished the quick setup.
-            $checkPro             = class_exists( 'EssentialBlocks\Pro\Plugin' ) ? 1 : 0;
-            $is_quick_setup_shown = get_option( 'essential_blocks_quick_setup_shown' );
-            if ( ! $is_quick_setup_shown && $checkPro === 0 && ! wp_doing_ajax() ) {
-                wp_safe_redirect( admin_url( 'admin.php?page=eb-quick-setup' ) );
-                exit;
-            }
         }
     }
 
@@ -79,6 +74,65 @@ class Maintenance
     public static function whats_new_enabled()
     {
         return defined( 'EB_SHOW_WHATS_NEW_NOTICE' ) && EB_SHOW_WHATS_NEW_NOTICE && 'none' !== EB_SHOW_WHATS_NEW_NOTICE;
+    }
+
+    /**
+     * Send the user who just activated the plugin for the first time to the
+     * Quick Setup page, once. Runs after update_actions() (priority 5) so
+     * the first-run work is done before the redirect.
+     *
+     * The flag is set only by flag_quick_setup_redirect() and is used up on
+     * the activating user's first admin page load, so updates and later
+     * visits never redirect.
+     *
+     * @return void
+     */
+    public function maybe_redirect_to_quick_setup()
+    {
+        $user_id = get_transient( self::QUICK_SETUP_REDIRECT );
+        if ( false === $user_id || wp_doing_ajax() || (int) $user_id !== get_current_user_id() ) {
+            return;
+        }
+
+        delete_transient( self::QUICK_SETUP_REDIRECT );
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only flag set by core after a bulk activation.
+        if ( is_network_admin() || isset( $_GET[ 'activate-multi' ] ) || ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        if ( get_option( 'essential_blocks_quick_setup_shown' ) || class_exists( 'EssentialBlocks\Pro\Plugin' ) ) {
+            return;
+        }
+
+        wp_safe_redirect( admin_url( 'admin.php?page=eb-quick-setup' ) );
+        exit;
+    }
+
+    /**
+     * Flag one Quick Setup redirect for the current user, only for a first
+     * install (no stored version yet) activated on its own from wp-admin.
+     * Network-wide, bulk, AJAX, REST and WP-CLI activations set nothing.
+     *
+     * @param bool $network_wide Whether the plugin is being network-activated.
+     * @return void
+     */
+    public static function flag_quick_setup_redirect( $network_wide = false )
+    {
+        if ( $network_wide || false !== get_option( 'essential_blocks_version' ) ) {
+            return;
+        }
+        if ( wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+            return;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- core verified the bulk-action nonce before activating.
+        $action  = isset( $_REQUEST[ 'action' ] ) ? sanitize_key( wp_unslash( $_REQUEST[ 'action' ] ) ) : '';
+        $action2 = isset( $_REQUEST[ 'action2' ] ) ? sanitize_key( wp_unslash( $_REQUEST[ 'action2' ] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+        if ( 'activate-selected' === $action || 'activate-selected' === $action2 ) {
+            return;
+        }
+
+        set_transient( self::QUICK_SETUP_REDIRECT, get_current_user_id(), MINUTE_IN_SECONDS );
     }
 
     /**
@@ -108,12 +162,14 @@ class Maintenance
      * @since 2.0.1
      * @return void
      */
-    public static function activation()
+    public static function activation( $network_wide = false )
     {
         update_option( 'essential_all_blocks', Blocks::all() );
         update_option( 'essential_quick_toolbar_allowed_blocks', Blocks::quick_toolbar_blocks() );
 
         self::db_create_tables();
+
+        self::flag_quick_setup_redirect( $network_wide );
     }
 
     /**

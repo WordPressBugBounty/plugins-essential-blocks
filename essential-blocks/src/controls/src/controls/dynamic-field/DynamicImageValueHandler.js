@@ -23,8 +23,11 @@ export default function DynamicImageHandler(props) {
             alt || '',
             className || ''
         )
-        const imageHtml = `<img src="${src}" alt="${alt}" />`;
-        setContent(<div dangerouslySetInnerHTML={{ __html: imageHtml }} />);
+        setContent(
+            <div>
+                <img src={src} alt={alt} />
+            </div>
+        );
     }, [src, alt, className])
 
     return content

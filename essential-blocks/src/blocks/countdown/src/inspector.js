@@ -8,6 +8,7 @@ import {
     TextControl,
     BaseControl,
     DateTimePicker,
+    Notice,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -31,7 +32,13 @@ import {
 
 import objAttributes from "./attributes";
 
-import { typoPrefix_digits, typoPrefix_labels, typoPrefix_separator } from "./constants/typographyPrefixConstants";
+import {
+    typoPrefix_digits,
+    typoPrefix_labels,
+    typoPrefix_separator,
+    typoPrefix_expireTitle,
+    typoPrefix_expireText,
+} from "./constants/typographyPrefixConstants";
 
 import { wrapperWidth, boxsSpaceConst, separatorPosTop, separatorPosRight } from "./constants/rangeNames";
 
@@ -61,9 +68,20 @@ import {
     JUSTIFY_CONTENTS,
     FLEX_DIRECTIONS,
 } from "./constants";
-import { useEffect } from "react";
+import { EXPIRE_ACTIONS } from "./constants/expire";
+import { pickerValueToTimestamp, timestampToPickerValue } from "./helpers/site-time";
+import {
+    getDefaultEndTime,
+    getSafeRedirectUrl,
+    sanitizeNumberField,
+} from "./helpers/countdown";
 
-function Inspector({ attributes, setAttributes }) {
+function Inspector({
+    attributes,
+    setAttributes,
+    previewExpired = false,
+    setPreviewExpired = () => { },
+}) {
     const {
         resOption,
 
@@ -117,7 +135,15 @@ function Inspector({ attributes, setAttributes }) {
         recurringCountdown,
         restartTime,
         recurringCountdownEnd,
-        dayDgColor
+        dayDgColor,
+
+        // on expire
+        expireAction,
+        expireTitle,
+        expireMessage,
+        expireRedirectUrl,
+        expireTitleColor,
+        expireTextColor,
     } = attributes;
 
     const resRequiredProps = {
@@ -127,26 +153,40 @@ function Inspector({ attributes, setAttributes }) {
         objAttributes,
     };
 
-    useEffect(() => {
-        if (recurringCountdownEnd) {
-            return;
-        }
-        let recurringDefaultDate = new Date();
-        recurringDefaultDate.setDate(recurringDefaultDate.getDate() + 7);
-
-        setAttributes({
-            recurringCountdownEnd: recurringDefaultDate.getTime(),
-        });
-    }, []);
-
+    // The pickers show and return site-timezone time (helpers/site-time.js).
     const handleDateChange = (newDate) => {
-        const endTimeStamp = new Date(newDate).getTime();
-        setAttributes({ endTimeStamp });
+        setAttributes({ endTimeStamp: pickerValueToTimestamp(newDate) });
     };
 
     const handleRecurringEndDateChange = (newDate) => {
-        const recurringCountdownEnd = new Date(newDate).getTime();
-        setAttributes({ recurringCountdownEnd });
+        setAttributes({
+            recurringCountdownEnd: pickerValueToTimestamp(newDate),
+        });
+    };
+
+    const isRecurringEndPast =
+        recurringCountdownEnd > 0 && recurringCountdownEnd < Date.now();
+
+    const hasExpireAction = expireAction && "none" !== expireAction;
+
+    const isRedirectUrlInvalid =
+        "redirect" === expireAction &&
+        !!expireRedirectUrl &&
+        !getSafeRedirectUrl(expireRedirectUrl, window.location.href);
+
+    const handleExpireActionChange = (value) => {
+        const changes = { expireAction: value };
+        // Start a new message with a title the editor can change.
+        if ("message" === value && !expireTitle && !expireMessage) {
+            changes.expireTitle = __("This offer has ended", "essential-blocks");
+        }
+        setAttributes(changes);
+        if ("none" === value) {
+            setPreviewExpired(false);
+        } else if ("message" === value) {
+            // The message is edited in the block (rich text, edit.js).
+            setPreviewExpired(true);
+        }
     };
 
     return (
@@ -175,14 +215,23 @@ function Inspector({ attributes, setAttributes }) {
                         />
                         {!isEvergreenTimer && (
                             <>
-                                <style>{`.customDatePickerStyle .components-datetime__timezone{display:none;}`}</style>
+                                {!endTimeStamp && (
+                                    <Notice status="warning" isDismissible={false}>
+                                        {__(
+                                            "Pick a due date. Until one is set, the countdown shows 00.",
+                                            "essential-blocks"
+                                        )}
+                                    </Notice>
+                                )}
                                 <BaseControl
                                     label={__("Countdown Due Date", "essential-blocks")}
                                     className="customDatePickerStyle"
                                     __nextHasNoMarginBottom
                                 >
                                     <DateTimePicker
-                                        currentDate={endTimeStamp ? new Date(endTimeStamp) : new Date()}
+                                        currentDate={timestampToPickerValue(
+                                            endTimeStamp || Date.now()
+                                        )}
                                         onChange={(newDate) => handleDateChange(newDate)}
                                         is12Hour={true}
                                     />
@@ -195,9 +244,11 @@ function Inspector({ attributes, setAttributes }) {
                                     label={__("Hours", "essential-blocks")}
                                     value={evergreenTimerHours}
                                     type="number"
-                                    onChange={(evergreenTimerHours) =>
+                                    min={0}
+                                    step={1}
+                                    onChange={(value) =>
                                         setAttributes({
-                                            evergreenTimerHours,
+                                            evergreenTimerHours: sanitizeNumberField(value),
                                         })
                                     }
                                     __next40pxDefaultSize
@@ -206,10 +257,16 @@ function Inspector({ attributes, setAttributes }) {
                                 <TextControl
                                     label={__("Minutes", "essential-blocks")}
                                     value={evergreenTimerMinutes}
-                                    type="text"
-                                    onChange={(evergreenTimerMinutes) =>
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    help={__(
+                                        "Minutes above 59 are added to the hours.",
+                                        "essential-blocks"
+                                    )}
+                                    onChange={(value) =>
                                         setAttributes({
-                                            evergreenTimerMinutes,
+                                            evergreenTimerMinutes: sanitizeNumberField(value),
                                         })
                                     }
                                     __next40pxDefaultSize
@@ -218,11 +275,18 @@ function Inspector({ attributes, setAttributes }) {
                                 <ToggleControl
                                     label={__("Recurring Countdown", "essential-blocks")}
                                     checked={recurringCountdown}
-                                    onChange={() =>
-                                        setAttributes({
+                                    onChange={() => {
+                                        const changes = {
                                             recurringCountdown: !recurringCountdown,
-                                        })
-                                    }
+                                        };
+                                        // 6.5.x saved an end date a week after
+                                        // insert even with Recurring off; once
+                                        // passed it would end the timer at once.
+                                        if (!recurringCountdown && isRecurringEndPast) {
+                                            changes.recurringCountdownEnd = undefined;
+                                        }
+                                        setAttributes(changes);
+                                    }}
                                     help={__(
                                         "Specify how much time it will take to restart the countdown. If you set 0, the countdown will restart immediately.",
                                         "essential-blocks"
@@ -234,41 +298,134 @@ function Inspector({ attributes, setAttributes }) {
                                         <TextControl
                                             label={__("Restart After(In Hours)", "essential-blocks")}
                                             value={restartTime}
-                                            type="text"
-                                            onChange={(restartTime) =>
+                                            type="number"
+                                            min={0}
+                                            step="any"
+                                            onChange={(value) =>
                                                 setAttributes({
-                                                    restartTime,
+                                                    restartTime: sanitizeNumberField(value, true),
                                                 })
                                             }
                                             __next40pxDefaultSize
                                             __nextHasNoMarginBottom
                                         />
-                                        <style>{`.customDatePickerStyle .components-datetime__timezone{display:none;}`}</style>
-                                        <BaseControl
-                                            label={__(
-                                                "Recurring Countdown End Date",
-                                                "essential-blocks"
-                                            )}
-                                            className="customDatePickerStyle"
+                                        <ToggleControl
+                                            label={__("Stop Recurring On A Date", "essential-blocks")}
+                                            checked={!!recurringCountdownEnd}
+                                            onChange={(checked) =>
+                                                setAttributes({
+                                                    recurringCountdownEnd: checked
+                                                        ? getDefaultEndTime()
+                                                        : undefined,
+                                                })
+                                            }
+                                            help={
+                                                recurringCountdownEnd
+                                                    ? undefined
+                                                    : __(
+                                                        "Off: the countdown keeps restarting.",
+                                                        "essential-blocks"
+                                                    )
+                                            }
                                             __nextHasNoMarginBottom
-                                        >
-                                            <DateTimePicker
-                                                currentDate={
-                                                    recurringCountdownEnd
-                                                        ? new Date(recurringCountdownEnd)
-                                                        : // Same default as the mount effect (a week from now);
-                                                          // recurringDefaultDate only exists inside that effect.
-                                                          new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-                                                }
-                                                onChange={(newDate) =>
-                                                    handleRecurringEndDateChange(newDate)
-                                                }
-                                                is12Hour={true}
-                                            />
-                                        </BaseControl>
+                                        />
+                                        {!!recurringCountdownEnd && (
+                                            <>
+                                                {isRecurringEndPast && (
+                                                    <Notice status="warning" isDismissible={false}>
+                                                        {__(
+                                                            "This end date has passed, so the countdown no longer restarts and shows 00.",
+                                                            "essential-blocks"
+                                                        )}
+                                                    </Notice>
+                                                )}
+                                                <BaseControl
+                                                    label={__(
+                                                        "Recurring Countdown End Date",
+                                                        "essential-blocks"
+                                                    )}
+                                                    className="customDatePickerStyle"
+                                                    __nextHasNoMarginBottom
+                                                >
+                                                    <DateTimePicker
+                                                        currentDate={timestampToPickerValue(
+                                                            recurringCountdownEnd
+                                                        )}
+                                                        onChange={(newDate) =>
+                                                            handleRecurringEndDateChange(newDate)
+                                                        }
+                                                        is12Hour={true}
+                                                    />
+                                                </BaseControl>
+                                            </>
+                                        )}
                                     </>
                                 )}
                             </>
+                        )}
+
+                        <SelectControl
+                            label={__("On Expire", "essential-blocks")}
+                            value={expireAction}
+                            options={EXPIRE_ACTIONS}
+                            onChange={handleExpireActionChange}
+                            help={
+                                isEvergreenTimer && recurringCountdown
+                                    ? __(
+                                        "A recurring countdown expires after its end date. Without an end date it never expires.",
+                                        "essential-blocks"
+                                    )
+                                    : undefined
+                            }
+                            __next40pxDefaultSize
+                            __nextHasNoMarginBottom
+                        />
+                        {"message" === expireAction && (
+                            <p className="components-base-control__help">
+                                {__(
+                                    "Edit the message title and text in the block while Preview Expired State is on. Bold, italic and links are kept.",
+                                    "essential-blocks"
+                                )}
+                            </p>
+                        )}
+                        {"redirect" === expireAction && (
+                            <>
+                                <TextControl
+                                    label={__("Redirect URL", "essential-blocks")}
+                                    value={expireRedirectUrl}
+                                    type="url"
+                                    placeholder="https://"
+                                    help={__(
+                                        "A full http(s) address or a path on this site, such as /offer-ended/.",
+                                        "essential-blocks"
+                                    )}
+                                    onChange={(value) =>
+                                        setAttributes({ expireRedirectUrl: value })
+                                    }
+                                    __next40pxDefaultSize
+                                    __nextHasNoMarginBottom
+                                />
+                                {isRedirectUrlInvalid && (
+                                    <Notice status="error" isDismissible={false}>
+                                        {__(
+                                            "Use an http(s) address or a path. Visitors are not redirected to this URL.",
+                                            "essential-blocks"
+                                        )}
+                                    </Notice>
+                                )}
+                            </>
+                        )}
+                        {hasExpireAction && (
+                            <ToggleControl
+                                label={__("Preview Expired State", "essential-blocks")}
+                                checked={previewExpired}
+                                onChange={(checked) => setPreviewExpired(checked)}
+                                help={__(
+                                    "Editor preview only. Not saved.",
+                                    "essential-blocks"
+                                )}
+                                __nextHasNoMarginBottom
+                            />
                         )}
                     </InspectorPanel.PanelBody>
 
@@ -641,6 +798,32 @@ function Inspector({ attributes, setAttributes }) {
                                     />
                                 </>
                             )}
+                        </InspectorPanel.PanelBody>
+                    )}
+
+                    {"message" === expireAction && (
+                        <InspectorPanel.PanelBody
+                            title={__("Expire Message", "essential-blocks")}
+                            initialOpen={false}
+                        >
+                            <ColorControl
+                                label={__("Title Color", "essential-blocks")}
+                                color={expireTitleColor}
+                                attributeName={'expireTitleColor'}
+                            />
+                            <TypographyDropdown
+                                baseLabel={__("Title Typography", "essential-blocks")}
+                                typographyPrefixConstant={typoPrefix_expireTitle}
+                            />
+                            <ColorControl
+                                label={__("Message Color", "essential-blocks")}
+                                color={expireTextColor}
+                                attributeName={'expireTextColor'}
+                            />
+                            <TypographyDropdown
+                                baseLabel={__("Message Typography", "essential-blocks")}
+                                typographyPrefixConstant={typoPrefix_expireText}
+                            />
                         </InspectorPanel.PanelBody>
                     )}
 

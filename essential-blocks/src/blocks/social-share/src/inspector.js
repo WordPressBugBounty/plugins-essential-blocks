@@ -9,7 +9,6 @@ import {
     BaseControl,
     Button,
     TextControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -21,6 +20,7 @@ import { TITLE_TYPOGRAPHY } from "./constants/typographyPrefixConstants";
  */
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     ColorControl,

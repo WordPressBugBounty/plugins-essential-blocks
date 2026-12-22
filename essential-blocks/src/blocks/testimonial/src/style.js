@@ -11,6 +11,9 @@ import {
     StyleComponent
 } from "@essential-blocks/controls";
 
+// Whole-star counts that can be followed by a half star (0.5 ... 4.5).
+const HALF_RATINGS = [0, 1, 2, 3, 4];
+
 export default function Style(props) {
     const { attributes, setAttributes, name } = props;
     const {
@@ -63,6 +66,8 @@ export default function Style(props) {
         ratingColor,
         ratingPosition,
         imageOverlayColor,
+        enableQuote,
+        quoteStackOnMobile,
     } = attributes;
 
     //Generate Author Typography
@@ -335,6 +340,7 @@ export default function Style(props) {
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+			border-radius: inherit;
 		}
 		.${blockId} .eb-avatar-style:hover,
         .eb-testimonial-wrapper.${blockId}.layout-preset-2 .image-container .eb-avatar-style:hover {
@@ -433,7 +439,8 @@ export default function Style(props) {
             ? `.${blockId} .eb-testimonial-rating {
                     order: 2;
                 }
-                .${blockId} .eb-testimonial-description {
+                .${blockId} .eb-testimonial-description,
+                .${blockId} .eb-testimonial-blockquote {
                     order: 3;
                 }`
             : ``
@@ -442,7 +449,8 @@ export default function Style(props) {
             ? `.${blockId} .eb-testimonial-rating {
                     order: ${ratingPosition};
                 }
-                .${blockId} .eb-testimonial-description {
+                .${blockId} .eb-testimonial-description,
+                .${blockId} .eb-testimonial-blockquote {
                     order: 2;
                 }`
             : ``
@@ -456,7 +464,10 @@ export default function Style(props) {
 		.${blockId} .eb-testimonial-rating.rating-2 i:nth-child(-n+2),
 		.${blockId} .eb-testimonial-rating.rating-3 i:nth-child(-n+3),
 		.${blockId} .eb-testimonial-rating.rating-4 i:nth-child(-n+4),
-		.${blockId} .eb-testimonial-rating.rating-5 i:nth-child(-n+5) {
+		.${blockId} .eb-testimonial-rating.rating-5 i:nth-child(-n+5),
+		${HALF_RATINGS.map(
+            (full) => `.${blockId} .eb-testimonial-rating.rating-${full}-5 i:nth-child(-n+${full + 1})`
+        ).join(",")} {
 			color: ${ratingColor};
 		}
 	`;
@@ -524,6 +535,15 @@ export default function Style(props) {
 		.${blockId} .eb-description-container p {
 			${descriptionTypoStylesMobile}
 		}
+		${enableQuote && quoteStackOnMobile && quoteHorizontalPosition !== "center"
+            ? `.${blockId} .eb-description-container {
+				flex-direction: column;
+			}
+			.${blockId} .eb-description-container .eb-testimonial-quote-style {
+				align-self: ${quoteHorizontalPosition === "flex-end" ? "flex-end" : "flex-start"};
+			}`
+            : ""
+        }
 	`;
 
     const quoteStyle = `

@@ -6,13 +6,13 @@ import {
     ToggleControl,
     SelectControl,
     BaseControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
 import { applyFilters } from "@wordpress/hooks";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

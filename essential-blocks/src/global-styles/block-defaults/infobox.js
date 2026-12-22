@@ -11,7 +11,6 @@ import {
     Button,
     BaseControl,
     TabPanel,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -22,6 +21,7 @@ import { wrpBdShadow, btnBdShd } from "@essential-blocks/blocks/infobox/src/cons
 import objAttributes from "@essential-blocks/blocks/infobox/src/attributes";
 
 import {
+    Divider,
     BackgroundControl,
     BorderShadowControl,
     GradientColorControl,

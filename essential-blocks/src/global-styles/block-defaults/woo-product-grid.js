@@ -10,7 +10,6 @@ import {
     ToggleControl,
     TextControl,
     PanelRow,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 /**
  * Internal dependencies
@@ -49,6 +48,7 @@ import {
 import objAttributes from "@essential-blocks/blocks/wrapper/src/attributes";
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     TypographyDropdown,

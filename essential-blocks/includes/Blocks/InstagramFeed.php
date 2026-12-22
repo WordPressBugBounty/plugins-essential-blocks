@@ -110,7 +110,7 @@ class InstagramFeed extends Block
 
     protected $frontend_scripts = [
         'essential-blocks-isotope',
-        'essential-blocks-image-loaded',
+        'imagesloaded',
         'essential-blocks-instagram-feed-frontend'
      ];
 
@@ -168,7 +168,7 @@ class InstagramFeed extends Block
             $this->path() . '/frontend.js',
             [
                 'essential-blocks-isotope',
-                'essential-blocks-image-loaded'
+                'imagesloaded'
              ]
         );
     }

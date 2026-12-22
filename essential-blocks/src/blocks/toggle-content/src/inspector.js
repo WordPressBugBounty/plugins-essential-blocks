@@ -7,7 +7,6 @@ import {
     RangeControl,
     SelectControl,
     ToggleControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 /**
@@ -29,6 +28,7 @@ import { WrpBgConst } from "./constants/backgroundsConstants";
 import { WrpBdShadowConst } from "./constants/borderShadowConstants";
 
 import {
+    Divider,
     UnitControl,
     GradientColorControl,
     ColorControl,

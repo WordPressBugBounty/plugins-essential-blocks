@@ -12,7 +12,6 @@ import {
     Card,
     CardBody,
     ExternalLink,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -33,6 +32,7 @@ import {
 } from "./constants/typographyConstants";
 
 import {
+    Divider,
     ColorControl,
     TypographyDropdown,
     InspectorPanel

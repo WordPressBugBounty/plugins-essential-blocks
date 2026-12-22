@@ -15,7 +15,9 @@ import {
     SEPARATOR_LINE_SIZE,
     SEPARATOR_ICON_SIZE,
     SEPARATOR_WIDTH,
-    ALIGNMENT
+    ALIGNMENT,
+    TITLE_LAYOUT,
+    TITLE_GAP,
 } from "./constants/constants";
 
 import {
@@ -202,6 +204,12 @@ const attributes = {
     ...generateResponsiveAlignAttributes(ALIGNMENT, {
         defaultAlign: "left",
     }),
+    // Title layout: "inline" (default) or "stacked". Tablet / mobile inherit when unset.
+    ...generateResponsiveAlignAttributes(TITLE_LAYOUT, {
+        defaultAlign: "inline",
+    }),
+    // Space between stacked titles. No default, so no CSS until it is set.
+    ...generateResponsiveRangeAttributes(TITLE_GAP),
 
     // margin padding attributes ⬇
     ...generateDimensionsAttributes(WRAPPER_MARGIN),

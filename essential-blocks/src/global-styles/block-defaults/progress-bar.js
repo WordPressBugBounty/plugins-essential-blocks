@@ -9,10 +9,10 @@ import {
     TextControl,
     RangeControl,
     BaseControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

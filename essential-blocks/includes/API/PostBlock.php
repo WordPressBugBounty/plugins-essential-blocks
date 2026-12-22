@@ -15,6 +15,11 @@ class PostBlock extends Base
     const EXTRA_TEMPLATE_ATTRIBUTES = [ 'fallbackImgAlt' => '' ];
 
     /**
+     * Most Excerpt Words a request can ask for. The editor control goes up to 100.
+     */
+    const MAX_CONTENT_LENGTH = 200;
+
+    /**
      * Register REST Routes
      * Supports both GET (backward compatibility) and POST (firewall-friendly) methods
      * @return void
@@ -140,6 +145,11 @@ class PostBlock extends Base
         // Request attributes become template variables, so only known keys are
         // passed on (with their block defaults as fallback), each type-checked.
         $attributes = self::normalize_template_attributes( $attributes, $block_object->get_default_attributes() );
+
+        // Excerpt Words below 1 keeps its editor meaning (whole excerpt) but, like
+        // any other value, stops at MAX_CONTENT_LENGTH words for a request.
+        $content_length                = (int) $attributes[ 'contentLength' ];
+        $attributes[ 'contentLength' ] = $content_length < 1 ? self::MAX_CONTENT_LENGTH : min( $content_length, self::MAX_CONTENT_LENGTH );
 
         $result = $block_object->get_posts( $query, true );
         $posts  = [  ];

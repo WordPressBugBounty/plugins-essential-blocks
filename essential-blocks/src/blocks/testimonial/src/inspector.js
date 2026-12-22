@@ -7,7 +7,8 @@ import {
     ToggleControl,
     RangeControl,
     SelectControl,
-    BaseControl,
+    TextControl,
+    Notice,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -39,7 +40,6 @@ import {
 import {
     ImageAvatar,
     TypographyDropdown,
-    ToggleButton,
     BorderShadowControl,
     ResponsiveRangeController,
     ColorControl,
@@ -47,6 +47,24 @@ import {
     ImageComponent,
     MaskingPanel
 } from "@essential-blocks/controls";
+
+import { RATING_DEFAULT } from "./rating";
+import { getAvatarUrlForSize } from "./avatar";
+
+// Item types offered for Review schema. Organization / LocalBusiness are
+// left out: a business's own testimonials about itself are self-serving
+// reviews, which Google does not show as review stars.
+const REVIEW_ITEM_TYPES = [
+    { label: __("Product", "essential-blocks"), value: "Product" },
+    { label: __("Software Application", "essential-blocks"), value: "SoftwareApplication" },
+    { label: __("Course", "essential-blocks"), value: "Course" },
+];
+
+// Still accepted when saved earlier; shown with a notice.
+const SELF_SERVING_REVIEW_TYPES = [
+    { label: __("Organization", "essential-blocks"), value: "Organization" },
+    { label: __("Local Business", "essential-blocks"), value: "LocalBusiness" },
+];
 
 function Inspector(props) {
     const { attributes, setAttributes } = props;
@@ -76,7 +94,27 @@ function Inspector(props) {
         ratingColor,
         ratingIndivisual,
         ratingPosition,
+        imagePosition,
+        avatarAlt,
+        avatarDecorative,
+        userNameUrl,
+        companyUrl,
+        linkNewTab,
+        semanticMarkup,
+        enableReviewSchema,
+        reviewItemName,
+        reviewItemType,
+        quoteStackOnMobile,
+        imageSize,
     } = attributes;
+
+    const savedSelfServingType = SELF_SERVING_REVIEW_TYPES.find(
+        (item) => item.value === reviewItemType
+    );
+    const reviewItemTypeOptions = savedSelfServingType
+        ? [...REVIEW_ITEM_TYPES, savedSelfServingType]
+        : REVIEW_ITEM_TYPES;
+    const hasVisibleRating = showRating && Number(rating) > 0;
 
     const handlePresetChange = (preset) => {
         switch (preset) {
@@ -506,6 +544,20 @@ function Inspector(props) {
                             </>
                         )}
 
+                        {enableQuote && quoteHorizontalPosition !== "center" && (
+                            <ToggleControl
+                                label={__("Stack Quote Icon on Mobile", "essential-blocks")}
+                                help={__("Shows the quote icon above the description on mobile screens.", "essential-blocks")}
+                                checked={quoteStackOnMobile}
+                                onChange={(value) =>
+                                    setAttributes({
+                                        quoteStackOnMobile: value,
+                                    })
+                                }
+                                __nextHasNoMarginBottom
+                            />
+                        )}
+
                         <ToggleControl
                             label="Show Rating"
                             checked={showRating}
@@ -524,13 +576,16 @@ function Inspector(props) {
                                     value={rating}
                                     onChange={(newValue) =>
                                         setAttributes({
-                                            rating: newValue,
+                                            // Reset must never store undefined:
+                                            // save() would print rating-undefined.
+                                            rating: newValue ?? RATING_DEFAULT,
                                         })
                                     }
                                     min={0}
                                     max={5}
-                                    step={1}
+                                    step={0.5}
                                     allowReset={true}
+                                    resetFallbackValue={RATING_DEFAULT}
                                     __nextHasNoMarginBottom
                                     __next40pxDefaultSize
                                 />
@@ -570,6 +625,108 @@ function Inspector(props) {
                         )}
                     </InspectorPanel.PanelBody>
 
+                    <InspectorPanel.PanelBody title={__("Links", "essential-blocks")} initialOpen={false}>
+                        <TextControl
+                            label={__("User Name URL", "essential-blocks")}
+                            type="url"
+                            value={userNameUrl}
+                            onChange={(value) =>
+                                setAttributes({
+                                    userNameUrl: value,
+                                })
+                            }
+                            __next40pxDefaultSize
+                            __nextHasNoMarginBottom
+                        />
+                        <TextControl
+                            label={__("Company URL", "essential-blocks")}
+                            type="url"
+                            value={companyUrl}
+                            onChange={(value) =>
+                                setAttributes({
+                                    companyUrl: value,
+                                })
+                            }
+                            __next40pxDefaultSize
+                            __nextHasNoMarginBottom
+                        />
+                        {(userNameUrl || companyUrl) && (
+                            <ToggleControl
+                                label={__("Open in New Tab", "essential-blocks")}
+                                checked={linkNewTab}
+                                onChange={(value) =>
+                                    setAttributes({
+                                        linkNewTab: value,
+                                    })
+                                }
+                                __nextHasNoMarginBottom
+                            />
+                        )}
+                    </InspectorPanel.PanelBody>
+
+                    <InspectorPanel.PanelBody title={__("SEO & Semantics", "essential-blocks")} initialOpen={false}>
+                        <ToggleControl
+                            label={__("Use Semantic Markup", "essential-blocks")}
+                            help={__("Outputs the description as a <blockquote> and the user name as a <cite> instead of paragraphs.", "essential-blocks")}
+                            checked={semanticMarkup}
+                            onChange={(value) =>
+                                setAttributes({
+                                    semanticMarkup: value,
+                                })
+                            }
+                            __nextHasNoMarginBottom
+                        />
+                        <ToggleControl
+                            label={__("Review Schema", "essential-blocks")}
+                            help={__("Adds Review structured data (JSON-LD) for this testimonial on the frontend.", "essential-blocks")}
+                            checked={enableReviewSchema}
+                            onChange={(value) =>
+                                setAttributes({
+                                    enableReviewSchema: value,
+                                })
+                            }
+                            __nextHasNoMarginBottom
+                        />
+                        {enableReviewSchema && (
+                            <>
+                                {!hasVisibleRating && (
+                                    <Notice status="warning" isDismissible={false}>
+                                        {__("Review schema is added only when Show Rating is on with a rating above 0. Google needs a visible rating for review snippets.", "essential-blocks")}
+                                    </Notice>
+                                )}
+                                <SelectControl
+                                    label={__("Reviewed Item Type", "essential-blocks")}
+                                    value={reviewItemType}
+                                    options={reviewItemTypeOptions}
+                                    onChange={(value) =>
+                                        setAttributes({
+                                            reviewItemType: value,
+                                        })
+                                    }
+                                    __next40pxDefaultSize
+                                    __nextHasNoMarginBottom
+                                />
+                                {savedSelfServingType && (
+                                    <Notice status="warning" isDismissible={false}>
+                                        {__("Reviews of your own business or organization are self-serving reviews. Google does not show review stars for them. Use the product, software or course the testimonial is about.", "essential-blocks")}
+                                    </Notice>
+                                )}
+                                <TextControl
+                                    label={__("Reviewed Item Name", "essential-blocks")}
+                                    help={__("Leave empty to use the site title.", "essential-blocks")}
+                                    value={reviewItemName}
+                                    onChange={(value) =>
+                                        setAttributes({
+                                            reviewItemName: value,
+                                        })
+                                    }
+                                    __next40pxDefaultSize
+                                    __nextHasNoMarginBottom
+                                />
+                            </>
+                        )}
+                    </InspectorPanel.PanelBody>
+
                     <InspectorPanel.PanelBody title={__("Avatar", "essential-blocks")} initialOpen={false}>
                         <ToggleControl
                             label="Display Avatar"
@@ -585,7 +742,7 @@ function Inspector(props) {
                             <ImageComponent.GeneralTab
                                 onSelect={(media) =>
                                     setAttributes({
-                                        imageUrl: media.url,
+                                        imageUrl: getAvatarUrlForSize(media, imageSize),
                                         imageId: media.id,
                                     })
                                 }
@@ -614,20 +771,26 @@ function Inspector(props) {
                                 )}
 
                                 {displayAvatar && (
-                                    <BaseControl
-                                        id="eb-testimonial-image-pos"
+                                    <ToggleGroupControl
                                         label={__("Image Position", "essential-blocks")}
+                                        value={imagePosition}
+                                        onChange={(value) =>
+                                            setAttributes({
+                                                imagePosition: value,
+                                            })
+                                        }
+                                        isBlock
+                                        __next40pxDefaultSize
                                         __nextHasNoMarginBottom
                                     >
-                                        <ToggleButton
-                                            options={IMG_POSITIONS}
-                                            onChange={(value) =>
-                                                setAttributes({
-                                                    imagePosition: value,
-                                                })
-                                            }
-                                        />
-                                    </BaseControl>
+                                        {IMG_POSITIONS.map((item, index) => (
+                                            <ToggleGroupControlOption
+                                                key={index}
+                                                value={item.value}
+                                                label={item.label}
+                                            />
+                                        ))}
+                                    </ToggleGroupControl>
                                 )}
                             </>
                         )}
@@ -640,8 +803,36 @@ function Inspector(props) {
                                         onDeleteImage={() =>
                                             setAttributes({
                                                 imageUrl: null,
+                                                imageId: undefined,
                                             })
                                         }
+                                    />
+                                )}
+
+                                <ToggleControl
+                                    label={__("Decorative Image", "essential-blocks")}
+                                    help={__("Decorative images get an empty alt text and are skipped by screen readers.", "essential-blocks")}
+                                    checked={avatarDecorative}
+                                    onChange={(value) =>
+                                        setAttributes({
+                                            avatarDecorative: value,
+                                        })
+                                    }
+                                    __nextHasNoMarginBottom
+                                />
+
+                                {!avatarDecorative && (
+                                    <TextControl
+                                        label={__("Alt Text", "essential-blocks")}
+                                        help={__("Leave empty to use the alt text from the Media Library, or \"Photo of\" and the user name when that is empty too.", "essential-blocks")}
+                                        value={avatarAlt}
+                                        onChange={(value) =>
+                                            setAttributes({
+                                                avatarAlt: value,
+                                            })
+                                        }
+                                        __next40pxDefaultSize
+                                        __nextHasNoMarginBottom
                                     />
                                 )}
 

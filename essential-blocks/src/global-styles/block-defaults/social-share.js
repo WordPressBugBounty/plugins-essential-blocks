@@ -9,13 +9,13 @@ import {
     BaseControl,
     Button,
     ButtonGroup,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 /**
  * Internal dependencies
  */
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     ColorControl,

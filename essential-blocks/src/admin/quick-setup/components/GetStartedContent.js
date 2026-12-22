@@ -104,7 +104,7 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
                                 onChange={(event) => setShareUsageData(event.target.checked)}
                             />
                             {__(
-                                "Share non-sensitive usage data with Essential Blocks (optional).",
+                                "Share usage data and my email address with Essential Blocks (optional).",
                                 "essential-blocks"
                             )}
                         </label>
@@ -138,7 +138,7 @@ export default function GetStartedContent({ handleTabChange, setTracking, ebUser
                             </h5>
                             <p className="option-modal__content">
                                 {__(
-                                    "Only if you tick the box: we collect non-sensitive diagnostic data and plugin usage information — your site URL, WordPress & PHP version, plugins & themes, and the admin email address. This data lets us make sure this plugin always stays compatible with the most popular plugins and themes. Nothing is sent if the box is unticked.",
+                                    "If you tick the box, we send your site URL and name, WordPress and PHP versions, site language, server software, active and inactive plugins and theme, Essential Blocks block usage counts, and your email address to WPDeveloper, the makers of Essential Blocks. We use it to keep Essential Blocks compatible with the plugins and themes people use. Nothing is sent if the box is unticked.",
                                     "essential-blocks"
                                 )}
                             </p>

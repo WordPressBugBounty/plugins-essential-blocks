@@ -19,6 +19,8 @@ export const SEPARATOR_LINE_SIZE = "separatorLineSize";
 export const SEPARATOR_ICON_SIZE = "separatorIconSize";
 export const SEPARATOR_WIDTH = "separatorWidth";
 export const ALIGNMENT = "align";
+export const TITLE_LAYOUT = "titleLayout";
+export const TITLE_GAP = "titleGap";
 
 export const UNIT_TYPES = [
     { label: "px", value: "px" },
@@ -39,6 +41,11 @@ export const NORMAL_HOVER = [
 export const SEPARATOR_TYPE = [
     { label: __("Line", "essential-blocks"), value: "line" },
     { label: __("Icon", "essential-blocks"), value: "icon" },
+];
+
+export const TITLE_LAYOUTS = [
+    { label: __("Inline", "essential-blocks"), value: "inline" },
+    { label: __("Stacked", "essential-blocks"), value: "stacked" },
 ];
 
 export const SEPARATOR_POSITION = [

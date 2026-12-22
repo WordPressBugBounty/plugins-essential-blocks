@@ -1,7 +1,9 @@
 import {
     typoPrefix_digits,
     typoPrefix_labels,
-    typoPrefix_separator
+    typoPrefix_separator,
+    typoPrefix_expireTitle,
+    typoPrefix_expireText,
 } from "./constants/typographyPrefixConstants";
 
 import {
@@ -208,6 +210,32 @@ const attributes = {
         type: "number",
     },
 
+    // On Expire: "none" keeps the timer at 00, as before this setting.
+    expireAction: {
+        type: "string",
+        default: "none",
+    },
+    expireTitle: {
+        type: "string",
+        default: "",
+    },
+    expireMessage: {
+        type: "string",
+        default: "",
+    },
+    expireRedirectUrl: {
+        type: "string",
+        default: "",
+    },
+    expireTitleColor: {
+        type: "string",
+        default: "var(--eb-global-heading-color)",
+    },
+    expireTextColor: {
+        type: "string",
+        default: "var(--eb-global-text-color)",
+    },
+
     // typography attributes
     ...generateTypographyAttributes(typoPrefix_digits, {
         fontSize: 40
@@ -217,6 +245,12 @@ const attributes = {
     }),
     ...generateTypographyAttributes(typoPrefix_separator, {
         fontSize: 44
+    }),
+    ...generateTypographyAttributes(typoPrefix_expireTitle, {
+        fontSize: 28
+    }),
+    ...generateTypographyAttributes(typoPrefix_expireText, {
+        fontSize: 16
     }),
 
     // Responsive Range Controller attributes

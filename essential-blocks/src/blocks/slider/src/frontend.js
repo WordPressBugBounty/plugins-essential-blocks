@@ -1,4 +1,12 @@
+/**
+ * WordPress dependencies
+ */
 import domReady from "@wordpress/dom-ready";
+
+/**
+ * Internal dependencies
+ */
+import { handleContentLinkClick } from "./safe-output";
 
 /**
  * Get SVG functions from global eb_frontend.
@@ -73,8 +81,8 @@ domReady(function () {
     for (let wrapper of wrappers) {
         let version = wrapper.getAttribute("data-version");
 
-        // v1 (no data-version / "v1") sliders are rendered by frontend-legacy.js,
-        // enqueued only for that markup.
+        // v1 sliders (no data-version, slides in data-images) are rendered by
+        // frontend-legacy.js, enqueued only for that markup.
 
         if (version === "v2") {
             let blockId = wrapper
@@ -204,24 +212,6 @@ domReady(function () {
                         shouldOpen: shouldOpenLightbox,
                     });
                 }
-            }
-        }
-    }
-
-    // Handle content link clicks for v2+ versions
-    function handleContentLinkClick(event) {
-        const contentElement = event.currentTarget;
-        const contentLink = contentElement.getAttribute('data-content-link');
-        const contentTarget = contentElement.getAttribute('data-content-target');
-
-        // Only handle if we have a content link and the click wasn't on a button
-        if (contentLink && !event.target.closest('.eb-slider-button-wrapper')) {
-            event.preventDefault();
-
-            if (contentTarget === '_blank') {
-                window.open(contentLink, '_blank', 'noopener,noreferrer');
-            } else {
-                window.location.href = contentLink;
             }
         }
     }

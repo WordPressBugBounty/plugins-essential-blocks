@@ -28,6 +28,7 @@ import {
     generateResponsiveRangeAttributes,
     generateResponsiveSelectControlAttributes,
 } from "@essential-blocks/controls";
+import { DEFAULT_IMAGE } from "./play-icon";
 
 const attributes = {
     resOption: {
@@ -83,9 +84,11 @@ const attributes = {
         default: false,
     },
 
+    // DEFAULT_IMAGE / "" are the bundled image / icon, resolved at runtime
+    // (see ./play-icon.js), so the saved markup holds no host.
     previewImage: {
         type: "string",
-        default: `${EssentialBlocksLocalize?.image_url}/adv-video-placeholder.png`,
+        default: DEFAULT_IMAGE,
     },
     previewImageId: {
         type: "string",
@@ -103,10 +106,18 @@ const attributes = {
         type: "string",
         default: null,
     },
+    // Seconds the Image Overlay stays up before an autoplaying video starts
+    // (counted once the player is on screen). 0 starts it straight away. Not
+    // saved into the markup — AdvancedVideo::render_callback() applies it as
+    // `data-eb-overlay-delay`, so no deprecation.
+    overlayAutoplayDelay: {
+        type: "number",
+        default: 0,
+    },
 
     placeholderImage: {
         type: "string",
-        default: `${EssentialBlocksLocalize?.image_url}/adv-video-placeholder.png`,
+        default: DEFAULT_IMAGE,
     },
     placeholderImageId: {
         type: "string",
@@ -133,7 +144,7 @@ const attributes = {
     },
     customPlayIconURL: {
         type: "string",
-        default: EssentialBlocksLocalize?.eb_plugins_url + "assets/images/adv-video-playicon.svg",
+        default: "",
     },
     customPlayIconId: {
         type: "string",
@@ -142,7 +153,7 @@ const attributes = {
 
     placeholderPlayIconURL: {
         type: "string",
-        default: EssentialBlocksLocalize?.eb_plugins_url + "assets/images/adv-video-playicon.svg",
+        default: "",
     },
     lightboxPlayIcon: {
         type: "boolean",

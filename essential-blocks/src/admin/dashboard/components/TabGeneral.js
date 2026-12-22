@@ -523,36 +523,36 @@ export default function TabGeneral() {
                         <div id="eb-changelog-details" className="changelog-details">
                             <div className="changelog-wrapper">
                                 <div className="changelog-title">
-                                    {__("Version: 6.6.0", "essential-blocks")}
+                                    {__("Version: 6.6.1", "essential-blocks")}
                                     <span className="changelog-date">
-                                        {__("17/12/2026", "essential-blocks")}
+                                        {__("22/12/2026", "essential-blocks")}
                                     </span>
                                 </div>
                                 <ul className="changelog-content">
                                     <li>
                                         {__(
-                                            "Added: New Block | Interactive Circle",
+                                            "Added: Advanced Heading | Title Layout option to stack titles per device",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Revamped: Admin Dashboard | New design with a refined dark mode",
+                                            "Added: Countdown | On Expire actions",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Improved: Dashboard | Keyboard focus & unsaved changes warnings",
+                                            "Added: Advanced Video | Overlay Duration before autoplay",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Improved: Dashboard | API key links open the Integrations settings directly",
+                                            "Improved: Testimonial | Accessible rating, avatar size, name/company links & Review schema",
                                             "essential-blocks"
                                         )}
 
@@ -566,14 +566,49 @@ export default function TabGeneral() {
                                     </li>
                                     <li>
                                         {__(
-                                            "Fixed: Block Defaults | Save button enabling without any change",
+                                            "Fixed: Countdown | Due date, evergreen, recurring & hidden unit issues",
                                             "essential-blocks"
                                         )}
 
                                     </li>
                                     <li>
                                         {__(
-                                            "Fixed: Countdown | Block Defaults crash on Individual Box Styling",
+                                            "Fixed: Testimonial | Avatar position, rating reset & round avatar issues",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Advanced Video | Image Overlay, play icon & autoplay issues",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Flipbox | Long content not scrolling inside the card",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Post Grid & Product Images | Column Gap can't be set to 0",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Slider | Carousels & product zoom not working on jQuery 4",
+                                            "essential-blocks"
+                                        )}
+
+                                    </li>
+                                    <li>
+                                        {__(
+                                            "Fixed: Woo Product Grid | Editor error when switching between Grid & List",
                                             "essential-blocks"
                                         )}
 

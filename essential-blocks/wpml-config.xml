@@ -157,7 +157,11 @@
 			<key name="hoursLabel" />
 			<key name="minutesLabel" />
 			<key name="secondsLabel" />
+			<key name="expireTitle" />
+			<key name="expireMessage" />
 			<xpath>//*[contains(@class, "eb-cd-label")]</xpath>
+			<xpath>//*[contains(@class, "eb-cd-expire-title")]</xpath>
+			<xpath>//*[contains(@class, "eb-cd-expire-text")]</xpath>
 		</gutenberg-block>
 		<gutenberg-block type="essential-blocks/image-comparison" translate="1">
 			<key name="beforeLabel" />

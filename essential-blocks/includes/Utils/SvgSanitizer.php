@@ -53,9 +53,12 @@ class SvgSanitizer
 	 * @access public
 	 *
 	 * @param string $content
+	 * @param bool   $allow_style Keep <style> elements. Pass false for SVGs
+	 *                            fetched from another site: their CSS would
+	 *                            apply to the whole page once inlined.
 	 * @return string
 	 */
-	public function sanitize($content)
+	public function sanitize($content, $allow_style = true)
 	{
 		// Strip php tags
 		$content = $this->strip_comments($content);
@@ -79,15 +82,26 @@ class SvgSanitizer
 		$allowed_attributes = $this->get_allowed_attributes();
 
 		foreach ($elements as $element) {
-			if (! in_array($element->nodeName, $allowed_elements, true)) {
-				$element->parentNode->removeChild($element);
+			if (
+				! in_array($element->nodeName, $allowed_elements, true)
+				|| in_array(strtolower($element->localName), self::BLOCKED_ELEMENTS, true)
+				|| $this->is_link_animation($element)
+				|| ('style' === strtolower($element->localName) && (! $allow_style || ! $this->is_safe_css($element->textContent)))
+			) {
+				if ($element->parentNode) {
+					$element->parentNode->removeChild($element);
+				}
 				continue;
 			}
 
 			if ($element->hasAttributes()) {
 				foreach (iterator_to_array($element->attributes) as $attribute) {
-					if (! in_array(strtolower($attribute->nodeName), $allowed_attributes, true)) {
-						$element->removeAttribute($attribute->nodeName);
+					$name = strtolower($attribute->nodeName);
+					if (
+						! in_array($name, $allowed_attributes, true)
+						|| ! $this->is_safe_attribute_value($element, $name, $attribute->value)
+					) {
+						$element->removeAttributeNode($attribute);
 					}
 				}
 			}
@@ -99,6 +113,126 @@ class SvgSanitizer
 		$sanitized_svg = $svg->saveXML();
 
 		return $sanitized_svg;
+	}
+
+	/**
+	 * Elements that are always removed, whatever the allowlist filter returns.
+	 * Compared by lowercased local name.
+	 */
+	const BLOCKED_ELEMENTS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'listener'];
+
+	/**
+	 * Animation elements, compared by lowercased local name.
+	 */
+	const ANIMATION_ELEMENTS = ['animate', 'animatemotion', 'animatetransform', 'set'];
+
+	/**
+	 * Whether an animation element changes a link target or an event handler.
+	 *
+	 * @param \DOMElement $element
+	 * @return bool
+	 */
+	private function is_link_animation($element)
+	{
+		if (! in_array(strtolower($element->localName), self::ANIMATION_ELEMENTS, true)) {
+			return false;
+		}
+
+		foreach ($element->attributes as $attribute) {
+			if ('attributename' !== strtolower($attribute->nodeName)) {
+				continue;
+			}
+			$target = strtolower(trim($attribute->value));
+			$colon  = strrpos($target, ':');
+			$target = false === $colon ? $target : substr($target, $colon + 1);
+			if ('href' === $target || 0 === strpos($target, 'on')) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check an allowed attribute's value.
+	 *
+	 * @param \DOMElement $element
+	 * @param string      $name    Lowercased attribute name.
+	 * @param string      $value   Attribute value, entities already decoded.
+	 * @return bool
+	 */
+	private function is_safe_attribute_value($element, $name, $value)
+	{
+		if (0 === strpos($name, 'on')) {
+			return false;
+		}
+
+		if ('href' === $name || 'xlink:href' === $name) {
+			return $this->is_safe_href($value, strtolower($element->localName));
+		}
+
+		if ('style' === $name) {
+			return $this->is_safe_css($value);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Only follow fragment, relative and http(s) links; mailto/tel on <a>;
+	 * raster or SVG data images on <image>/<feImage>.
+	 *
+	 * @param string $value
+	 * @param string $tag   Lowercased local name of the element.
+	 * @return bool
+	 */
+	private function is_safe_href($value, $tag)
+	{
+		// Browsers ignore whitespace and control characters inside the scheme.
+		$url = preg_replace('/[\x00-\x20\x7f]+/', '', (string) $value);
+
+		if ('' === $url || '#' === $url[0]) {
+			return true;
+		}
+
+		if (! preg_match('/^([a-z][a-z0-9+.\-]*):/i', $url, $match)) {
+			return true; // Relative URL.
+		}
+
+		$scheme = strtolower($match[1]);
+
+		if ('http' === $scheme || 'https' === $scheme) {
+			return true;
+		}
+
+		if ('a' === $tag && ('mailto' === $scheme || 'tel' === $scheme)) {
+			return true;
+		}
+
+		if ('data' === $scheme && ('image' === $tag || 'feimage' === $tag)) {
+			return (bool) preg_match('#^data:image/(png|jpe?g|gif|webp|bmp|svg\+xml)[;,]#i', $url);
+		}
+
+		return false;
+	}
+
+	/**
+	 * Reject CSS that imports other files or carries script URLs.
+	 *
+	 * @param string $css
+	 * @return bool
+	 */
+	private function is_safe_css($css)
+	{
+		$css = strtolower(preg_replace('/[\x00-\x20\x7f]+|\/\*.*?\*\//s', '', (string) $css));
+
+		foreach (['@import', 'expression(', 'javascript:', 'vbscript:', 'behavior:', '-moz-binding'] as $needle) {
+			if (false !== strpos($css, $needle)) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

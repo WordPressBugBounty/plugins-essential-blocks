@@ -6,8 +6,8 @@ import {
     BaseControl,
     SelectControl,
     RangeControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
+import Divider from "../Divider";
 
 /**
  * Internal depencencies

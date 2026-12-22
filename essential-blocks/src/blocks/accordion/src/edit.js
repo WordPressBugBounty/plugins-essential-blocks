@@ -30,6 +30,7 @@ import Style from "./style";
 import defaultAttributes from "./attributes";
 import AccordionIcon from "./icon";
 import Templates from '../../../../patterns/accordion.json'
+import { buildAccordionListEntry, reconcileAccordionLists } from "./reconcile";
 
 const Edit = (props) => {
     const { attributes, setAttributes, isSelected, clientId } = props;
@@ -78,52 +79,22 @@ const Edit = (props) => {
             parentBlockId: blockId,
         });
 
-        // innerBlocks.splice(innerBlocks.length, 0, newBlock);
-        const updatedInnerBlocks = [...innerBlocks, newBlock];
-        dispatch("core/block-editor")
-            .replaceInnerBlocks(clientId, updatedInnerBlocks)
-            .then(() => {
-                setAttributes({
-                    accordionLists: [
-                        ...accordionLists,
-                        {
-                            id: currentNextId,
-                            title: __(
-                                `Accordion title ${currentNextId}`,
-                                "essential-blocks",
-                            ),
-                            clickable: false,
-                            titlePrefixType: "none",
-                            titlePrefixIcon:
-                                "dashicon dashicons dashicons-admin-users",
-                            titlePrefixText: "Prefix",
-                            titlePrefixColor: "",
-                            titlePrefixBGColor: "",
-                            titlePrefixImgUrl: "",
-                            titlePrefixImgId: "",
-                            titlePrefixImgAlt: "",
-                            titleSuffixType: "none",
-                            titleSuffixIcon:
-                                "dashicon dashicons dashicons-admin-site",
-                            titleSuffixIconColor: "",
-                            titleSuffixBgColor: "",
-                            titleSuffixImgUrl: "",
-                            titleSuffixImgId: "",
-                            titleSuffixImgAlt: "",
-                            accordionColor: "",
-                            titleColor: "",
-                            iconColor: "",
-                            imageUrl: ImgPlaceholder,
-                            imageId: "",
-                            imageAlt: "",
-                            isBlockSelected: false,
-                        },
-                    ],
-                    accordionChildCount: (innerBlocks ? innerBlocks.length : 0) + 1,
-                    nextItemId: currentNextId + 1,
-                });
-                setAttributes({ activeAccordionIndex: currentNextId });
-            });
+        // Blocks and list change in the same step: a list update deferred
+        // to .then() could be lost and leave an item with no sidebar row,
+        // which then can't be deleted (#743).
+        dispatch("core/block-editor").replaceInnerBlocks(clientId, [
+            ...innerBlocks,
+            newBlock,
+        ]);
+        setAttributes({
+            accordionLists: [
+                ...accordionLists,
+                buildAccordionListEntry(currentNextId, {}, ImgPlaceholder),
+            ],
+            accordionChildCount: (innerBlocks ? innerBlocks.length : 0) + 1,
+            nextItemId: currentNextId + 1,
+            activeAccordionIndex: currentNextId,
+        });
     };
     const { updateBlockAttributes } = dispatch("core/block-editor");
 
@@ -286,6 +257,34 @@ const Edit = (props) => {
             }
         }
     }, [innerBlocks, nextItemId]);
+
+    // Keep accordionLists in step with the item blocks: an item without a
+    // list entry has no row in Individual Accordion Item and can't be
+    // deleted (#743). No-op when they already match.
+    useEffect(() => {
+        const fix = reconcileAccordionLists(
+            innerBlocks,
+            accordionLists,
+            nextItemId,
+            ImgPlaceholder,
+        );
+        if (!fix) {
+            return;
+        }
+        const { itemIdFixes, ...changed } = fix;
+        const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
+            dispatch("core/block-editor");
+        // A repair is not an undo step: undoing an add must not be undone
+        // again by this effect.
+        itemIdFixes.forEach(({ clientId: itemClientId, itemId }) => {
+            markNotPersistent?.();
+            updateBlockAttributes(itemClientId, { itemId });
+        });
+        if (Object.keys(changed).length) {
+            markNotPersistent?.();
+            setAttributes(changed);
+        }
+    }, [innerBlocks, accordionLists, nextItemId]);
 
     const insertAccodionItem = (accordionChildCount) => {
         return times(accordionChildCount, (n) => [

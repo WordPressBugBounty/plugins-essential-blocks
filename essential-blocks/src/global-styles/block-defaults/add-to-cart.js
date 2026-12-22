@@ -6,7 +6,6 @@ import {
     PanelBody,
     SelectControl,
     ToggleControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -45,6 +44,7 @@ import {
 import objAttributes from "@essential-blocks/blocks/add-to-cart/src/attributes";
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     TypographyDropdown,

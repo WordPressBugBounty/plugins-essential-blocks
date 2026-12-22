@@ -44,6 +44,8 @@ import {
     SEPARATOR_TYPE,
     SOURCE,
     EFFECTS,
+    TITLE_LAYOUTS,
+    TITLE_GAP,
 } from "./constants/constants";
 import {
     TITLE_TYPOGRAPHY,
@@ -63,6 +65,7 @@ import {
     InspectorPanel,
     isGradientColor,
     sanitizeURL,
+    WithResponsiveOptions,
 } from "@essential-blocks/controls";
 import { PanelRow } from "@wordpress/components";
 
@@ -114,9 +117,27 @@ function Inspector(props) {
         titleLink,
         openInNewTab,
         titleLength,
+        titleLayout,
+        TABtitleLayout,
+        MOBtitleLayout,
     } = attributes;
 
     const [urlError, setUrlError] = useState("");
+
+    // Tablet / mobile show the inherited layout until a device value is set.
+    const titleLayoutByDevice = {
+        Desktop: { key: "titleLayout", value: titleLayout || "inline" },
+        Tablet: {
+            key: "TABtitleLayout",
+            value: TABtitleLayout || titleLayout || "inline",
+        },
+        Mobile: {
+            key: "MOBtitleLayout",
+            value: MOBtitleLayout || TABtitleLayout || titleLayout || "inline",
+        },
+    };
+    const currentTitleLayout =
+        titleLayoutByDevice[resOption] || titleLayoutByDevice.Desktop;
 
     const changePreset = (selected) => {
         switch (selected) {
@@ -382,6 +403,43 @@ function Inspector(props) {
                                     setAttributes({ title3Text: text })
                                 }
                             />
+
+                            <WithResponsiveOptions
+                                label={__("Title Layout", "essential-blocks")}
+                            >
+                                <ToggleGroupControl
+                                    label={__("Title Layout", "essential-blocks")}
+                                    hideLabelFromVision
+                                    value={currentTitleLayout.value}
+                                    onChange={(value) =>
+                                        setAttributes({
+                                            [currentTitleLayout.key]: value,
+                                        })
+                                    }
+                                    isBlock
+                                    __next40pxDefaultSize
+                                    __nextHasNoMarginBottom
+                                >
+                                    {TITLE_LAYOUTS.map((item) => (
+                                        <ToggleGroupControlOption
+                                            key={item.value}
+                                            value={item.value}
+                                            label={item.label}
+                                        />
+                                    ))}
+                                </ToggleGroupControl>
+                            </WithResponsiveOptions>
+
+                            {currentTitleLayout.value === "stacked" && (
+                                <ResponsiveRangeController
+                                    baseLabel={__("Gap", "essential-blocks")}
+                                    controlName={TITLE_GAP}
+                                    units={UNIT_TYPES}
+                                    min={0}
+                                    max={100}
+                                    step={1}
+                                />
+                            )}
 
                             <ToggleControl
                                 label={__(

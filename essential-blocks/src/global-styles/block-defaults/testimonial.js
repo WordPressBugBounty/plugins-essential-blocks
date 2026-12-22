@@ -2,7 +2,7 @@
  * WordPress dependencies
  */
 import { __ } from "@wordpress/i18n";
-import { PanelBody, ToggleControl, RangeControl, BaseControl, __experimentalToggleGroupControl as ToggleGroupControl, __experimentalToggleGroupControlOption as ToggleGroupControlOption } from "@wordpress/components";
+import { PanelBody, ToggleControl, RangeControl, __experimentalToggleGroupControl as ToggleGroupControl, __experimentalToggleGroupControlOption as ToggleGroupControlOption } from "@wordpress/components";
 /**
  * Internal dependencies
  */
@@ -24,7 +24,6 @@ import {
     ImageAvatar,
     ResponsiveDimensionsControl,
     TypographyDropdown,
-    ToggleButton,
     BorderShadowControl,
     BackgroundControl,
     ResponsiveRangeController,
@@ -45,6 +44,7 @@ function Testimonial(props) {
         avatarAlign,
         borderRadius,
         avatarOrder,
+        imagePosition,
         imageUrl,
         userInfoAlign,
         textAlign,
@@ -260,16 +260,26 @@ function Testimonial(props) {
                         )}
 
                         {displayAvatar && (
-                            <BaseControl id="eb-testimonial-image-pos" label={__("Image Position", "essential-blocks")} __nextHasNoMarginBottom>
-                                <ToggleButton
-                                    options={IMG_POSITIONS}
-                                    onChange={(value) =>
-                                        handleBlockDefault({
-                                            imagePosition: value,
-                                        })
-                                    }
-                                />
-                            </BaseControl>
+                            <ToggleGroupControl
+                                label={__("Image Position", "essential-blocks")}
+                                value={imagePosition}
+                                onChange={(value) =>
+                                    handleBlockDefault({
+                                        imagePosition: value,
+                                    })
+                                }
+                                isBlock
+                                __next40pxDefaultSize
+                                __nextHasNoMarginBottom
+                            >
+                                {IMG_POSITIONS.map((item, index) => (
+                                    <ToggleGroupControlOption
+                                        key={index}
+                                        value={item.value}
+                                        label={item.label}
+                                    />
+                                ))}
+                            </ToggleGroupControl>
                         )}
 
                         {displayAvatar && imageUrl && (

@@ -1,4 +1,4 @@
-import { sanitizeHTML } from "./EBSanitization";
+import { sanitizeSVG } from "./EBSanitization";
 import { ebJsonStringCheck, isSvgIconValue } from "./index";
 /**
  * fetchOptionsData
@@ -289,14 +289,22 @@ export const saveQuickToolbarBlocks = (value) => {
  */
 export const fetchSvgAsHTML = async (svgUrl) => {
   if (!isSvgIconValue(svgUrl)) return "";
+  let url;
   try {
-    const res = await fetch(svgUrl, { credentials: "omit" });
+    url = new URL(svgUrl, window.location.href);
+  } catch (e) {
+    return "";
+  }
+  // Only fetch icons over http(s).
+  if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+  try {
+    const res = await fetch(url.href, { credentials: "omit" });
     if (!res.ok) return "";
     const raw = await res.text();
     // Ensure we only inline the <svg ...>...</svg> fragment
     const match = raw.match(/<svg[\s\S]*?<\/svg>/i);
     const svgOnly = match ? match[0] : raw;
-    return sanitizeHTML(svgOnly);
+    return sanitizeSVG(svgOnly, { sourceUrl: url.href });
   } catch (e) {
     return "";
   }

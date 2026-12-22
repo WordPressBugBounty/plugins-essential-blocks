@@ -2,7 +2,11 @@ import {
     typoPrefix_digits,
     typoPrefix_labels,
     typoPrefix_separator,
+    typoPrefix_expireTitle,
+    typoPrefix_expireText,
 } from "./constants/typographyPrefixConstants";
+
+import { getMobileFitStyles } from "./helpers/mobile-fit";
 
 import {
     wrapperWidth,
@@ -102,6 +106,11 @@ export default function Style(props) {
         boxsBds_borderStyle,
         classHook,
 
+        //
+        expireAction,
+        expireTitleColor,
+        expireTextColor,
+
     } = attributes;
 
     //
@@ -179,7 +188,29 @@ export default function Style(props) {
         attributes,
         prefixConstant: typoPrefix_separator,
     });
+
+    const {
+        typoStylesDesktop: expireTitleTypoStylesDesktop,
+        typoStylesTab: expireTitleTypoStylesTab,
+        typoStylesMobile: expireTitleTypoStylesMobile,
+    } = generateTypographyStyles({
+        attributes,
+        prefixConstant: typoPrefix_expireTitle,
+    });
+
+    const {
+        typoStylesDesktop: expireTextTypoStylesDesktop,
+        typoStylesTab: expireTextTypoStylesTab,
+        typoStylesMobile: expireTextTypoStylesMobile,
+    } = generateTypographyStyles({
+        attributes,
+        prefixConstant: typoPrefix_expireText,
+    });
     // styles related to generateTypographyStyles end
+
+    // Only blocks that show a message get its styles, so the CSS of
+    // existing blocks does not change.
+    const hasExpireMessage = "message" === expireAction;
 
     // styles related to generateBackgroundControlStyles start ⬇
 
@@ -568,6 +599,21 @@ export default function Style(props) {
             : " "
         }
 
+		${hasExpireMessage
+            ? `
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-title {
+				${expireTitleTypoStylesDesktop}
+				color: ${expireTitleColor};
+			}
+
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-text {
+				${expireTextTypoStylesDesktop}
+				color: ${expireTextColor};
+			}
+			`
+            : " "
+        }
+
 	`;
 
     const wrapperStylesTab = `
@@ -678,6 +724,19 @@ export default function Style(props) {
 				${secondBoxHoverBgStylesTab}
 			}
 
+			`
+            : " "
+        }
+
+		${hasExpireMessage
+            ? `
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-title {
+				${expireTitleTypoStylesTab}
+			}
+
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-text {
+				${expireTextTypoStylesTab}
+			}
 			`
             : " "
         }
@@ -796,7 +855,20 @@ export default function Style(props) {
             : " "
         }
 
+		${hasExpireMessage
+            ? `
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-title {
+				${expireTitleTypoStylesMobile}
+			}
 
+			.${blockId}.eb-cd-wrapper .eb-cd-expire-text {
+				${expireTextTypoStylesMobile}
+			}
+			`
+            : " "
+        }
+
+		${getMobileFitStyles(attributes)}
 	`;
 
     // all css styles for large screen width (desktop/laptop) in strings ⬇

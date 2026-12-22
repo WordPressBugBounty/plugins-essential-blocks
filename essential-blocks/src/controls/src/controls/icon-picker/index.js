@@ -5,7 +5,7 @@ import {
   getIconType,
   isInlineSvgMarkup,
 } from "../../helpers/index";
-import { sanitizeHTML } from "../../helpers/EBSanitization";
+import { sanitizeSVG } from "../../helpers/EBSanitization";
 import { EB_LINKS } from "../../helpers/ebLinks";
 import "./style.scss";
 import { memo, useRef, useEffect, useState } from "@wordpress/element";
@@ -28,7 +28,7 @@ export const EBIconPicker = memo((props) => {
     if (isSvgUrl) {
       fetchSvgAsHTML(props.value)
         .then((html) => {
-          if (mounted) setSvgHtml(html ? sanitizeHTML(html) : null);
+          if (mounted) setSvgHtml(html ? sanitizeSVG(html) : null);
         })
         .catch(() => mounted && setSvgHtml(null));
     } else {
@@ -113,7 +113,7 @@ export const EBIconPicker = memo((props) => {
             <>
               <div
                 className="ebip__preview__svg_wrap"
-                dangerouslySetInnerHTML={{ __html: sanitizeHTML(svgHtml) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeSVG(svgHtml) }}
               />
               <IconPicker {..._props} onChange={onChange} />
             </>
@@ -303,7 +303,7 @@ export const EBDisplayIconEdit = (props) => {
     if (isSvgUrl) {
       fetchSvgAsHTML(icon)
         .then((html) => {
-          if (mounted) setSvgHtml(html ? sanitizeHTML(html) : null);
+          if (mounted) setSvgHtml(html ? sanitizeSVG(html) : null);
         })
         .catch(() => mounted && setSvgHtml(null));
     } else {
@@ -322,7 +322,7 @@ export const EBDisplayIconEdit = (props) => {
     return (
       <span
         className={iconClass}
-        dangerouslySetInnerHTML={{ __html: sanitizeHTML(icon) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeSVG(icon) }}
       />
     );
   }

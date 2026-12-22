@@ -38,7 +38,7 @@ use EssentialBlocks\Utils\Helper;
 
 final class Plugin {
     use HasSingletone;
-    public $version = '6.6.0';
+    public $version = '6.6.1';
 
     public $admin;
     /**

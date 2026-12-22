@@ -7,7 +7,6 @@ import {
     SelectControl,
     TextControl,
     ToggleControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -31,6 +30,7 @@ import {
 } from "./constants";
 
 import {
+    Divider,
     TypographyDropdown,
     ColorControl,
     InspectorPanel,

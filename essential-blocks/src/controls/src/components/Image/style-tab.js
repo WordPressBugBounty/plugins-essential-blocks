@@ -8,8 +8,8 @@ import {
   RangeControl,
   ToggleControl,
   PanelRow,
-  __experimentalDivider as Divider,
 } from "@wordpress/components";
+import Divider from "../Divider";
 
 /**
  * Internal depencencies

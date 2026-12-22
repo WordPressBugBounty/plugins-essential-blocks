@@ -138,6 +138,164 @@ export const sanitizeHTML = (html) => {
         .trim();
 };
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Lowercased local names of the SVG elements an icon may use.
+const SVG_ALLOWED_ELEMENTS = new Set([
+    'a', 'animate', 'animatemotion', 'animatetransform', 'circle', 'clippath',
+    'defs', 'desc', 'ellipse', 'feblend', 'fecolormatrix', 'fecomponenttransfer',
+    'fecomposite', 'feconvolvematrix', 'fediffuselighting', 'fedisplacementmap',
+    'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg',
+    'fefuncr', 'fegaussianblur', 'feimage', 'femerge', 'femergenode',
+    'femorphology', 'feoffset', 'fepointlight', 'fespecularlighting',
+    'fespotlight', 'fetile', 'feturbulence', 'filter', 'g', 'image', 'line',
+    'lineargradient', 'marker', 'mask', 'metadata', 'mpath', 'path', 'pattern',
+    'polygon', 'polyline', 'radialgradient', 'rect', 'set', 'stop', 'style',
+    'svg', 'switch', 'symbol', 'text', 'textpath', 'title', 'tspan', 'use', 'view',
+]);
+
+const SVG_ANIMATION_ELEMENTS = new Set(['animate', 'animatemotion', 'animatetransform', 'set']);
+
+// Browsers ignore whitespace and control characters inside a URL scheme.
+const stripUrlNoise = (value) => String(value).replace(/[\u0000- \u007f]+/g, '');
+
+/**
+ * Whether an href on an SVG element is a fragment, a relative URL or http(s);
+ * mailto/tel are allowed on <a>, raster or SVG data images on <image>/<feImage>.
+ *
+ * @param {string} value - The href value (entities already decoded)
+ * @param {string} tag   - Lowercased local name of the element
+ * @return {boolean} Whether the value may stay.
+ */
+const isSafeSvgHref = (value, tag = '') => {
+    const url = stripUrlNoise(value);
+    if (url === '' || url[0] === '#') {
+        return true;
+    }
+    const match = url.match(/^([a-z][a-z0-9+.-]*):/i);
+    if (!match) {
+        return true; // Relative URL.
+    }
+    const scheme = match[1].toLowerCase();
+    if (scheme === 'http' || scheme === 'https') {
+        return true;
+    }
+    if (tag === 'a' && (scheme === 'mailto' || scheme === 'tel')) {
+        return true;
+    }
+    if (scheme === 'data' && (tag === 'image' || tag === 'feimage')) {
+        return /^data:image\/(png|jpe?g|gif|webp|bmp|svg\+xml)[;,]/i.test(url);
+    }
+    return false;
+};
+
+const isSafeSvgCss = (css) => {
+    const value = stripUrlNoise(css).replace(/\/\*[\s\S]*?\*\//g, '').toLowerCase();
+    return !['@import', 'expression(', 'javascript:', 'vbscript:', 'behavior:', '-moz-binding']
+        .some((needle) => value.includes(needle));
+};
+
+const isLinkAnimation = (el, tag) => {
+    if (!SVG_ANIMATION_ELEMENTS.has(tag)) {
+        return false;
+    }
+    const target = (el.getAttribute('attributeName') || el.getAttribute('attributename') || '')
+        .trim()
+        .toLowerCase()
+        .split(':')
+        .pop();
+    return target === 'href' || target.startsWith('on');
+};
+
+const shouldDropSvgElement = (el, allowStyle = true) => {
+    const tag = (el.localName || '').toLowerCase();
+    return (
+        el.namespaceURI !== SVG_NS ||
+        !SVG_ALLOWED_ELEMENTS.has(tag) ||
+        isLinkAnimation(el, tag) ||
+        (tag === 'style' && (!allowStyle || !isSafeSvgCss(el.textContent)))
+    );
+};
+
+/**
+ * Whether an SVG URL is inside this site's uploads (same origin, path under
+ * /wp-content/uploads/, no dot segments).
+ *
+ * @param {string} sourceUrl
+ * @return {boolean}
+ */
+const isOwnUploadUrl = (sourceUrl) => {
+    if (typeof window === 'undefined' || typeof sourceUrl !== 'string') {
+        return false;
+    }
+    // The URL parser resolves "." and ".." segments, so check the raw path too.
+    if (/(^|\/)\.{1,2}(\/|[?#]|$)/.test(sourceUrl.split(/[?#]/)[0].replace(/%2e/gi, '.'))) {
+        return false;
+    }
+    try {
+        const url = new URL(sourceUrl, window.location.href);
+        return url.origin === window.location.origin && url.pathname.startsWith('/wp-content/uploads/');
+    } catch (e) {
+        return false;
+    }
+};
+
+const cleanSvgAttributes = (el) => {
+    const tag = el.localName.toLowerCase();
+    Array.from(el.attributes).forEach((attr) => {
+        const name = attr.name.toLowerCase();
+        const isHref = name === 'href' || name === 'xlink:href' || attr.localName === 'href';
+        if (
+            name.startsWith('on') ||
+            name === 'xml:base' ||
+            (isHref && !isSafeSvgHref(attr.value, tag)) ||
+            (name === 'style' && !isSafeSvgCss(attr.value))
+        ) {
+            el.removeAttributeNode(attr);
+        }
+    });
+};
+
+/**
+ * Return the first <svg> in the markup with only SVG drawing elements left,
+ * no event handler attributes and only safe link targets. Parsed in an inert
+ * document, so nothing in the input runs or loads while it is checked.
+ *
+ * Pass the URL the markup was fetched from as `sourceUrl`: <style> is then
+ * kept only for this site's uploads, as CSS from another site would apply to
+ * the whole page once inlined. Without `sourceUrl` <style> is kept.
+ *
+ * @param {string} markup              - SVG markup
+ * @param {Object} [options]
+ * @param {string} [options.sourceUrl] - URL the markup was fetched from
+ * @return {string} - Clean SVG markup, or '' when there is no SVG
+ */
+export const sanitizeSVG = (markup, { sourceUrl } = {}) => {
+    if (!markup || typeof markup !== 'string' || typeof DOMParser === 'undefined') {
+        return '';
+    }
+
+    const doc = new DOMParser().parseFromString(
+        `<!DOCTYPE html><html><body>${markup}</body></html>`,
+        'text/html'
+    );
+    const svg = doc.body ? doc.body.querySelector('svg') : null;
+    if (!svg || shouldDropSvgElement(svg)) {
+        return '';
+    }
+    const allowStyle = sourceUrl === undefined || isOwnUploadUrl(sourceUrl);
+
+    [svg, ...svg.querySelectorAll('*')].forEach((el) => {
+        if (el !== svg && shouldDropSvgElement(el, allowStyle)) {
+            el.remove();
+            return;
+        }
+        cleanSvgAttributes(el);
+    });
+
+    return svg.outerHTML;
+};
+
 /**
  * Validate target attribute values
  * @param {string} target - The target attribute value

@@ -25,7 +25,8 @@ import {
     sanitizeIconValue,
     isInlineSvgMarkup,
     isSvgIconValue,
-    fetchSvgAsHTML
+    fetchSvgAsHTML,
+    sanitizeSVG
 } from "@essential-blocks/controls";
 
 import { parseTocSlug } from "./helper";
@@ -258,18 +259,6 @@ const Edit = (props) => {
         if (previousGoTop) {
             previousGoTop.remove();
         }
-
-        // Simple SVG sanitization function (basic version)
-        const sanitizeSVG = (svgContent) => {
-            if (!svgContent || typeof svgContent !== 'string') {
-                return '';
-            }
-            // Basic SVG sanitization - remove script tags and event handlers
-            return svgContent
-                .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-                .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
-                .replace(/javascript:/gi, '');
-        };
 
         // Create a synchronous icon component that follows EBDisplayIconEdit pattern
         const SyncIconComponent = ({ icon, className }) => {

@@ -2,6 +2,10 @@
  * Essential Blocks Sanitization Utilities
  * Comprehensive XSS prevention and data sanitization for frontend and backend
  */
+/**
+ * Internal dependencies
+ */
+import { sanitizeSVG } from "../../frontend/EBSanitization";
 
 /**
  * Essential Blocks Sanitization Object
@@ -269,7 +273,15 @@ export const EBSanitization = {
         }
 
         return sanitized;
-    }
+    },
+
+    /**
+     * Clean SVG markup (shared with the frontend bundle)
+     *
+     * @param {string} markup - SVG markup
+     * @return {string} - Clean SVG markup, or '' when there is no SVG
+     */
+    sanitizeSVG,
 };
 
 // Export individual functions for convenience
@@ -287,3 +299,5 @@ export const {
     sanitizeFormInput,
     sanitizeObject
 } = EBSanitization;
+
+export { sanitizeSVG };

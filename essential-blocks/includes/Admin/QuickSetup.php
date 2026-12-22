@@ -117,6 +117,7 @@ class QuickSetup {
                 array(
                     'opt_in' => true,
                     'goodbye_form' => true,
+                    'email_marketing' => false,
                     'item_id' => 'fa45e4a52a650579e98c'
                 )
             );

@@ -160,9 +160,8 @@ class Scripts
 
         wpdev_essential_blocks()->assets->register( 'twenty-move', 'js/jquery.event.move.js' );
         wpdev_essential_blocks()->assets->register( 'fslightbox-js', 'js/fslightbox.min.js' );
-        wpdev_essential_blocks()->assets->register( 'masonry', 'js/masonry.min.js' );
-        wpdev_essential_blocks()->assets->register( 'slickjs', 'js/slick.min.js' );
-        wpdev_essential_blocks()->assets->register( 'slick-lightbox-js', 'js/slick-lightbox.js' );
+        wpdev_essential_blocks()->assets->register( 'slickjs', 'js/slick.min.js', [ 'jquery' ] );
+        wpdev_essential_blocks()->assets->register( 'slick-lightbox-js', 'js/slick-lightbox.js', [ 'jquery' ] );
         wpdev_essential_blocks()->assets->register( 'patterns', 'js/eb-patterns.js' );
         wpdev_essential_blocks()->assets->register( 'editor-breakpoint', 'js/eb-editor-breakpoint.js' );
         wpdev_essential_blocks()->assets->register( 'store', 'admin/store/store.js', [ 'regenerator-runtime' ] ); //EB Store
@@ -171,10 +170,10 @@ class Scripts
             'essential-blocks-vendor-bundle',
             'essential-blocks-controls-util',
             'essential-blocks-twenty-move',
-            'essential-blocks-image-loaded',
+            'imagesloaded',
             'essential-blocks-isotope',
             'essential-blocks-fslightbox-js',
-            'essential-blocks-masonry',
+            'masonry',
             'essential-blocks-typedjs',
             'essential-blocks-slickjs',
             'essential-blocks-slick-lightbox-js',
@@ -297,7 +296,11 @@ class Scripts
      */
     public function frontend_backend_assets()
     {
-        wpdev_essential_blocks()->assets->register( 'image-loaded', 'js/images-loaded.min.js' );
+        // Masonry and imagesLoaded come from WordPress core ('masonry',
+        // 'imagesloaded'). The old handles stay as source-less aliases so
+        // code that still depends on them keeps loading the libraries.
+        wp_register_script( 'essential-blocks-image-loaded', false, [ 'imagesloaded' ], ESSENTIAL_BLOCKS_VERSION );
+        wp_register_script( 'essential-blocks-masonry', false, [ 'masonry' ], ESSENTIAL_BLOCKS_VERSION );
         wpdev_essential_blocks()->assets->register( 'isotope', 'js/isotope.pkgd.min.js' );
         wpdev_essential_blocks()->assets->register( 'eb-animation', 'js/eb-animation-load.js' );
         if ( ! is_admin() ) {
@@ -322,9 +325,9 @@ class Scripts
         wpdev_essential_blocks()->assets->register( 'controls-util', 'admin/controls/controls.js', [ 'regenerator-runtime',
             'essential-blocks-blocks-localize'
          ] );
-        wpdev_essential_blocks()->assets->register( 'slickjs', 'js/slick.min.js' );
-        wpdev_essential_blocks()->assets->register( 'slick-lightbox-js', 'js/slick-lightbox.js' );
-        wpdev_essential_blocks()->assets->register( 'zoom', 'js/jquery.zoom.min.js' );
+        wpdev_essential_blocks()->assets->register( 'slickjs', 'js/slick.min.js', [ 'jquery' ] );
+        wpdev_essential_blocks()->assets->register( 'slick-lightbox-js', 'js/slick-lightbox.js', [ 'jquery' ] );
+        wpdev_essential_blocks()->assets->register( 'zoom', 'js/jquery.zoom.min.js', [ 'jquery' ] );
 
         //Register block combined styles
         $editor_css_file = 'admin/editor/editor.css';

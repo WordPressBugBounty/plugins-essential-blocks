@@ -16,9 +16,10 @@
  * here (initMediaControls).
  *
  * Behaviour mirrored from frontend.js:
- * - Image Overlay: the preview is shown and nothing loads until it's clicked
- *   (react-player `light` mode ignores `playing`); the click starts playback
- *   with the saved mute setting.
+ * - Image Overlay: the preview is shown and nothing loads until it's clicked;
+ *   the click starts playback with the saved mute setting. With Autoplay the
+ *   preview is a poster: it goes away by itself when the player would
+ *   autoplay (below), and the video starts muted.
  * - Sticky: the same ./sticky helper frontend.js uses.
  * - Autoplay: every autoplaying player is rendered with `data-eb-lazy-autoplay`
  *   (and `preload="none"` unless the server couldn't resolve its size). Once
@@ -83,6 +84,21 @@ import { initStickyPlayer } from "./sticky";
             { rootMargin: LAZY_ROOT_MARGIN }
         );
         observer.observe(el);
+    }
+
+    /**
+     * Image Overlay + Autoplay: keep the image up for the block's Overlay
+     * Duration (`data-eb-overlay-delay`, seconds) once the player is on
+     * screen. A visitor's click starts the video sooner through the usual
+     * click path.
+     */
+    function afterOverlayDelay(playerOption, start) {
+        var seconds = parseFloat(playerOption.getAttribute("data-eb-overlay-delay"));
+        if (seconds > 0) {
+            setTimeout(start, seconds * 1000);
+        } else {
+            start();
+        }
     }
 
     function playWhenVisible(video) {
@@ -345,10 +361,28 @@ import { initStickyPlayer } from "./sticky";
                 return;
             }
             if (video) {
-                playWhenVisible(video);
+                var preview = playerOption.querySelector(".react-player__preview");
+                if (preview) {
+                    // Image Overlay: the image is a poster until the video
+                    // starts; dismiss it the same way a click does (the
+                    // server rendered the <video> muted for this).
+                    whenVisible(playerOption, function () {
+                        afterOverlayDelay(playerOption, function () {
+                            if (preview.parentNode) {
+                                preview.click();
+                            }
+                        });
+                    });
+                } else {
+                    playWhenVisible(video);
+                }
             } else {
                 whenVisible(playerOption, function () {
-                    mountYouTube(playerOption);
+                    // A click during the wait has mounted it already;
+                    // mountYouTube() does nothing the second time.
+                    afterOverlayDelay(playerOption, function () {
+                        mountYouTube(playerOption);
+                    });
                 });
             }
         });

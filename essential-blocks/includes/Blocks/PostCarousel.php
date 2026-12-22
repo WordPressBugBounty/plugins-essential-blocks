@@ -63,7 +63,7 @@ class PostCarousel extends PostBlock
             $this->path() . '/frontend.js',
             [ 'jquery', 'essential-blocks-controls-frontend', 'essential-blocks-blocks-localize' ]
         );
-        $this->assets_manager->register( 'slickjs', 'js/slick.min.js' );
+        $this->assets_manager->register( 'slickjs', 'js/slick.min.js', [ 'jquery' ] );
     }
 
     /**

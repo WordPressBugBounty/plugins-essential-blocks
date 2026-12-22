@@ -207,7 +207,7 @@ function PostGrid(props) {
                             baseLabel={__("Column Gap", "essential-blocks")}
                             controlName={COLUMN_GAP}
                             units={UNIT_TYPES}
-                            min={1}
+                            min={0}
                             max={100}
                             step={1}
                         />

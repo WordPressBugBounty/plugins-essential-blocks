@@ -8,7 +8,6 @@ import {
     ToggleControl,
     RangeControl,
     TextControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -62,6 +61,7 @@ import {
 import { handleImageData, handleImage } from "./helpers";
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     TypographyDropdown,
     BorderShadowControl,

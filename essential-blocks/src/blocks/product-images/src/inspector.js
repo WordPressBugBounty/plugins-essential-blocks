@@ -86,7 +86,7 @@ export default function Inspector(props) {
                     <ResponsiveRangeController
                         baseLabel={__("Column Gap", "essential-blocks")}
                         controlName={GALLERY_COLUMN_GAP}
-                        min={1}
+                        min={0}
                         max={200}
                         step={1}
                     />

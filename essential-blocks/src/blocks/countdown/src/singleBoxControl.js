@@ -1,10 +1,10 @@
 import { __ } from "@wordpress/i18n";
 import {
     PanelBody,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
+    Divider,
     BackgroundControl, ColorControl, useBlockAttributes
 } from "@essential-blocks/controls";
 

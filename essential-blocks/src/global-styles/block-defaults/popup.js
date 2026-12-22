@@ -9,7 +9,6 @@ import {
     SelectControl,
     ToggleControl,
     TabPanel,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -40,6 +39,7 @@ import {
 } from "@essential-blocks/blocks/popup/src/constants";
 
 import {
+    Divider,
     ColorControl,
     TypographyDropdown,
     ResponsiveDimensionsControl,

@@ -1,3 +1,8 @@
+/**
+ * Internal dependencies
+ */
+import { addValidationMessage } from "./confirmation";
+
 // Add the same helper functions at the top of the file
 // Function to check if an element is fully visible in the viewport
 function isElementInViewport(el, offset = 0) {
@@ -296,64 +301,6 @@ function removeValidationErrors(wrapper, selector, classname) {
     }
 }
 
-function addValidationMessage(wrapper, data, isSuccess, defaultMessage = true) {
-    wrapper.classList.add("show");
-    const confirmationType = wrapper.getAttribute("data-confirmation-type");
-    const successMessage = decodeHTMLEntities(
-        wrapper.getAttribute("data-success")
-    );
-    const errorMessage = decodeHTMLEntities(wrapper.getAttribute("data-error"));
-    const redirectUrl = decodeHTMLEntities(
-        wrapper.getAttribute("data-redirect-url")
-    );
-
-    if (isSuccess && confirmationType === "redirect") {
-        if (redirectUrl && redirectUrl.length > 0) {
-            window.location.replace(redirectUrl);
-        } else {
-            window.location.replace("/");
-        }
-    }
-
-    const success = "success";
-    const error = "error";
-
-    if (!data || data.length === 0) {
-        wrapper.classList.remove("show", success, error);
-    }
-
-    if (isSuccess) {
-        wrapper.classList.remove(error);
-        wrapper.classList.add(success);
-    }
-
-    if (!isSuccess) {
-        wrapper.classList.remove(success);
-        wrapper.classList.add(error);
-    }
-
-    if (defaultMessage) {
-        if (isSuccess) {
-            wrapper.innerHTML = successMessage;
-        } else {
-            wrapper.innerHTML = errorMessage;
-        }
-    } else {
-        wrapper.innerHTML = data;
-    }
-}
-
 function recaptchaReset(selector) {
     grecaptcha.reset(selector);
-}
-
-function decodeHTMLEntities(htmlString) {
-    if (
-        !htmlString ||
-        !typeof htmlString === "string" ||
-        htmlString.length === 0
-    ) {
-        return htmlString;
-    }
-    return decodeURIComponent(htmlString.replace(/\+/g, " "));
 }

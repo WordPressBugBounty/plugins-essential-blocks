@@ -8,12 +8,12 @@ import {
     TextControl,
     RangeControl,
     BaseControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import objAttributes from "./attributes";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

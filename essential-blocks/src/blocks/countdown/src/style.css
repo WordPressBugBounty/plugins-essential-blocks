@@ -17,3 +17,15 @@ div.eb-cd-wrapper div.eb-cd-inner .box {
 div.eb-cd-wrapper div.eb-cd-inner .box span {
   display: block;
 }
+
+div.eb-cd-wrapper .eb-cd-expire-message {
+  text-align: center;
+}
+
+div.eb-cd-wrapper .eb-cd-expire-message[hidden] {
+  display: none;
+}
+
+div.eb-cd-wrapper .eb-cd-expire-message .eb-cd-expire-text {
+  white-space: pre-line;
+}

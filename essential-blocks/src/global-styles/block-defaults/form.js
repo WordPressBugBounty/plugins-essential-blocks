@@ -16,10 +16,10 @@ import {
     TextControl,
     TextareaControl,
     PanelRow,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
+    Divider,
     BackgroundControl,
     BorderShadowControl,
     ColorControl,

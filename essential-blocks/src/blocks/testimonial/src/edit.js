@@ -1,10 +1,11 @@
 /**
  * WordPress dependencies
  */
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 import { memo } from "@wordpress/element";
 import { RichText, MediaUpload } from "@wordpress/block-editor";
 import { Button } from "@wordpress/components";
+import { useSelect } from "@wordpress/data";
 /**
  * Internal dependencies
  */
@@ -22,6 +23,9 @@ import {
 
 import Style from "./style";
 import QuoteSVG from "./quoteIconSVG";
+import { normalizeRating, RatingStars, RATING_MAX } from "./rating";
+import { getAvatarAlt, getAvatarUrlForSize } from "./avatar";
+import { useNewBlockDefaults } from "./new-block";
 
 const Edit = (props) => {
     const { attributes, setAttributes, className, clientId, isSelected, name } = props;
@@ -40,8 +44,37 @@ const Edit = (props) => {
         showRating,
         rating,
         ratingIndivisual,
-        showBlockContent
+        showBlockContent,
+        avatarAlt,
+        avatarDecorative,
+        semanticMarkup,
+        imageSize,
     } = attributes;
+
+    useNewBlockDefaults({ clientId, blockId, showBlockContent, setAttributes });
+
+    // Media Library alt text, for the same alt order as the frontend.
+    const mediaAlt = useSelect(
+        (select) =>
+            imageId && !avatarDecorative && !avatarAlt
+                ? select("core").getMedia(imageId)?.alt_text
+                : "",
+        [imageId, avatarDecorative, avatarAlt]
+    );
+    const userNameTag = semanticMarkup ? "cite" : "p";
+
+    const safeRating = normalizeRating(rating);
+    const ratingStars = showRating && safeRating !== 0 && (
+        <RatingStars
+            rating={safeRating}
+            label={sprintf(
+                /* translators: 1: rating value, 2: highest rating */
+                __("Rated %1$s out of %2$s", "essential-blocks"),
+                safeRating,
+                RATING_MAX
+            )}
+        />
+    );
 
     const replaceString = (str, find, replace) => {
         if (str === undefined) {
@@ -96,14 +129,19 @@ const Edit = (props) => {
                                                 {imageUrl && (
                                                     <img
                                                         src={resolvedAvatarUrl || imageUrl}
-                                                        alt=""
+                                                        alt={getAvatarAlt({
+                                                            decorative: avatarDecorative,
+                                                            alt: avatarAlt,
+                                                            mediaAlt,
+                                                            userName,
+                                                        })}
                                                     />
                                                 )}
                                             </div>
                                             <MediaUpload
                                                 onSelect={(media) =>
                                                     setAttributes({
-                                                        imageUrl: media.url,
+                                                        imageUrl: getAvatarUrlForSize(media, imageSize),
                                                         imageId: media.id,
                                                     })
                                                 }
@@ -125,7 +163,7 @@ const Edit = (props) => {
                                         {layoutPreset !== "layout-preset-3" && (
                                             <div className="eb-userinfo-container">
                                                 <RichText
-                                                    tagName="p"
+                                                    tagName={userNameTag}
                                                     className="eb-testimonial-username"
                                                     value={userName}
                                                     onChange={(newName) =>
@@ -146,15 +184,7 @@ const Edit = (props) => {
                                                     }
                                                 />
 
-                                                {showRating && !ratingIndivisual && rating != 0 && (
-                                                    <div className={`eb-testimonial-rating rating-${rating}`}>
-                                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                                    </div>
-                                                )}
+                                                {!ratingIndivisual && ratingStars}
                                             </div>
                                         )}
                                     </div>
@@ -166,27 +196,30 @@ const Edit = (props) => {
                                             </div>
                                         )}
 
-                                        <RichText
-                                            tagName="p"
-                                            className="eb-testimonial-description"
-                                            value={description}
-                                            onChange={(newText) => setAttributes({ description: newText })}
-                                        />
-                                        {showRating && ratingIndivisual && rating != 0 && (
-                                            <div className={`eb-testimonial-rating rating-${rating}`}>
-                                                <i className="fa fa-star" aria-hidden="true"></i>
-                                                <i className="fa fa-star" aria-hidden="true"></i>
-                                                <i className="fa fa-star" aria-hidden="true"></i>
-                                                <i className="fa fa-star" aria-hidden="true"></i>
-                                                <i className="fa fa-star" aria-hidden="true"></i>
-                                            </div>
+                                        {semanticMarkup ? (
+                                            <blockquote className="eb-testimonial-blockquote">
+                                                <RichText
+                                                    tagName="p"
+                                                    className="eb-testimonial-description"
+                                                    value={description}
+                                                    onChange={(newText) => setAttributes({ description: newText })}
+                                                />
+                                            </blockquote>
+                                        ) : (
+                                            <RichText
+                                                tagName="p"
+                                                className="eb-testimonial-description"
+                                                value={description}
+                                                onChange={(newText) => setAttributes({ description: newText })}
+                                            />
                                         )}
+                                        {ratingIndivisual && ratingStars}
                                     </div>
 
                                     {layoutPreset == "layout-preset-3" && (
                                         <div className="eb-userinfo-container">
                                             <RichText
-                                                tagName="p"
+                                                tagName={userNameTag}
                                                 className="eb-testimonial-username"
                                                 value={userName}
                                                 onChange={(newName) => setAttributes({ userName: newName })}
@@ -203,15 +236,7 @@ const Edit = (props) => {
                                                 }
                                             />
 
-                                            {showRating && !ratingIndivisual && rating != 0 && (
-                                                <div className={`eb-testimonial-rating rating-${rating}`}>
-                                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                                </div>
-                                            )}
+                                            {!ratingIndivisual && ratingStars}
                                         </div>
                                     )}
                                 </div>

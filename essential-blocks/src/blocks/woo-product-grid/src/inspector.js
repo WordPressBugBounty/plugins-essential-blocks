@@ -10,7 +10,6 @@ import {
     SelectControl,
     ToggleControl,
     TextControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -68,6 +67,7 @@ import {
 } from "./constants";
 
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     TypographyDropdown,
@@ -172,13 +172,9 @@ const Inspector = ({ attributes, setAttributes, setQueryResults }) => {
         imageSize
     } = attributes;
 
+    // Each layout has a single preset, so switching only changes the layout.
     const changeLayout = (preset) => {
         setAttributes({ layout: preset });
-        if (preset === "grid") {
-            changeGridPreset(gridPreset);
-        } else {
-            changeListPreset(listPreset);
-        }
     };
 
     const textToNumber = (value) => {
@@ -266,11 +262,7 @@ const Inspector = ({ attributes, setAttributes, setQueryResults }) => {
                             label={__("Layouts", "essential-blocks")}
 
                             value={layout}
-                            onChange={(value) =>
-                                setAttributes(
-                                    changeLayout(value),
-                                )
-                            }
+                            onChange={(value) => changeLayout(value)}
                             isBlock
                             __next40pxDefaultSize
                             __nextHasNoMarginBottom

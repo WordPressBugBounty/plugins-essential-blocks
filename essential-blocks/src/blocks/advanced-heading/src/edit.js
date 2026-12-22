@@ -285,7 +285,7 @@ function Edit(props) {
                                                 />
                                             </>
                                         )}
-                                        {title2Text && (
+                                        {title3Text && (
                                             <>
                                                 <DynamicInputValueHandler
                                                     value={title3Text}

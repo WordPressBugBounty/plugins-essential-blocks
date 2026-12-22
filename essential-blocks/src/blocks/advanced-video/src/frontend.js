@@ -8,6 +8,7 @@ import { initStickyPlayer } from "./sticky";
  * actually renders — a <video> element for these, an iframe for the rest.
  */
 import { isDirectMediaUrl, isStreamingUrl } from "./media-source";
+import { playIconUrl, imageUrl } from "./play-icon";
 
 /**
  * Is the Pro overlay cropping YouTube's chrome on this player?
@@ -39,6 +40,35 @@ const queueSvgIcons = (playerOption) => {
 };
 
 /**
+ * Run `start` once the page has loaded and `el` is on or about one screen
+ * from the viewport — native.js's autoplay timing, so video never competes
+ * with the page's own assets.
+ */
+const whenLoadedAndVisible = (el, start) => {
+    const watch = () => {
+        if (!("IntersectionObserver" in window)) {
+            start();
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    observer.disconnect();
+                    start();
+                }
+            },
+            { rootMargin: "100% 0px" }
+        );
+        observer.observe(el);
+    };
+    if (document.readyState === "complete") {
+        watch();
+    } else {
+        window.addEventListener("load", watch, { once: true });
+    }
+};
+
+/**
  * Bind the Pro overlay's media buttons.
  *
  * Pro emits the markup and the CSS; it ships no frontend JavaScript, so the
@@ -50,7 +80,7 @@ const queueSvgIcons = (playerOption) => {
  * change in this file already flows through an external `root.render(...)`, and
  * adding component state would strand the props those call sites pass.
  */
-const createMediaControls = (playerOption, onCommand) => {
+const createMediaControls = (playerOption, onCommand, posterUp = false) => {
     const wrapperEl = playerOption.closest(".eb-advanced-video-wrapper");
     const host = wrapperEl && wrapperEl.querySelector(".eb-av-overlay-media");
     if (!host) {
@@ -61,7 +91,10 @@ const createMediaControls = (playerOption, onCommand) => {
     const muteBtn = host.querySelector(".is-mute");
 
     const state = {
-        playing: playerOption.getAttribute("data-playing") === "true",
+        // An Image Overlay poster holds playback back until it is dismissed
+        // (with Autoplay, once the player is on screen), so the button starts
+        // as Play.
+        playing: !posterUp && playerOption.getAttribute("data-playing") === "true",
         muted: playerOption.getAttribute("data-muted") === "true",
     };
 
@@ -153,6 +186,7 @@ const AdvancedVideo = (props) => {
         mediaControls,
         _ctlPlaying,
         _ctlMuted,
+        _previewDismissed,
     } = props;
 
     const playerRef = useRef(null);
@@ -166,6 +200,17 @@ const AdvancedVideo = (props) => {
     // or every click on it would be swallowed and the video never start.
     const [shieldRetired, setShieldRetired] = useState(false);
     const awaitingShieldPlay = useRef(false);
+    // A media-button Pause that lands before the provider has started never
+    // reaches it: react-player only pauses a player that is already playing,
+    // and YouTube was loaded with autoplay when Play mounted it. Held here
+    // and applied on the first `onPlay`.
+    const hasStarted = useRef(false);
+    const pendingPause = useRef(false);
+    if (_ctlPlaying === false && !hasStarted.current) {
+        pendingPause.current = true;
+    } else if (_ctlPlaying === true) {
+        pendingPause.current = false;
+    }
 
     let url = wrapper.getAttribute("data-url");
     let controls = wrapper.getAttribute("data-controls") === "true" ? true : false;
@@ -185,7 +230,9 @@ const AdvancedVideo = (props) => {
     }
 
     let imageOverlay = wrapper.getAttribute("data-overlay") === "true" ? true : false;
-    let previewImage = wrapper.getAttribute("data-light");
+    // AdvancedVideo.php resolves the default image on render; this covers
+    // markup that did not go through it.
+    let previewImage = imageUrl(wrapper.getAttribute("data-light"));
     let customPlayIcon = wrapper.getAttribute("data-customPlayIcon") === "true" ? true : false;
     let customPlayIconURL = wrapper.getAttribute("data-playicon");
     let customPlayIconType = wrapper.getAttribute("data-customPlayIconType");
@@ -203,7 +250,7 @@ const AdvancedVideo = (props) => {
 
     let videoPlayIcon;
     if (imageOverlay == true && customPlayIcon == true && customPlayIconType == "image") {
-        videoPlayIcon = <img src={customPlayIconURL} />;
+        videoPlayIcon = <img src={playIconUrl(customPlayIconURL)} />;
     } else if (imageOverlay == true && customPlayIcon == true && customPlayIconType == "icon") {
         // Use EBRenderIconWithSVG for all icon types (FontAwesome, Dashicons, SVG URLs, inline SVG)
         if (EBRenderIconWithSVG) {
@@ -303,7 +350,9 @@ const AdvancedVideo = (props) => {
                 loop={loop}
                 muted={muted}
                 playing={autoplay}
-                light={preview}
+                // react-player hides its preview only when the preview itself
+                // is clicked; the media Play button has to drop `light` too.
+                light={_previewDismissed ? false : preview}
                 playIcon={videoPlayIcon}
                 volume={0.5}
                 config={playerConfig}
@@ -318,6 +367,19 @@ const AdvancedVideo = (props) => {
                 onReady={() => setIsReady(true)}
                 onPlay={() => {
                     awaitingShieldPlay.current = false;
+                    hasStarted.current = true;
+                    if (pendingPause.current) {
+                        pendingPause.current = false;
+                        const player = playerRef.current && playerRef.current.getInternalPlayer();
+                        if (player && typeof player.pauseVideo === "function") {
+                            player.pauseVideo(); // YouTube
+                            return;
+                        }
+                        if (player && typeof player.pause === "function") {
+                            player.pause(); // Vimeo, <video> and most others
+                            return;
+                        }
+                    }
                     setIsPlaying(true);
                     if (mediaControls) {
                         mediaControls.report({ playing: true });
@@ -390,14 +452,18 @@ document.addEventListener("DOMContentLoaded", () => {
         // react-player renders a preview instead of a player, so `playing` and
         // `muted` reach nothing; the first Play click has to mount the real
         // player the same way clicking the poster does.
-        let posterDismissed = !imageOverlay;
+        const posterUp = imageOverlay && !!playerOption.getAttribute("data-light");
+        let posterDismissed = !posterUp;
 
+        // Every render carries `_previewDismissed`, so a later Pause or Mute
+        // re-render can never bring the poster back.
         const renderPlayer = (extra = {}) =>
             root.render(
                 <AdvancedVideo
                     wrapper={playerOption}
                     mediaControls={mediaControls}
                     {...extra}
+                    _previewDismissed={posterDismissed}
                 />
             );
 
@@ -420,7 +486,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 _ctlPlaying: state.playing,
                 _ctlMuted: state.muted,
             });
-        });
+        }, posterUp);
 
         renderPlayer();
 
@@ -440,6 +506,27 @@ document.addEventListener("DOMContentLoaded", () => {
                     }, 100);
                 }
             });
+        }
+
+        // Autoplay with Image Overlay: the image is a poster until the video
+        // starts on its own, after `load` and once the player is near the
+        // screen (as native.js does). Muted, as browsers refuse to start
+        // sound without a visitor's gesture.
+        if (posterUp && option !== "lightbox" && playerOption.getAttribute("data-playing") === "true") {
+            // Overlay Duration: the image stays up this long once on screen.
+            const delay = parseFloat(playerOption.getAttribute("data-eb-overlay-delay")) || 0;
+            whenLoadedAndVisible(playerOption, () => setTimeout(() => {
+                // A click or the media Play button may have started it already.
+                if (posterDismissed) {
+                    return;
+                }
+                posterDismissed = true;
+                if (mediaControls) {
+                    mediaControls.report({ playing: true, muted: true });
+                }
+                renderPlayer({ _autoplay: true, _muted: true, _ctlPlaying: true, _ctlMuted: true });
+                queueSvgIcons(playerOption);
+            }, delay * 1000));
         }
 
         // Load SVG icons after render (for SVG URLs)

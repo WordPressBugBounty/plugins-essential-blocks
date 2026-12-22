@@ -10,7 +10,6 @@ import {
     ToggleControl,
     TabPanel,
     __experimentalUnitControl as UnitControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -43,6 +42,7 @@ import {
 } from "./constants";
 
 import {
+    Divider,
     ColorControl,
     TypographyDropdown,
     ResponsiveDimensionsControl,

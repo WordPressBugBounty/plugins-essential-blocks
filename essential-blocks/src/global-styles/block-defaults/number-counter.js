@@ -7,12 +7,12 @@ import {
     ToggleControl,
     BaseControl,
     Button,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
 import { MediaUpload } from "@wordpress/block-editor";
 import {
+    Divider,
     ColorControl,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,

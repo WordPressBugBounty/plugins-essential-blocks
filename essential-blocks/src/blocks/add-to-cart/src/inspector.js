@@ -6,7 +6,6 @@ import {
     ToggleControl,
     BaseControl,
     SelectControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -42,6 +41,7 @@ import {
     salePriceTypo,
 } from "./constants/typographyPrefixConstants";
 import {
+    Divider,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,
     TypographyDropdown,

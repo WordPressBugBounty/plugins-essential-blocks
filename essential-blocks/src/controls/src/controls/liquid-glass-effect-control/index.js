@@ -4,8 +4,8 @@ import {
     RangeControl,
     PanelRow,
     SelectControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
+import Divider from "../../components/Divider";
 import { memo } from "@wordpress/element";
 import { applyFilters } from "@wordpress/hooks";
 

@@ -11,7 +11,6 @@ import {
     ButtonGroup,
     BaseControl,
     TabPanel,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 /**
  * Internal dependencies
@@ -58,6 +57,7 @@ import {
 import objAttributes from "@essential-blocks/blocks/pricing-table/src/attributes";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

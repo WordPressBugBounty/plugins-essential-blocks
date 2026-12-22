@@ -9,7 +9,6 @@ import {
     ToggleControl,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import { infoWrapBg, infoBtnBg } from "./constants/backgroundsConstants";
@@ -18,6 +17,7 @@ import { wrpBdShadow, btnBdShd, mediaBdShd } from "./constants/borderShadowConst
 import objAttributes from "./attributes";
 
 import {
+    Divider,
     BackgroundControl,
     BorderShadowControl,
     GradientColorControl,

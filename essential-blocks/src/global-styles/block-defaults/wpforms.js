@@ -9,7 +9,6 @@ import {
     BaseControl,
     ButtonGroup,
     Button,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 /**
  * Internal dependencies
@@ -55,6 +54,7 @@ import {
 import objAttributes from "@essential-blocks/blocks/wpforms/src/attributes";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,

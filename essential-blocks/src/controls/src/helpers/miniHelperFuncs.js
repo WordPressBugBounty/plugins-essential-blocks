@@ -1,3 +1,8 @@
+/**
+ * Internal dependencies
+ */
+import { sanitizeSVG } from "./EBSanitization";
+
 // helper Functions: function 'textInsideForEdit' is for setting the innertext depending on whether separator should be shown and which separator should be shown in the number-counter block
 export const textInsideForEdit = (value, isShowSeparator, separator) =>
   isShowSeparator
@@ -114,6 +119,20 @@ export const isInlineSvgMarkup = (value) => {
 };
 
 /**
+ * Escape a value for use inside a double-quoted HTML attribute.
+ *
+ * @param {string} value
+ * @return {string} Escaped value.
+ */
+const escapeAttr = (value) =>
+    String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+/**
  * Enhanced icon rendering with SVG support
  * @param {string} iconValue - The icon value
  * @param {string} className - Additional CSS class name
@@ -122,24 +141,20 @@ export const isInlineSvgMarkup = (value) => {
 export const EBRenderIconWithSVG = (iconValue, className = "") => {
     if (!iconValue) return "";
 
-    // Get sanitization functions
-    const sanitizeHTML = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeHTML)
-        ? window.eb_frontend.sanitizeHTML
-        : (html) => html;
     const sanitizeIconValue = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeIconValue)
         ? window.eb_frontend.sanitizeIconValue
         : (icon) => icon;
 
     // Handle inline SVG markup
     if (isInlineSvgMarkup(iconValue)) {
-        return '<span class="' + className + '">' + sanitizeHTML(iconValue) + '</span>';
+        return '<span class="' + escapeAttr(className) + '">' + sanitizeSVG(iconValue) + '</span>';
     }
 
     // Handle SVG URLs - return a placeholder that will be replaced with actual SVG
     if (isSvgIconValue(iconValue)) {
-        return '<span class="eb-svg-icon ' + className + '" data-svg-url="' + iconValue + '"></span>';
+        return '<span class="eb-svg-icon ' + escapeAttr(className) + '" data-svg-url="' + escapeAttr(iconValue) + '"></span>';
     }
 
     // Handle FontAwesome and Dashicon icons (existing behavior)
-    return '<i aria-hidden="true" class="' + sanitizeIconValue(iconValue) + '"></i>';
+    return '<i aria-hidden="true" class="' + escapeAttr(sanitizeIconValue(iconValue)) + '"></i>';
 };

@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "@wordpress/element";
 import { applyFilters } from "@wordpress/hooks";
+import { decodeEntities } from "@wordpress/html-entities";
 
 export default function DynamicFormFieldValueHandler(props) {
     const {
@@ -35,30 +36,44 @@ export default function DynamicFormFieldValueHandler(props) {
             setAttributes
         );
 
-        var output = '';
+        const list = Array.isArray(options) ? options : [];
+        // Option names were rendered as HTML before; decode entities so text
+        // such as "&amp;" still reads as "&".
+        const label = (option) => decodeEntities(String(option?.name ?? ''));
+        let output = null;
         if (type === 'select') {
-            const optionsMarkup = options.map((option, index) => (
-                `<option key=${index} value=${option.value} ${option.value === defaultValue ? 'selected' : ''}>${option.name}</option>`
-            )).join('');
-            output = `<select
-            id="${fieldName}"
-            name="${fieldName}"
-            class="eb-field-input"
-            value="${defaultValue}"
-          >
-          ${optionsMarkup}
-          </select>`;
-        } else if (type === 'radio') {
-            output = options.map((option, index) => (
-                `<div class="eb-radio-inputarea"><label for="${option.value}"><input id="${option.value}" name="${fieldName}" value="${option.value}" type="radio">${option.name}</label></div>`
-            )).join('');
-        } else if (type === 'checkbox') {
-            output = options.map((option, index) => (
-                `<div class="eb-checkbox-inputarea"><label for="${option.value}"><input id="${option.value}" name="${fieldName}" value="${option.value}" type="checkbox">${option.name}</label></div>`
-            )).join('');
+            output = (
+                <select
+                    key={defaultValue}
+                    id={fieldName}
+                    name={fieldName}
+                    className="eb-field-input"
+                    defaultValue={defaultValue}
+                >
+                    {list.map((option, index) => (
+                        <option key={index} value={option.value}>
+                            {label(option)}
+                        </option>
+                    ))}
+                </select>
+            );
+        } else if (type === 'radio' || type === 'checkbox') {
+            output = list.map((option, index) => (
+                <div key={index} className={`eb-${type}-inputarea`}>
+                    <label htmlFor={option.value}>
+                        <input
+                            id={option.value}
+                            name={fieldName}
+                            value={option.value}
+                            type={type}
+                        />
+                        {label(option)}
+                    </label>
+                </div>
+            ));
         }
 
-        setContent(<div dangerouslySetInnerHTML={{ __html: output }} />)
+        setContent(<div>{output}</div>)
     }, [dynamicOptionType, dynamicValue, options])
     return content;
 }

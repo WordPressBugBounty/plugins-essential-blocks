@@ -66,6 +66,7 @@ export { WithResponsiveOptions } from "./components/with-responsive-options";
 export { EBButton } from "./components/Button";
 export { ImageComponent, generateMaskStyles, MaskingPanel } from "./components/Image";
 export { EBMediaPlaceholder } from "./components/ImageNotice";
+export { default as Divider } from "./components/Divider";
 
 //Modules
 export { default as AIImagePopover } from "./components/AI/AIImagePopover";

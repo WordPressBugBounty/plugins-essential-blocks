@@ -25,6 +25,7 @@ import Style from "./style";
 import defaultAttributes from './attributes';
 import { resolveProvider } from "./overlay-controller/providers";
 import { isDirectMediaUrl as isDirectMedia, isStreamingUrl } from "./media-source";
+import { playIconUrl, imageUrl } from "./play-icon";
 
 /**
  * Editor-only play affordance for self-hosted files.
@@ -54,6 +55,7 @@ const Edit = (props) => {
         imageOverlay,
         customPlayIcon,
         customPlayIconURL,
+        placeholderCustomPlayIconType,
         videoOptions,
         placeholderImage,
         placeholderPlayIconURL,
@@ -71,8 +73,19 @@ const Edit = (props) => {
         avOverlayEnabled,
     } = attributes;
 
-    const [preview, setPreview] = useState(imageOverlay && previewImage ? previewImage : false);
-    const [videoPlayIcon, setVideoPlayIcon] = useState(customPlayIcon && customPlayIconURL ? <img src={customPlayIconURL} alt="" /> : (customPlayIcon ? <EBDisplayIconEdit icon={customPlayIconlib} /> : null));
+    const [preview, setPreview] = useState(imageOverlay && previewImage ? imageUrl(previewImage) : false);
+    // Same choice as the Inspector's effect, which only runs while the block is
+    // selected: follow Icon Type, and an empty image URL means the default icon.
+    const [videoPlayIcon, setVideoPlayIcon] = useState(() => {
+        if (!customPlayIcon) {
+            return null;
+        }
+        return placeholderCustomPlayIconType === "icon" ? (
+            <EBDisplayIconEdit icon={customPlayIconlib} />
+        ) : (
+            <img src={playIconUrl(customPlayIconURL)} alt="" />
+        );
+    });
     const [overlayClicked, setOverlayClicked] = useState(false);
     const [selfHostedPlaying, setSelfHostedPlaying] = useState(false);
     const playerBoxRef = useRef(null);
@@ -483,14 +496,15 @@ const Edit = (props) => {
                                     id="myBtn"
                                     className="player-placeholder"
                                     style={{
-                                        backgroundImage: "url( " + placeholderImage + ")",
+                                        backgroundImage: "url( " + imageUrl(placeholderImage) + ")",
                                     }}
                                 >
                                     {lightboxPlayIcon && (
                                         <>
                                             {lightboxPlayIconType === "icon" && <EBDisplayIconEdit icon={lightboxPlayIconlib} />}
-                                            {lightboxPlayIconType === "image" && placeholderPlayIconURL && (
-                                                <img src={placeholderPlayIconURL} alt="" />
+                                            {/* An empty URL means the default icon, as on the frontend. */}
+                                            {lightboxPlayIconType === "image" && (
+                                                <img src={playIconUrl(placeholderPlayIconURL)} alt="" />
                                             )}
                                         </>
                                     )}

@@ -6,7 +6,6 @@ import {
     BaseControl,
     ToggleControl,
     RangeControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -33,6 +32,7 @@ import {
     SEPARATOR_TYPO
 } from "./constants/typographyPrefixConstants";
 import {
+    Divider,
     ResponsiveRangeController,
     ResponsiveDimensionsControl,
     TypographyDropdown,

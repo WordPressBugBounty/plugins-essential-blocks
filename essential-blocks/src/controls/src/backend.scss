@@ -1895,6 +1895,17 @@ body.eb-mimmik-added .edit-post-visual-editor .wp-block.editor-post-title.editor
 	--wp-components-color-background: #f7f7f7;
 }
 
+// Plain-<hr> Divider (components/Divider) for WP 7.2+, where core's
+// __experimentalDivider is deprecated. Mirrors core's divider styles at the
+// same single-class specificity, so hr.components-divider overrides still win.
+.eb-divider {
+	border: 0;
+	border-block-end: 1px solid currentColor;
+	block-size: 0;
+	inline-size: auto;
+	margin: 0;
+}
+
 body:not(.eb-responsive-preview-option-Desktop) .eb_animation {
 	visibility: visible !important;
 	opacity: 1 !important;

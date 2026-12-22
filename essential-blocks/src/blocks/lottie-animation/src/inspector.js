@@ -8,7 +8,6 @@ import {
     TextControl,
     RangeControl,
     SelectControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
@@ -35,6 +34,7 @@ import {
 import { TITLE_TYPOGRAPHY } from "./constants/typographyPrefixConstants";
 
 import {
+    Divider,
     ResponsiveRangeController,
     InspectorPanel,
     ButtonGroupControl,

@@ -23,6 +23,13 @@ class AdvancedVideo extends Block
         'flv'  => '/\.(flv)($|\?)/i'
      ];
 
+    /**
+     * Saved value of `previewImage` / `placeholderImage` (and `data-light`)
+     * meaning the bundled placeholder image. Mirrors DEFAULT_IMAGE in
+     * src/blocks/advanced-video/src/play-icon.js.
+     */
+    const DEFAULT_IMAGE = 'default';
+
     protected $editor_scripts = [
         'essential-blocks-hls',
         'essential-blocks-flv',
@@ -94,6 +101,8 @@ class AdvancedVideo extends Block
             return $content;
         }
 
+        $content            = self::resolve_default_images( $content, $attributes );
+        $content            = self::add_overlay_delay( $content, $attributes );
         $needs_icon_runtime = false;
         $poster             = self::poster_url( $attributes );
         $native             = $this->render_native_player( $content, $needs_icon_runtime, $poster );
@@ -109,6 +118,100 @@ class AdvancedVideo extends Block
 
         $this->enqueue_react_player( $content );
         return self::add_react_poster( $content, $poster );
+    }
+
+    /**
+     * The bundled placeholder image and play icon, from the current plugin URL.
+     *
+     * save.js stores them without a host so a site URL change cannot break the
+     * block: `data-light="default"` for the overlay image, no `data-playicon`
+     * (play_icon_src() falls back), and a lightbox button with no background
+     * and no <img>. Blocks saved before hold the absolute URL of the plugin at
+     * save time, possibly on another host; those are mapped to the current
+     * plugin URL. A lightbox button with Show Play Icon on and Icon Type
+     * "Image" but no image (default, or the image was removed) gets the
+     * default icon. Custom images are left alone. Regex based, so it also
+     * runs before WordPress 6.2 (no WP_HTML_Tag_Processor).
+     *
+     * @param string $content    Saved block markup.
+     * @param array  $attributes Block attributes.
+     * @return string
+     */
+    private static function resolve_default_images( $content, $attributes )
+    {
+        $base  = ESSENTIAL_BLOCKS_URL . 'assets/images/';
+        $image = esc_url( $base . 'adv-video-placeholder.png' );
+        $icon  = esc_url( $base . 'adv-video-playicon.svg' );
+
+        if ( false !== strpos( $content, '/assets/images/adv-video-' ) ) {
+            $content = preg_replace_callback(
+                '~(?:https?:)?//[^"\'\s()<>]*/assets/images/(adv-video-(?:playicon\.svg|placeholder\.png))~',
+                function ( $match ) use ( $base ) {
+                    return esc_url( $base . $match[ 1 ] );
+                },
+                $content
+            );
+        }
+
+        $content = str_replace( 'data-light="' . self::DEFAULT_IMAGE . '"', 'data-light="' . $image . '"', $content );
+
+        if ( false === strpos( $content, 'player-placeholder' ) ) {
+            return $content;
+        }
+
+        $show_icon  = ! isset( $attributes[ 'lightboxPlayIcon' ] ) || ! empty( $attributes[ 'lightboxPlayIcon' ] );
+        $image_type = ! isset( $attributes[ 'lightboxPlayIconType' ] ) || 'image' === $attributes[ 'lightboxPlayIconType' ];
+
+        return preg_replace_callback(
+            '~<div\b([^>]*\bclass="player-placeholder"[^>]*)>(\s*</div>)?~',
+            function ( $match ) use ( $image, $icon, $show_icon, $image_type ) {
+                $open = $match[ 1 ];
+                if ( ! preg_match( '/\sstyle=/', $open ) ) {
+                    $open .= ' style="background-image:url( ' . $image . ')"';
+                }
+                $html = '<div' . $open . '>';
+                if ( isset( $match[ 2 ] ) ) {
+                    $html .= ( $show_icon && $image_type ? '<img src="' . $icon . '" alt="" />' : '' ) . $match[ 2 ];
+                }
+                return $html;
+            },
+            $content,
+            1
+        );
+    }
+
+    /**
+     * Overlay Duration: seconds the Image Overlay stays up before an
+     * autoplaying video starts, handed to native.js / frontend.js as
+     * `data-eb-overlay-delay` on the placeholder. Read from the attributes
+     * rather than saved markup, so no deprecation. Only set when it applies:
+     * Image Overlay and Autoplay on, not lightbox.
+     *
+     * @param string $content    Saved block markup.
+     * @param array  $attributes Block attributes.
+     * @return string
+     */
+    private static function add_overlay_delay( $content, $attributes )
+    {
+        $delay = isset( $attributes[ 'overlayAutoplayDelay' ] ) && is_numeric( $attributes[ 'overlayAutoplayDelay' ] )
+            ? min( 30, max( 0, (float) $attributes[ 'overlayAutoplayDelay' ] ) )
+            : 0;
+        if ( $delay <= 0 || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+            return $content;
+        }
+
+        $tag = new \WP_HTML_Tag_Processor( $content );
+        if ( ! $tag->next_tag( [ 'class_name' => 'eb-player-option' ] ) ) {
+            return $content;
+        }
+        if ( 'lightbox' === $tag->get_attribute( 'data-option' )
+            || 'true' !== $tag->get_attribute( 'data-overlay' )
+            || 'true' !== $tag->get_attribute( 'data-playing' ) ) {
+            return $content;
+        }
+
+        $tag->set_attribute( 'data-eb-overlay-delay', (string) $delay );
+        return $tag->get_updated_html();
     }
 
     /**
@@ -256,6 +359,13 @@ class AdvancedVideo extends Block
             // Nothing loads until the preview is clicked, as in react-player's light mode.
             $video[ 'preload' ] = 'none';
             $video[ 'style' ] .= ' display: none;';
+            if ( $autoplay ) {
+                // The image is a poster until native.js starts the video like
+                // any autoplaying player. Muted: browsers refuse sound
+                // without a visitor's gesture.
+                $video[ 'muted' ] = true;
+                $lazy_autoplay    = true;
+            }
         } elseif ( $autoplay ) {
             // native.js starts players on or near the screen once the page has
             // loaded; the Poster Image fills the box until then.
@@ -409,7 +519,9 @@ class AdvancedVideo extends Block
         // origin) plus the block's own settings.
         $params = [
             'autoplay'       => 1,
-            'mute'           => $muted ? 1 : 0,
+            // Autoplay over an Image Overlay starts on its own, so muted
+            // (browsers refuse sound without a visitor's gesture).
+            'mute'           => ( $muted || ( $autoplay && $overlay ) ) ? 1 : 0,
             'controls'       => $is_true( 'data-controls' ) ? 1 : 0,
             'playsinline'    => 1,
             'modestbranding' => 1
@@ -435,10 +547,9 @@ class AdvancedVideo extends Block
         $tag->set_attribute( 'data-eb-native', '1' );
         $tag->set_attribute( 'data-eb-provider', 'youtube' );
         $tag->set_attribute( 'data-eb-embed', esc_url_raw( $embed ) );
-        // An image overlay is a click-to-play preview in react-player (`light`),
-        // whatever the autoplay setting; without one an autoplaying player
-        // starts on its own once near the screen.
-        if ( $autoplay && ! $overlay ) {
+        // An autoplaying player starts on its own once near the screen; an
+        // Image Overlay is only its poster until then.
+        if ( $autoplay ) {
             $tag->set_attribute( 'data-eb-lazy-autoplay', 'true' );
         }
 
@@ -448,8 +559,7 @@ class AdvancedVideo extends Block
         if ( $overlay && 'true' === $tag->get_attribute( 'data-customPlayIcon' ) ) {
             $type = $tag->get_attribute( 'data-customPlayIconType' );
             if ( 'image' === $type ) {
-                $src  = $tag->get_attribute( 'data-playicon' );
-                $icon = is_string( $src ) && '' !== $src ? '<img src="' . esc_url( $src ) . '" alt="" />' : '';
+                $icon = '<img src="' . esc_url( $this->play_icon_src( $tag ) ) . '" alt="" />';
             } elseif ( 'icon' === $type ) {
                 $lib                = $tag->get_attribute( 'data-customPlayIconLib' );
                 $icon               = '<span data-eb-play-icon="' . esc_attr( is_string( $lib ) ? $lib : '' ) . '"></span>';
@@ -461,12 +571,36 @@ class AdvancedVideo extends Block
             $icon = '<svg width="68" height="48" viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.3.3 34 .3 34 .3s-21.3 0-26.6 1.4c-2.9.8-5.1 3.1-5.9 6C.1 13 .1 24 .1 24s0 11 1.4 16.3c.8 2.9 3 5.2 5.9 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.6-1.4c2.9-.8 5.1-3.1 5.9-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>';
         }
 
+        // With Image Overlay the facade is the block's preview, so it carries
+        // react-player's preview class: the block's Play Icon width and colour
+        // (`.react-player__preview img/i/svg` in its generated CSS) then size the
+        // icon here as they do in the editor. Without it the default SVG, which
+        // has no width of its own, rendered 0x0. The button's inline
+        // `all: unset` keeps the preview's border and shadow rules off it.
+        $facade_class = $overlay ? 'eb-av-yt-facade react-player__preview' : 'eb-av-yt-facade';
+
         return '<div class="eb-react-player" style="aspect-ratio: 16 / 9; width: 100%; height: auto; position: relative; background: #000;">'
-            . '<button type="button" class="eb-av-yt-facade" aria-label="' . esc_attr__( 'Play video', 'essential-blocks' ) . '" style="all: unset; position: absolute; inset: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;">'
+            . '<button type="button" class="' . esc_attr( $facade_class ) . '" aria-label="' . esc_attr__( 'Play video', 'essential-blocks' ) . '" style="all: unset; position: absolute; inset: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;">'
             . '<img src="' . esc_url( $thumb ) . '" alt="" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;" />'
             . '<span class="eb-av-yt-play" style="position: relative; display: flex;">' . $icon . '</span>'
             . '</button>'
             . '</div>';
+    }
+
+    /**
+     * Image Overlay play icon for Icon Type "Image".
+     *
+     * The saved markup has no `data-playicon` once the author removed the image
+     * (save.js drops an empty URL); fall back to the default icon, as the editor
+     * and frontend.js do, so the overlay never loses its play icon.
+     *
+     * @param \WP_HTML_Tag_Processor $tag The placeholder's open tag.
+     * @return string
+     */
+    private function play_icon_src( $tag )
+    {
+        $src = $tag->get_attribute( 'data-playicon' );
+        return is_string( $src ) && '' !== $src ? $src : ESSENTIAL_BLOCKS_URL . 'assets/images/adv-video-playicon.svg';
     }
 
     /**
@@ -483,8 +617,7 @@ class AdvancedVideo extends Block
         if ( 'true' === $tag->get_attribute( 'data-customPlayIcon' ) ) {
             $type = $tag->get_attribute( 'data-customPlayIconType' );
             if ( 'image' === $type ) {
-                $src  = $tag->get_attribute( 'data-playicon' );
-                $icon = is_string( $src ) && '' !== $src ? '<img src="' . esc_url( $src ) . '" />' : '<img />';
+                $icon = '<img src="' . esc_url( $this->play_icon_src( $tag ) ) . '" />';
             } elseif ( 'icon' === $type ) {
                 $lib                = $tag->get_attribute( 'data-customPlayIconLib' );
                 $icon               = '<span data-eb-play-icon="' . esc_attr( is_string( $lib ) ? $lib : '' ) . '"></span>';

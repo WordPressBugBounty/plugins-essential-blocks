@@ -15,7 +15,6 @@ export {
     sanitizeURL,
     sanitizeAttribute,
     sanitizeText,
-    sanitizeHTML,
     sanitizeTarget,
     getDataAttribute,
     setDataAttribute,

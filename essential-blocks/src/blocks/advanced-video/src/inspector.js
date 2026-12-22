@@ -6,10 +6,10 @@ import {
     PanelBody,
     SelectControl,
     ToggleControl,
+    RangeControl,
     BaseControl,
     TextControl,
     PanelRow,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -107,6 +107,7 @@ import {
 } from "./constants";
 
 import {
+    Divider,
     BorderShadowControl,
     ImageComponent,
     ResponsiveRangeController,
@@ -120,6 +121,7 @@ import {
 } from "@essential-blocks/controls";
 
 import { isDirectMediaUrl, isStreamingUrl } from "./media-source";
+import { playIconUrl, imageUrl } from "./play-icon";
 
 function Inspector(props) {
     const { attributes, setAttributes, preview, setPreview, setVideoPlayIcon } =
@@ -134,6 +136,7 @@ function Inspector(props) {
         previewImage,
         previewImageId,
         posterImage,
+        overlayAutoplayDelay,
         customPlayIcon,
         lightboxPlayIcon,
         customPlayIconId,
@@ -167,7 +170,7 @@ function Inspector(props) {
 
     useEffect(() => {
         if (imageOverlay && previewImage) {
-            setPreview(previewImage);
+            setPreview(imageUrl(previewImage));
         } else {
             setPreview(false);
         }
@@ -176,7 +179,7 @@ function Inspector(props) {
     useEffect(() => {
         if (customPlayIcon) {
             if (placeholderCustomPlayIconType === "image") {
-                setVideoPlayIcon(<img src={customPlayIconURL} />);
+                setVideoPlayIcon(<img src={playIconUrl(customPlayIconURL)} />);
             } else {
                 setVideoPlayIcon(
                     <EBDisplayIconEdit icon={customPlayIconlib} />,
@@ -408,13 +411,36 @@ function Inspector(props) {
                                                     previewImageId: null,
                                                 })
                                             }
-                                            value={previewImage}
+                                            value={imageUrl(previewImage)}
                                             hasTag={false}
                                             hasCaption={false}
                                             hasStyle={false}
                                             hasLink={false}
                                             showInPanel={false}
                                         />
+
+                                        {videoConfig.autoplay && videoOptions !== "lightbox" && (
+                                            <RangeControl
+                                                label={__("Overlay Duration (s)", "essential-blocks")}
+                                                help={__(
+                                                    "How long the image shows once the video is on screen, before it starts playing (muted). 0 starts it right away.",
+                                                    "essential-blocks",
+                                                )}
+                                                value={overlayAutoplayDelay || 0}
+                                                onChange={(value) =>
+                                                    setAttributes({
+                                                        overlayAutoplayDelay: Math.min(30, Math.max(0, Number(value) || 0)),
+                                                    })
+                                                }
+                                                min={0}
+                                                max={30}
+                                                step={0.5}
+                                                allowReset
+                                                resetFallbackValue={0}
+                                                __next40pxDefaultSize
+                                                __nextHasNoMarginBottom
+                                            />
+                                        )}
 
                                         <ToggleControl
                                             label={__(
@@ -486,15 +512,18 @@ function Inspector(props) {
                                                                         id,
                                                                 })
                                                             }
+                                                            // Back to the default icon (""), which is
+                                                            // resolved at runtime, so no plugin URL
+                                                            // is saved.
                                                             onRemove={() =>
                                                                 setAttributes({
                                                                     customPlayIconURL: "",
                                                                     customPlayIconId: null,
                                                                 })
                                                             }
-                                                            value={
+                                                            value={playIconUrl(
                                                                 customPlayIconURL
-                                                            }
+                                                            )}
                                                             hasTag={false}
                                                             hasCaption={false}
                                                             hasStyle={false}
@@ -576,7 +605,7 @@ function Inspector(props) {
                                             placeholderImageId: null,
                                         })
                                     }
-                                    value={placeholderImage}
+                                    value={imageUrl(placeholderImage)}
                                     hasTag={false}
                                     hasCaption={false}
                                     hasStyle={false}
@@ -647,13 +676,15 @@ function Inspector(props) {
                                                             id,
                                                     })
                                                 }
+                                                // Back to the default icon (""), shown
+                                                // in the editor and added on render.
                                                 onRemove={() =>
                                                     setAttributes({
                                                         placeholderPlayIconURL: "",
                                                         placeholderPlayIconId: null,
                                                     })
                                                 }
-                                                value={placeholderPlayIconURL}
+                                                value={playIconUrl(placeholderPlayIconURL)}
                                                 hasTag={false}
                                                 hasCaption={false}
                                                 hasStyle={false}

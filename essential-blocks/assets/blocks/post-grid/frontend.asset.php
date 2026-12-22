@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('wp-api-fetch', 'wp-i18n'), 'version' => 'ff5307f407ce95840054');
+<?php return array('dependencies' => array('wp-api-fetch', 'wp-i18n'), 'version' => '4dceab35b48d47c4852e');

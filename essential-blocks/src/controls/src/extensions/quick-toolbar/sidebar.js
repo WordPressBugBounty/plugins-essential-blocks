@@ -72,12 +72,12 @@ const Sidebar = (props) => {
     setPopoverVisible(false);
   };
 
+  // The Quick Toolbar setting lives on the dashboard's Extensions tab.
   const settingsHandler = () => {
-    const domainWithProtocol =
-      window.location.protocol + "//" + window.location.host;
+    const adminUrl = EssentialBlocksLocalize?.eb_admin_url || "/wp-admin/";
     window.open(
-      domainWithProtocol +
-        "/wp-admin/admin.php?page=essential-blocks&tab=extensions",
+      adminUrl +
+        "admin.php?page=essential-blocks&tab=extensions&focus=eb-ext-quickToolbar",
       "_blank"
     );
   };

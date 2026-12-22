@@ -6,6 +6,8 @@ import QuoteSVG from "./quoteIconSVG";
 import {
 BlockProps
 } from "@essential-blocks/controls";
+import { normalizeRating, RatingStars } from "./rating";
+import { MaybeLink } from "./links";
 
 const Save = ({ attributes }) => {
     const {
@@ -21,12 +23,37 @@ const Save = ({ attributes }) => {
         rating,
         ratingIndivisual,
         imageUrl,
-        showBlockContent
+        showBlockContent,
+        userNameUrl,
+        companyUrl,
+        linkNewTab,
+        semanticMarkup,
     } = attributes;
 
     if (!showBlockContent) {
         return
     }
+
+    // A reset Rating control stored `undefined`; render the default instead
+    // of `rating-undefined` so the block stays valid after reload.
+    const safeRating = normalizeRating(rating);
+    const ratingStars = showRating && safeRating !== 0 && <RatingStars rating={safeRating} />;
+
+    const userInfo = (
+        <div className="eb-userinfo-container">
+            <MaybeLink url={userNameUrl} newTab={linkNewTab} className="eb-testimonial-username-link">
+                <RichText.Content
+                    tagName={semanticMarkup ? "cite" : "p"}
+                    className="eb-testimonial-username"
+                    value={userName}
+                />
+            </MaybeLink>
+            <MaybeLink url={companyUrl} newTab={linkNewTab} className="eb-testimonial-company-link">
+                <RichText.Content tagName="p" className="eb-testimonial-company" value={companyName} />
+            </MaybeLink>
+            {!ratingIndivisual && ratingStars}
+        </div>
+    );
 
     const replaceString = (str, find, replace) => {
         if (!str) {
@@ -57,31 +84,7 @@ const Save = ({ attributes }) => {
                                 </div>
                             )}
 
-                            {layoutPreset !== "layout-preset-3" && (
-                                <div className="eb-userinfo-container">
-                                    <RichText.Content
-                                        tagName="p"
-                                        className="eb-testimonial-username"
-                                        value={userName}
-                                    />
-
-                                    <RichText.Content
-                                        tagName="p"
-                                        className="eb-testimonial-company"
-                                        value={companyName}
-                                    />
-
-                                    {showRating && !ratingIndivisual && rating != 0 && (
-                                        <div className={`eb-testimonial-rating rating-${rating}`}>
-                                            <i className="fa fa-star" aria-hidden="true"></i>
-                                            <i className="fa fa-star" aria-hidden="true"></i>
-                                            <i className="fa fa-star" aria-hidden="true"></i>
-                                            <i className="fa fa-star" aria-hidden="true"></i>
-                                            <i className="fa fa-star" aria-hidden="true"></i>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
+                            {layoutPreset !== "layout-preset-3" && userInfo}
                         </div>
 
                         <div className="eb-description-container">
@@ -90,35 +93,27 @@ const Save = ({ attributes }) => {
                                     <QuoteSVG />
                                 </div>
                             )}
-                            <RichText.Content tagName="p" className="eb-testimonial-description" value={description} />
-                            {showRating && ratingIndivisual && rating != 0 && (
-                                <div className={`eb-testimonial-rating rating-${rating}`}>
-                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                    <i className="fa fa-star" aria-hidden="true"></i>
-                                </div>
+                            {semanticMarkup ? (
+                                // The paragraph stays inside, so the option
+                                // changes markup only, not the spacing.
+                                <blockquote className="eb-testimonial-blockquote">
+                                    <RichText.Content
+                                        tagName="p"
+                                        className="eb-testimonial-description"
+                                        value={description}
+                                    />
+                                </blockquote>
+                            ) : (
+                                <RichText.Content
+                                    tagName="p"
+                                    className="eb-testimonial-description"
+                                    value={description}
+                                />
                             )}
+                            {ratingIndivisual && ratingStars}
                         </div>
 
-                        {layoutPreset == "layout-preset-3" && (
-                            <div className="eb-userinfo-container">
-                                <RichText.Content tagName="p" className="eb-testimonial-username" value={userName} />
-
-                                <RichText.Content tagName="p" className="eb-testimonial-company" value={companyName} />
-
-                                {showRating && !ratingIndivisual && rating != 0 && (
-                                    <div className={`eb-testimonial-rating rating-${rating}`}>
-                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                        <i className="fa fa-star" aria-hidden="true"></i>
-                                    </div>
-                                )}
-                            </div>
-                        )}
+                        {layoutPreset === "layout-preset-3" && userInfo}
                     </div>
                 </div>
             </div>

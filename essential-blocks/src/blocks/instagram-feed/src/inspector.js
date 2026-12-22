@@ -10,10 +10,10 @@ import {
     RangeControl,
     BaseControl,
     Button,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
+    Divider,
     ColorControl,
     ImageAvatar,
     ResponsiveRangeController,

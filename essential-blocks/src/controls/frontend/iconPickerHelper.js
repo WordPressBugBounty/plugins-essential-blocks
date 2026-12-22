@@ -1,6 +1,40 @@
 /**
  * SVG Icon Support Helper Functions
  */
+/**
+ * Internal dependencies
+ */
+import { sanitizeSVG, sanitizeIconValue as sanitizeIconClass } from "./EBSanitization";
+
+/**
+ * Escape a value for use inside a double-quoted HTML attribute.
+ *
+ * @param {string} value
+ * @return {string} Escaped value.
+ */
+const escapeAttr = (value) =>
+    String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+/**
+ * Only fetch icons over http(s), resolved against the current page.
+ *
+ * @param {string} svgUrl
+ * @return {string} - Absolute URL, or '' when the URL is not http(s)
+ */
+const resolveSvgUrl = (svgUrl) => {
+    try {
+        const base = typeof window !== "undefined" ? window.location.href : undefined;
+        const url = new URL(svgUrl, base);
+        return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch (e) {
+        return "";
+    }
+};
 
 /**
  * Check if a value is an SVG URL
@@ -33,19 +67,17 @@ export const isInlineSvgMarkup = (value) => {
  */
 export const fetchSvgAsHTML = async (svgUrl) => {
     if (!isSvgIconValue(svgUrl)) return "";
+    const url = resolveSvgUrl(svgUrl);
+    if (!url) return "";
     try {
-        const res = await fetch(svgUrl, { credentials: "omit" });
+        const res = await fetch(url, { credentials: "omit" });
         if (!res.ok) return "";
         const raw = await res.text();
         // Ensure we only inline the <svg ...>...</svg> fragment
         const match = raw.match(/<svg[\s\S]*?<\/svg>/i);
         const svgOnly = match ? match[0] : raw;
 
-        // Use the global sanitizeHTML function if available
-        if (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeHTML) {
-            return window.eb_frontend.sanitizeHTML(svgOnly);
-        }
-        return svgOnly;
+        return sanitizeSVG(svgOnly, { sourceUrl: url });
     } catch (e) {
         return "";
     }
@@ -114,32 +146,19 @@ export const EBGetIconClass = (value) => {
 export const EBRenderIconWithSVG = (iconValue, className = "") => {
     if (!iconValue) return "";
 
-    // Get sanitization functions
-    const sanitizeHTML = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeHTML)
-        ? window.eb_frontend.sanitizeHTML
-        : (html) => html;
-    const sanitizeIconValue = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeIconValue)
-        ? window.eb_frontend.sanitizeIconValue
-        : (icon) => {
-            // Basic fallback sanitization for icon values
-            if (!icon || typeof icon !== 'string') return '';
-            // Remove potentially dangerous characters
-            return icon.replace(/[<>'"]/g, '');
-        };
-
     // Handle inline SVG markup
     if (isInlineSvgMarkup(iconValue)) {
-        return '<span class="' + className + '">' + sanitizeHTML(iconValue) + '</span>';
+        return '<span class="' + escapeAttr(className) + '">' + sanitizeSVG(iconValue) + '</span>';
     }
 
     // Handle SVG URLs - return a placeholder that will be replaced with actual SVG
     if (isSvgIconValue(iconValue)) {
-        return '<span class="eb-svg-icon ' + className + '" data-svg-url="' + iconValue + '"></span>';
+        return '<span class="eb-svg-icon ' + escapeAttr(className) + '" data-svg-url="' + escapeAttr(iconValue) + '"></span>';
     }
 
     // Handle FontAwesome and Dashicon icons using existing functions
     const iconType = EBGetIconType(iconValue);
-    const sanitizedIconValue = sanitizeIconValue(iconValue);
+    const sanitizedIconValue = sanitizeIconClass(iconValue);
     const sanitizedClassName = className.replace(/[<>'"]/g, '');
 
     // Use EBRenderIcon for proper dashicon and fontawesome rendering
@@ -153,27 +172,14 @@ export const EBRenderIconWithSVG = (iconValue, className = "") => {
  * @returns {string} - The generated HTML string
  */
 export const generateArrowHTML = (iconValue, direction) => {
-    // Get sanitization functions
-    const sanitizeHTML = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeHTML)
-        ? window.eb_frontend.sanitizeHTML
-        : (html) => html;
-    const sanitizeIconValue = (typeof window !== 'undefined' && window.eb_frontend && window.eb_frontend.sanitizeIconValue)
-        ? window.eb_frontend.sanitizeIconValue
-        : (icon) => {
-            // Basic fallback sanitization for icon values
-            if (!icon || typeof icon !== 'string') return '';
-            // Remove potentially dangerous characters
-            return icon.replace(/[<>'"]/g, '');
-        };
-
     if (isInlineSvgMarkup(iconValue)) {
-        return '<div class="slick-' + direction + '"><span>' + sanitizeHTML(iconValue) + '</span></div>';
+        return '<div class="slick-' + escapeAttr(direction) + '"><span>' + sanitizeSVG(iconValue) + '</span></div>';
     } else if (isSvgIconValue(iconValue)) {
-        return '<div class="slick-' + direction + '"><span class="eb-svg-icon" data-svg-url="' + iconValue + '"></span></div>';
+        return '<div class="slick-' + escapeAttr(direction) + '"><span class="eb-svg-icon" data-svg-url="' + escapeAttr(iconValue) + '"></span></div>';
     } else {
         // Handle FontAwesome and Dashicon icons using existing functions
         const iconType = EBGetIconType(iconValue);
-        const sanitizedIconValue = sanitizeIconValue(iconValue);
+        const sanitizedIconValue = sanitizeIconClass(iconValue);
         const sanitizedDirection = direction.replace(/[<>'"]/g, '');
 
         // Use EBRenderIcon for proper dashicon and fontawesome rendering

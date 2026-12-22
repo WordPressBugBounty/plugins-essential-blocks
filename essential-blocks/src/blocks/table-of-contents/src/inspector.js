@@ -9,7 +9,6 @@ import {
     SelectControl,
     TextControl,
     CheckboxControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -20,6 +19,7 @@ import { unescape as unescapeString } from "lodash";
 import Select2 from "react-select";
 import objAttributes from "./attributes";
 import {
+    Divider,
     TypographyDropdown,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,

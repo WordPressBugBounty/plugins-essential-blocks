@@ -22,8 +22,8 @@ import {
     ToggleControl,
     RangeControl,
     PanelRow,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
+import Divider from "../../components/Divider";
 import { applyFilters } from "@wordpress/hooks";
 
 /**

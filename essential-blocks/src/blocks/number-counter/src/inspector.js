@@ -11,10 +11,10 @@ import {
     Button,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveDimensionsControl,
     ResponsiveRangeController,

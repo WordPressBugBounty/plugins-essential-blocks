@@ -150,13 +150,21 @@ class Form extends Block
 
         $confirmation_div_attr = apply_filters( 'eb_form_confirmation_div_attr', [
             'data-confirmation-type' => esc_attr( $_essential_attributes[ 'confirmationType' ] ),
-            'data-success'           => esc_html( $_essential_attributes[ 'successMessage' ] ),
-            'data-error'             => esc_html( $_essential_attributes[ 'errorMessage' ] )
+            // The frontend shows these as HTML: keep only post-safe markup.
+            'data-success'           => wp_kses_post( $_essential_attributes[ 'successMessage' ] ),
+            'data-error'             => wp_kses_post( $_essential_attributes[ 'errorMessage' ] )
          ], $attributes );
 
         $attributes_html = '';
         foreach ( $confirmation_div_attr as $key => $value ) {
-            $attributes_html .= sprintf( '%s="%s" ', esc_attr( $key ), esc_attr( $value ) );
+            // The messages are read back with getAttribute() and set as HTML,
+            // so encode every '&' too: entity text such as "&lt;b&gt;" then
+            // reaches the page as text, not as a tag. esc_attr() would leave
+            // existing entities as they are.
+            $value = in_array( $key, [ 'data-success', 'data-error' ], true )
+                ? htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8', true )
+                : esc_attr( $value );
+            $attributes_html .= sprintf( '%s="%s" ', esc_attr( $key ), $value );
         }
 
         $confirmation_div_html = sprintf(

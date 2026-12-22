@@ -1,1 +1,1 @@
-define("vs/nls.messages-loader",["exports"],function(e){"use strict";e.load=function(e,s,n,a){const l=a["vs/nls"]?.availableLanguages?.["*"];l&&"en"!==l?s([`vs/nls.messages.${l}`],()=>{n({})}):n({})},Object.defineProperty(e,Symbol.toStringTag,{value:"Module"})});
+define("vs/nls.messages-loader",["exports"],function(e){"use strict";e.load=function(e,s,n,a){let l=a["vs/nls"]?.availableLanguages?.["*"];!l||l==="en"?n({}):s([`vs/nls.messages.${l}`],()=>{n({})})},Object.defineProperty(e,Symbol.toStringTag,{value:"Module"})});

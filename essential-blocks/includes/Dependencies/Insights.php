@@ -57,7 +57,7 @@ class Insights
     public $enable_self_cron     = false;
     public $require_optin        = true;
     public $include_goodbye_form = true;
-    public $marketing            = true;
+    public $marketing            = false;
     public $options              = [];
     public $notice_options       = [];
     public $item_id              = false;
@@ -78,7 +78,8 @@ class Insights
 
         $this->require_optin        = isset($args['opt_in']) ? $args['opt_in'] : true;
         $this->include_goodbye_form = isset($args['goodbye_form']) ? $args['goodbye_form'] : true;
-        $this->marketing            = isset($args['email_marketing']) ? $args['email_marketing'] : true;
+        // Marketing use of the email is a separate choice: off unless a caller passes it explicitly.
+        $this->marketing            = isset($args['email_marketing']) ? (bool) $args['email_marketing'] : false;
         $this->options              = isset($args['options']) ? $args['options'] : [];
         $this->item_id              = isset($args['item_id']) ? $args['item_id'] : false;
         /**
@@ -386,16 +387,15 @@ class Insights
             'file_location' => __FILE__
         ];
 
-        // Collect the email if the correct option has been set
-        if ($this->marketing) {
-            if (! function_exists('wp_get_current_user')) {
-                include ABSPATH . 'wp-includes/pluggable.php';
-            }
-            $current_user = wp_get_current_user();
-            $email        = $current_user->user_email;
-            if (is_email($email)) {
-                $body['email'] = $email;
-            }
+        // The opted-in user's email is part of the disclosed data set. Whether
+        // it may be used for marketing is the separate marketing_method flag.
+        if (! function_exists('wp_get_current_user')) {
+            include ABSPATH . 'wp-includes/pluggable.php';
+        }
+        $current_user = wp_get_current_user();
+        $email        = $current_user->user_email;
+        if (is_email($email)) {
+            $body['email'] = $email;
         }
         $body['marketing_method'] = $this->marketing;
         $body['server']           = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field($_SERVER['SERVER_SOFTWARE']) : '';

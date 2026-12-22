@@ -11,7 +11,6 @@ import {
     RangeControl,
     BaseControl,
     TextControl,
-    __experimentalDivider as Divider,
     __experimentalToggleGroupControl as ToggleGroupControl,
     __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -20,6 +19,7 @@ import {
  * Internal dependencies
  */
 import {
+    Divider,
     BorderShadowControl,
     ColorControl,
     ResponsiveRangeController,

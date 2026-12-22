@@ -16,4 +16,17 @@ div.eb-cd-wrapper {
 			}
 		}
 	}
+
+	// On Expire > Show message: shown by frontend.js when the timer ends.
+	.eb-cd-expire-message {
+		text-align: center;
+
+		&[hidden] {
+			display: none;
+		}
+
+		.eb-cd-expire-text {
+			white-space: pre-line;
+		}
+	}
 }

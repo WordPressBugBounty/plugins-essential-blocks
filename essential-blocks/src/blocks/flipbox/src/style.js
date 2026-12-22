@@ -49,6 +49,7 @@ import {
 } from "./constants/borderShadowConstants";
 
 import { FRONT_IMG_ATTR, BACK_IMG_ATTR } from "./constants";
+import { getFaceOverflowStyle } from "./helpers/faceOverflow";
 
 import {
     getFlipTransform,
@@ -680,6 +681,12 @@ export default function Style(props) {
 	 }
 	 `;
 
+    // Overflow "auto" / "scroll" on the faces (see helper for why).
+    const faceOverflowStyle = getFaceOverflowStyle(
+        blockId,
+        attributes?.wrapperOverflow
+    );
+
     // flipper style
     const flipperStyle = `
 	 .eb-flipbox-container.${blockId} .eb-flipper {
@@ -1210,6 +1217,7 @@ export default function Style(props) {
 		 ${frontIconStyleDesktop}
 		 ${backIconStyleDesktop}
 		 ${backStyleDesktop}
+		 ${faceOverflowStyle}
 		 ${backImageStyleDesktop}
 		 ${backButtonStyleDesktop}
          ${frontImgDesktopStyle}

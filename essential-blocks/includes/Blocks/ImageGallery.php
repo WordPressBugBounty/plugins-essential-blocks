@@ -61,10 +61,7 @@ class ImageGallery extends Block
                 'js/isotope.pkgd.min.js'
             );
 
-            $this->assets_manager->enqueue(
-                'image-loaded',
-                'js/images-loaded.min.js'
-            );
+            wp_enqueue_script( 'imagesloaded' );
 
             // Load Lighbox Resource if Lightbox isn't disbaled
             if ( ! $disableLightBox ) {

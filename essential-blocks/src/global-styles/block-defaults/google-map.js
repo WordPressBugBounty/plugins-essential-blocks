@@ -6,7 +6,6 @@ import {
     PanelBody,
     SelectControl,
     RangeControl,
-    __experimentalDivider as Divider,
 } from "@wordpress/components";
 
 import objAttributes from "@essential-blocks/blocks/google-map/src/attributes";
@@ -22,6 +21,7 @@ import {
 } from "@essential-blocks/blocks/google-map/src/constants/typographyConstants";
 
 import {
+    Divider,
     ColorControl,
     ResponsiveDimensionsControl,
     BorderShadowControl,

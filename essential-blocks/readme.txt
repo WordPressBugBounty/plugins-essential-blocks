@@ -4,7 +4,7 @@ Tags: Gutenberg, Block Editor, Gutenberg Templates, Gutenberg WooCommerce, Gener
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.6.0
+Stable tag: 6.6.1
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -14,7 +14,7 @@ Gutenberg block editor with AI. 70+ Gutenberg blocks, patterns, WooCommerce bloc
 Bring your creative visions to life with **[Essential Blocks for Gutenberg](https://essential-blocks.com/)**, the ultimate Gutenberg blocks library for the WordPress default editor!
 Enhance your web-building experience with the essential Gutenberg extensions’ 70+ unique blocks and the brand‑new AI feature for image generating & content writing. Add power to the block editor using our easy-to-use blocks, which are designed to make your next WordPress page or post design easier and prettier than ever before. Plus, AI helps you generate rich, high‑quality content instantly with just a few keywords.
 
-https://youtu.be/EzPqSzadAkc
+https://www.youtube.com/watch?v=4xGN84xXuZ4
 
 ##DESIGN OUTSTANDING WEB PAGES WITH ADVANCED & ESSENTIAL GUTENBERG BLOCKS LIBRARY!
 
@@ -206,7 +206,7 @@ Join our **[Facebook Group](https://www.facebook.com/groups/432798227512253/)**.
 Or rate us on **[WordPress](https://wordpress.org/support/plugin/essential-blocks/reviews/?rate=5#new-post)**. 😊
 
 ##CONTRIBUTE
-The human-readable source code ships with the plugin in the `src/` folder: the blocks and admin screens, and the shared controls library in `src/controls/` (built into `assets/admin/controls/`). The build configuration is not included; if you need it, ask on the **[Plugin’s Forum](https://wordpress.org/support/plugin/essential-blocks/)**, where you can also report issues.
+The human-readable source code ships with the plugin in the `src/` folder: the blocks and admin screens, the shared controls library in `src/controls/` (built into `assets/admin/controls/`), and the plugin's own scripts and styles in `src/assets/js/` and `src/assets/css/` (built into `assets/js/` and `assets/css/`). The build configuration is not included; if you need it, ask on the **[Plugin’s Forum](https://wordpress.org/support/plugin/essential-blocks/)**, where you can also report issues.
 
 ##🔥 WHAT’S NEXT?
 If you like Essential Blocks, then consider checking out our other WordPress Plugins:
@@ -232,7 +232,7 @@ Used to list ready-made templates in the Templates tab of the Essential Blocks d
 [Terms](https://wpdeveloper.com/terms-and-conditions) · [Privacy Policy](https://templately.com/privacy-policy)
 
 **WPInsight usage tracking (send.wpinsight.com)** – by WPDeveloper.
-Only if you opt in (admin notice or Quick Setup checkbox). Sends your site URL and name, WordPress/PHP versions, language, server software, active and inactive plugins and theme, Essential Blocks block usage counts and the admin email address. Sent once on opt-in, and again on plugin deactivation if you opted in.
+Only if you opt in (admin notice or Quick Setup checkbox). Sends your site URL and name, WordPress/PHP versions, language, character set, text direction, whether it is a multisite, server software, the server path of the tracking file inside Essential Blocks, the Essential Blocks version and status, active and inactive plugins, theme name and version, Essential Blocks block usage counts and the email address of the user who opts in. Used to keep Essential Blocks compatible with popular plugins and themes. The email is sent with marketing use turned off. Sent once on opt-in, and again on plugin deactivation if you opted in.
 [Terms](https://wpdeveloper.com/terms-and-conditions) · [Privacy Policy](https://wpdeveloper.com/privacy-policy)
 
 **OpenAI (api.openai.com)**
@@ -340,6 +340,23 @@ Essential Blocks marks WordPress core's Interactivity API scripts so that WP Roc
 
 
 == Changelog ==
+= 6.6.1 - 22/12/2026 =
+- Added: Advanced Heading | Title Layout option to stack titles per device
+- Added: Countdown | On Expire actions
+- Added: Advanced Video | Overlay Duration before autoplay
+- Improved: Testimonial | Accessible rating, avatar size, name/company links & Review schema
+- Improved: Security enhancements
+- Fixed: Countdown | Due date, evergreen, recurring & hidden unit issues
+- Fixed: Testimonial | Avatar position, rating reset & round avatar issues
+- Fixed: Advanced Video | Image Overlay, play icon & autoplay issues
+- Fixed: Accordion | Extra blank item that could not be deleted
+- Fixed: Flipbox | Long content not scrolling inside the card
+- Fixed: Post Grid & Product Images | Column Gap can't be set to 0
+- Fixed: Slider | Carousels & product zoom not working on jQuery 4
+- Fixed: Woo Product Grid | Editor error when switching between Grid & List
+- Few minor bug fixes & improvements
+
+
 = 6.6.0 - 17/12/2026 =
 - Added: New Block | Interactive Circle
 - Revamped: Admin Dashboard | New design with a refined dark mode

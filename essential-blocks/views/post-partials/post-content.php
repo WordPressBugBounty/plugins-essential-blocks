@@ -7,7 +7,18 @@ $contentHTML = '';
 $contentHTML .= $showContent || $showReadMore ? '<div class="ebpg-entry-content">' : '';
 
 if ( $showContent ) {
-    $_content = ! empty( $result->post_excerpt ) ? $result->post_excerpt : $result->post_content;
+    if ( ! empty( $result->post_excerpt ) ) {
+        $_content = $result->post_excerpt;
+    } else {
+        /**
+         * Filters the post content an excerpt is built from, before tags are stripped.
+         * Not applied to a manual excerpt.
+         *
+         * @param string  $_content Raw post_content.
+         * @param WP_Post $result   The post.
+         */
+        $_content = apply_filters( 'essential_blocks_post_excerpt_source', $result->post_content, $result );
+    }
     $_content = Helper::removeHtmlTagWithInnerContents( $_content, [ 'figure' ] );
     // Excerpt Words below 1 (0 or -1) shows the whole excerpt, the same as the editor preview.
     $content  = $block_object->truncate( wp_kses_post( wp_strip_all_tags( $_content ) ), (int) $contentLength > 0 ? $contentLength : -1 );

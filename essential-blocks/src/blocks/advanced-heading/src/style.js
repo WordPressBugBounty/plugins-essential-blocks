@@ -17,6 +17,7 @@ import {
     SEPARATOR_ICON_SIZE,
     SEPARATOR_WIDTH,
     ALIGNMENT,
+    TITLE_GAP,
 } from "./constants/constants";
 import {
     TITLE_TYPOGRAPHY,
@@ -40,6 +41,8 @@ import {
     getTextColorCss,
     getBorderColorCss
 } from "@essential-blocks/controls";
+
+import { getTitleLayoutStyles } from "./helpers/titleLayout";
 
 export default function Style(props) {
     const { attributes, setAttributes, name } = props;
@@ -411,6 +414,29 @@ export default function Style(props) {
         return ''
     }
 
+    // Gap between stacked titles, as bare values per device ("20px")
+    const {
+        rangeStylesDesktop: titleGapDesktop,
+        rangeStylesTab: titleGapTab,
+        rangeStylesMobile: titleGapMobile,
+    } = generateResponsiveRangeStyles({
+        controlName: TITLE_GAP,
+        property: null,
+        attributes,
+    });
+
+    // Inline / Stacked title layout (outputs nothing for the default inline layout)
+    const titleLayoutStyles = getTitleLayoutStyles({
+        blockId,
+        effects,
+        attributes,
+        gap: {
+            desktop: titleGapDesktop,
+            tab: titleGapTab,
+            mobile: titleGapMobile,
+        },
+    });
+
     // Title styles css in strings ⬇
     const titleStylesDesktop = `
         ${effects === 'marquee' ? (
@@ -637,6 +663,7 @@ export default function Style(props) {
     const desktopAllStyles = softMinifyCssStrings(`
 			${wrapperStylesDesktop}
 			${titleStylesDesktop}
+			${titleLayoutStyles.desktop}
 			${subtitleStylesDesktop}
 			${separatorStylesDesktop}
 		`);
@@ -645,6 +672,7 @@ export default function Style(props) {
     const tabAllStyles = softMinifyCssStrings(`
 			${wrapperStylesTab}
 			${titleStylesTab}
+			${titleLayoutStyles.tab}
 			${subtitleStylesTab}
 			${separatorStylesTab}
 		`);
@@ -653,6 +681,7 @@ export default function Style(props) {
     const mobileAllStyles = softMinifyCssStrings(`
 			${wrapperStylesMobile}
 			${titleStylesMobile}
+			${titleLayoutStyles.mobile}
 			${subtitleStylesMobile}
 			${separatorStylesMobile}
 		`);

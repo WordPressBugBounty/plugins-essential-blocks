@@ -10,6 +10,7 @@ import {
     getEditorWindow,
     getEditorRoot as _getEditorRoot,
 } from "./iframe-utils";
+import { sanitizeSVG } from "./EBSanitization";
 
 export * from "./iframe-utils";
 export { isEbExtensionEnabled, isLiquidGlassEnabled } from "./extensions";
@@ -82,7 +83,7 @@ export { ebImageSizes, EbImageSizeSelector } from "./coreSettings";
 
 export { stripHtmlTags, isValidHtml } from "./stripFunc";
 
-export { EBSanitization } from "./EBSanitization";
+export { EBSanitization, sanitizeSVG } from "./EBSanitization";
 
 export { getFlipTransform, getButtonClasses } from "./flipboxHelpers";
 
@@ -585,46 +586,12 @@ export const sanitizeIconValue = (iconValue) => {
         return (sanitizedUrl && sanitizedUrl !== '#' && /\.svg(\?|#|$)/i.test(sanitizedUrl)) ? sanitizedUrl : '';
     }
 
-    // For inline SVG markup, validate and sanitize
+    // For inline SVG markup, keep only safe SVG
     if (value.includes('<svg') && value.includes('</svg>')) {
-        // Import sanitizeHTML from EBSanitization if available
-        if (typeof window !== 'undefined' && window.EBSanitization && window.EBSanitization.sanitizeHTML) {
-            return window.EBSanitization.sanitizeHTML(value);
-        }
-        // Fallback: basic SVG validation and sanitization
-        return sanitizeSVGMarkup(value);
+        return sanitizeSVG(value);
     }
 
     // If it's none of the supported formats, return empty string
     return '';
 };
 
-/**
- * Basic SVG markup sanitization fallback
- * @param {string} svgMarkup - The SVG markup to sanitize
- * @returns {string} - Sanitized SVG markup or empty string if invalid
- */
-const sanitizeSVGMarkup = (svgMarkup) => {
-    if (!svgMarkup || typeof svgMarkup !== 'string') {
-        return '';
-    }
-
-    // Remove dangerous elements and attributes
-    let sanitized = svgMarkup
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove script tags
-        .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '') // Remove iframe tags
-        .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '') // Remove object tags
-        .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '') // Remove embed tags
-        .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '') // Remove event handlers
-        .replace(/javascript:/gi, '') // Remove javascript protocol
-        .replace(/vbscript:/gi, '') // Remove vbscript protocol
-        .replace(/data:/gi, '') // Remove data protocol (except for data URLs in specific contexts)
-        .trim();
-
-    // Basic validation: ensure it's a valid SVG structure
-    if (!sanitized.match(/<svg[^>]*>[\s\S]*<\/svg>/i)) {
-        return '';
-    }
-
-    return sanitized;
-};
